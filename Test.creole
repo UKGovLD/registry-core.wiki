@@ -1,7 +1,0 @@
-So does this creole support tables?
-
-|= |= table |= header |
-| a | table | row |
-| b | table | row |
-
-And wiki links to [[Home]] ?
