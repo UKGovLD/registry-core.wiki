@@ -1,0 +1,20 @@
+=== ebXML protocol design
+
+//The ebXML Registry standard is a metadata registry standard that supports the registration, maintenance and discovery of both XML- and non-XML artifacts.//
+
+Tangentially relevant. The information model and goals different but the set of APIs supported acts as one source of checklists for UKLocation registry.
+
+==== Features
+
+* Content management
+* Standard metadata
+* Publish/maintain/discover information artifacts
+* federation
+* sercured role-based access control with audit trail
+* event notification
+* both HTTP and SOAP bindings
+
+==== Information model
+
+
+=== ISO 19135 protocol design
