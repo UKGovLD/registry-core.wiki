@@ -16,5 +16,6 @@ Tangentially relevant. The information model and goals different but the set of 
 
 ==== Information model
 
+{{images/ebrim-mode.png|model}}
 
 === ISO 19135 protocol design
