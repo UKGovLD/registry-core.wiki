@@ -1,4 +1,3 @@
-
 //The ebXML Registry standard is a metadata registry standard that supports the registration, maintenance and discovery of both XML- and non-XML artifacts.//
 
 Tangentially relevant. The information model and goals different but the set of APIs supported acts as one source of checklists for UKLocation registry.
