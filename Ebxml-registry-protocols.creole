@@ -38,8 +38,20 @@ URLs can be a very RPC like structured, assigned or based on file hierarchy patt
 
 The first form returns a "directory listing" of the given RegistryPackage hierarchy the second returns a specific RegistryObject. Allows wildcards within the URL path (!).
 
+==== Lifecycle Manager
+
+| Method | Description | Audit trail |
+| SubmitObjectsRequest | Submit RegistryObjects and/or repository items to the registry. Creates a UUID for each object if not present in the submission. Can do implicit update if submitted object already exists. | Created |
+| UpdateObjectsRequest | Update definition of existing registered objects. Any omitted object properties will be set to NULL or default | Updated |
+| ApproveObjectsRequest | Set all matching objects to //approved// status. Can specify a fixed list of objects or a query pattern. | Approved |
+| DeprecateObjectsRequest | Set all matching objects to //deprecated// status. Can specify a fixed list of objects or a query pattern. | Deprecated |
+| UndeprecateObjectsRequest | Reset all matching objects from //deprecated// back to //submitted// status. Can specify a fixed list of objects or a query pattern. | Undeprecated |
+| RemoveObjectsRequest | Remove all matching objects. Can be scoped so as not to delete any //ExtrinsicObjects// in the match. | None (?!) |
+
+Note: objects are automatically versioned with the registry creating the version tree. However, client can optionally specify a //dontVersion// attribute on a request.
+
 ==== Query Manager
 
-* getRegistryObject
-* getRepositoryItem
+| AdhocQueryRequest | Can specify whether query is federated or not. Supports paging via //maxResults// and //startIndex//. Supports stored queries - queries are submitted just like any other object but are of type AdhocQuery. Queries can use classification schemes, where are also just more registered objects. |
+
 
