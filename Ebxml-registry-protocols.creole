@@ -4,13 +4,15 @@ Tangentially relevant. The information model and goals different but the set of 
 
 Specification: [[http://docs.oasis-open.org/regrep/v3.0/specs/regrep-rs-3.0-os.pdf|ebXML Registry Services and Protocols Version 3.0]]
 
+Data model: [[https://www.oasis-open.org/committees/regrep/documents/2.0/specs/ebrim.pdf|ebRIM]]
+
 === Features
 
 * Content management
 * Standard metadata
-* Publish/maintain/discover information artifacts
+* Publish/maintain/discover information artefacts
 * federation
-* sercured role-based access control with audit trail
+* secured role-based access control with audit trail
 * event notification
 * both HTTP and SOAP bindings
 
@@ -20,7 +22,7 @@ Specification: [[http://docs.oasis-open.org/regrep/v3.0/specs/regrep-rs-3.0-os.p
 
 === Actors
 
-| Registry Operator | An organization that operates an ebXMl Registry and makes it's services available. |
+| Registry Operator | An organization that operates an ebXML Registry and makes it's services available. |
 | Registry Administrator | A privileged user of the registry that is responsible for performing administrative tasks necessary for the ongoing operation of the registry. Such a user is analogous to a “super user” that is authorized to perform any action. |
 | Registry Guest | A user of the registry whose identity is not known to the registry. Such a user has limited privileges within the registry. |
 | Registered User | A user of the registry whose identity is known to the registry as an authorized user of the registry. |
@@ -54,4 +56,10 @@ Note: objects are automatically versioned with the registry creating the version
 
 | AdhocQueryRequest | Can specify whether query is federated or not. Supports paging via //maxResults// and //startIndex//. Supports stored queries - queries are submitted just like any other object but are of type AdhocQuery. Queries can use classification schemes, where are also just more registered objects. |
 
+==== Event notification
 
+Clients can subscribe to events by using a stored //AdhocQueryRequest//. A match can fire an email or a call to a designated web service.
+
+==== Content management services
+
+==== Federation support
