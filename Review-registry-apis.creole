@@ -16,6 +16,6 @@ Tangentially relevant. The information model and goals different but the set of 
 
 ==== Information model
 
-{{images/ebrim-mode.png|model}}
+{{https://raw.github.com/wiki/der/ukl-registry-design/images/ebrim-model.png|model}}
 
 === ISO 19135 protocol design
