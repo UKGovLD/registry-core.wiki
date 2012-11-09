@@ -1,6 +1,6 @@
 === ISO 19135: Geographic information — Procedures for item registration
 
-Procedures are described as a workflow and not necessarily designed for automation.
+Procedures are described as a workflow and not designed for automation.
 
 ==== Life cycle
 
@@ -10,6 +10,10 @@ Procedures are described as a workflow and not necessarily designed for automati
 * //retirement// - no longer useful and marked as //retired// but retained in the registry 
 
 The process of approval is recorded separately from the item itself (RE_ProposalManagementInformation) which goes through //pending//, //tentative// and //final// states.
+
+In ebXML a submitted-but-not-approved item is visible in the registry but with status showing it is not yet approved. In ISO 19135 such an item (status //notValid//)  is not normally visible to public user.
+
+If a request is rejected then there is separate appeals process.
 
 For UKL the approval process will be separated but the registry itself but the registry may need to support reporting of approval progress?
 
