@@ -55,6 +55,8 @@ Note: objects are automatically versioned with the registry creating the version
 ==== Query Manager
 
 | AdhocQueryRequest | Can specify whether query is federated or not. Supports paging via //maxResults// and //startIndex//. Supports stored queries - queries are submitted just like any other object but are of type AdhocQuery. Queries can use classification schemes, where are also just more registered objects. |
+| getRegistryObject | In http binding this is a GET on the object URI |
+| getRepositoryItem | In http binding this is a GET on the object URI |
 
 ==== Event notification
 
@@ -62,4 +64,16 @@ Clients can subscribe to events by using a stored //AdhocQueryRequest//. A match
 
 ==== Content management services
 
+Can register content validation and content cataloguing services. Each of these can be invoked //inline// when a new item is submitted or //decoupled// (invoked when item is registered but registration completes and then when report is in that gets attached to the registration). In both cases the service can be invoked with a configuration file to define the processing required.
+
+A validation service checks if a registered item is value, simply pass or fail.
+
+A cataloguing service generates addition metadata, including additional RegistryObject instances.
+
 ==== Federation support
+
+A //Federation// is a collection of registries. A registry may be in multiple federations.
+
+A query to one member of a federation can be forwarded to all members and the aggregate results returned. Query can enable/disable federation.
+
+Registry objects from other members of a federation can be cached, they can also be explicitly replicated.
