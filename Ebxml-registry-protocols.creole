@@ -18,7 +18,7 @@ Data model: [[https://www.oasis-open.org/committees/regrep/documents/2.0/specs/e
 
 === Information model
 
-{{https://raw.github.com/wiki/der/ukl-registry-design/images/ebrim-model.png|model}}
+{{https://raw.github.com/wiki/der/ukl-registry-poc/images/ebrim-model.png|model}}
 
 === Actors
 
