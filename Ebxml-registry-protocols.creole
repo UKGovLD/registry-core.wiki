@@ -2,9 +2,9 @@
 
 Tangentially relevant. The information model and goals different but the set of APIs supported acts as one source of checklists for UKLocation registry.
 
-Specification: [[http://docs.oasis-open.org/regrep/v3.0/specs/regrep-rs-3.0-os.pdf|ebXML Registry Services and Protocols Version 3.0]]
+Specification: [[ebXML Registry Services and Protocols Version 3.0|http://docs.oasis-open.org/regrep/v3.0/specs/regrep-rs-3.0-os.pdf]]
 
-Data model: [[https://www.oasis-open.org/committees/regrep/documents/2.0/specs/ebrim.pdf|ebRIM]]
+Data model: [[ebRIM|https://www.oasis-open.org/committees/regrep/documents/2.0/specs/ebrim.pdf]]
 
 === Features
 
