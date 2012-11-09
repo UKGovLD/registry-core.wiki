@@ -3,6 +3,6 @@ Welcome to the ukl-registry-design wiki.
 * Review registry APIs
 ** [[ebXML registry protocols]]
 ** [[ISO19135 protocols]]
+** [[Linked Data Platform]]
 * [[API checklist]]
 
-testing ...
