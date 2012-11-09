@@ -1,0 +1,103 @@
+h2. Functional areas
+
+* "Create/Read/Update/Delete registers":#a1
+* "Registration and update of items":#a2
+* "Item life-cycle management":#a3
+* "Item retrieval":#a4
+* "Delegated namespaces":#a5
+* "Register tagging":#a6
+* "Distributed management":#a7
+* "Search and discovery":#a8
+* "Validation services":#a9
+
+h2. Preamble notes
+
+URI pattern for global services.
+
+bc.   <registry>/service/{name}
+
+For example
+
+bc.   <registry>/service/get?uri={item}
+    <registry>/service/sparql
+
+Recap on URI patterns for registers and register items
+
+h2(#a1). Create/Read/Update/Delete registers
+
+Follow LDP style
+
+h2(#a2). Registration and update of items
+
+Create register item by POST to register.
+Creates hub and first version.
+
+p(style="color:red;"). Detailed worked example of the RDF. Include
+versioning and LDP container property creation and PROV use.
+
+Allocation support by using relative URIs <> or <name> in the POSTed
+content.
+
+Implementation to allow validation via (set of?) SPARQL queries (indexed
+by type of thing registered, with a default). Not externally visible
+of changeable for now.
+
+PUT updates item LDP style. Creates new version. Some properties
+immutable (type).
+
+PATCH to update selected properties. Payload is RDF and only
+properties mentioned in the RDF will be updated.
+
+h2(#a3). Item life-cycle management
+
+Status can be set via PATCH. That's enough for accept, retire.
+
+To simplify succeed it would probably be helpful to have API support:
+
+bc.  POST to <registeritem>?update&status={stage}
+
+For _succeeded_ then POST contains the new entry.
+
+h2(#a4). Item retrieval
+
+bc.   <registry>/service/get?uri={item}
+
+h2(#a5). Delegated namespaces
+
+TODO
+
+h2(#a6). Register tagging
+
+bc. POST to <register>?tag={tag}
+
+h2(#a7). Distributed management
+
+Not for PoC?
+
+Use
+
+bc. <register>?view=all
+
+to get an RDF dataset containing the entire register state (trig)
+
+bc.  <register>?merge
+
+Merge checks if version of each item in registry is earlier than version in
+supplied data. If so the data is inserted (representation is monotonic
+so merge is trivial). If no up to date then rejects it (*check return
+code*). Return message could have diagnostic information.
+
+h2(#a8). Search and discovery
+
+h2(#a9). Validation services
+
+What to check if a set of URIs is registered.
+
+POST to a ?validate endpoint?
+
+Is this per-register or over the whole registry? Probably the former.
+
+Paylist?  Simple text list of URIs?
+
+Return, if success then get back status and core metadata about each
+URI?
