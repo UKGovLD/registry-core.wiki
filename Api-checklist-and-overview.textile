@@ -65,6 +65,26 @@ h3. Read
 
 "Example read register":API-example#read
 
+h3. Update
+
+| Operation | Target | Payload | Result |
+| PUT |  @http://registry/reg/{register}@ | Modified register definition in RDF | 204 if successful
+404 if the register doesn't exist
+412 if request includes If-match and the etags don't match |
+
+This is only for update of the register definition, not its contents. So this violates LDP, to be compatible with that the target would need to be @http://registry/reg/{register}?non-member-properties@
+
+The update would create a new version of the register following our versioning model.
+
+*TODO* an example of the update operation at the register level.
+
+h3. Delete
+
+| Operation | Target | Result |
+| DELETE |  @http://registry/reg/{register}@ | 204 if successful
+404 if the register doesn't exist |
+
+*TODO* do we actually allow deletion of a register?  Normal practice would be to retire the register, like any other RegisterItem. However, it may be useful for the register manager to be able to clean registers created experimentally and not used.
 
 h2(#a2). Registration and update of items
 
