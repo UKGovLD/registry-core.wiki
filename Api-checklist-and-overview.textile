@@ -55,15 +55,15 @@ The URI in the POSTed register definition may be:
 
 "Example create register":API-example#create
 
-*Note:* The versioning machinery makes this look very complex. TODO review whether RDF level version is really appropriate here or whether the version should be done out of band.
+*Note:* The versioning machinery makes this look very complex. TODO review whether RDF level versioning is really appropriate here or whether the versioning should be done out of band.
 
 h3. Read
 
 | Operation | Target | Result |
-| GET |  @http://registry/reg/{register}@ | | 404 if no such register
+| GET |  @http://registry/reg/{register}@ | 404 if no such register
 200 with RDF (Turtle or RDF/XML) describing register |
 
-"Example read register":API-example#reg
+"Example read register":API-example#read
 
 
 h2(#a2). Registration and update of items
