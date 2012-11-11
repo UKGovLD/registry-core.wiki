@@ -213,7 +213,7 @@ h2(#a8). Search and discovery
 
 The @{text}@ search target supports Lucene search syntax.
 
-The optional @{key}={value}@ pairs allow filtering of the search based on the RDF property of either the RegisterItem or the entry itself. The @key@ should be a curie using of the a predefined set of available prefixes (@rdf@, @rdfs@, @owl@, @dct@, @reg@, @skos@) and only a specific set of a properties will be indexed. The value will be treated as a URI or a literal depending on the predicate. For literals only the lexical form will be included in the match.
+The optional @{key}={value}@ pairs allow filtering of the search based on the RDF property of either the RegisterItem or the entry itself. The @key@ should be a curie using one of a predefined set of available prefixes (@rdf@, @rdfs@, @owl@, @dct@, @reg@, @skos@) and only a specified set of a properties will be indexed. The value will be treated as a URI or a literal depending on the predicate. For literals only the lexical form will be included in the match.
 
 Optional @federated=true/false@ query parameter can be used to include or exclude query of delegated registers?
 
