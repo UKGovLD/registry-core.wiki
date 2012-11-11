@@ -162,8 +162,28 @@ h2(#a4). Item retrieval
 
 h2(#a5). Delegated namespaces
 
+*TODO* This area needs more work.
 
-TODO
+We would like to support delegation of Registers to external sources.
+
+When the external source is itself a registry this should be straightforward. We can create a @reg:DelegatedRegister@ and supply the base URI for the Register (@reg:delegationBase@). (These are not yet included in the draft registry vocabulary).
+
+However, we would like to also support delegation to external URI sets such as the existing OS admin geography or EA list of Bathing Waters.
+
+Possible approach:
+
+.bc <http://registry/environment/urisets/BathingWaters> a reg:DelegatedSet;
+    reg:delegationBase  <http://environment.data.gov.uk/id/bathing-water/> ;
+    reg:deletationSPARQLendpoint <http://environment.data.gov.uk/sparql/bwq/query> ;
+#    reg:enumerationSubject  # not used in this example
+    reg:enumerationPredicate rdf:type;
+    reg:enumerationObject    <http://environment.data.gov.uk/def/bathing-water/BathingWater> ;
+    reg:status   reg:statusValid;   # Applies to all entries in the set
+    .
+
+A purported entry within that Register can be tested by rewriting the URI to rebase it to the @reg:delegationBase@, that would support GET and validation.
+
+For retrieving the set of entries then a SPARQL query can be issued using either  (@reg:enumerationSubject@ @reg:enumerationPredicate@ ?item) or (?itm @reg:enumerationPredicate@/@reg:enumerationObject@), whichever is specified. For each returned entity then a RegisterItem can be synthesised on the fly. The cost of this is that the registry is acting as a proxy and is dependent on the performance of the delegated service. It would be possible to cache the results and include a @reg:timeToLive@ field for refresh of the cache.
 
 h2(#a6). Register tagging
 
@@ -189,6 +209,16 @@ Merge checks if version of each item in registry is earlier than version in supp
 
 h2(#a8). Search and discovery
 
+| Text search | @http://registry/service/search?text={text}[&{key}={value}]@ | Free text search over entity labels supporting filtering on other properties of metadata |
+
+The @{text}@ search target supports Lucene search syntax.
+
+The optional @{key}={value}@ pairs allow filtering of the search based on the RDF property of either the RegisterItem or the entry itself. The @key@ should be a curie using of the a predefined set of available prefixes (@rdf@, @rdfs@, @owl@, @dct@, @reg@, @skos@) and only a specific set of a properties will be indexed. The value will be treated as a URI or a literal depending on the predicate. For literals only the lexical form will be included in the match.
+
+Optional @federated=true/false@ query parameter can be used to include or exclude query of delegated registers?
+
+*TODO* work through more details, especially return formats.
+
 h2(#a9). Validation services
 
 | Operation | Target | Payload | Result |
@@ -197,3 +227,7 @@ h2(#a9). Validation services
 400 if one or more entries fail to validate and the response will include the status of all requested items which do exist |
 
 *TODO* review choice of failure return code.
+
+h2. Other
+
+*TODO* Consider options for registering an entire concept scheme or ontology and exploding them in a register plus a set of entries.
