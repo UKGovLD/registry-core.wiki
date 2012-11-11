@@ -222,9 +222,9 @@ Optional @federated=true/false@ query parameter can be used to include or exclud
 h2(#a9). Validation services
 
 | Operation | Target | Payload | Result |
-| POST |  @http://registry/reg/{register}?validate@ | List of entry URIs to validate, one per line. | 200 if validation was successful and the response will include the status of all requested items
+| POST |  @http://registry/reg/{register}?validate@ | List of entry URIs to validate, one per line. | 200 if validation was successful - the response will include the status of all requested items
 404 if the register doesn't exist
-400 if one or more entries fail to validate and the response will include the status of all requested items which do exist |
+400 if one or more entries fail to validate - the response will include the status of all requested items which do exist |
 
 *TODO* review choice of failure return code.
 
