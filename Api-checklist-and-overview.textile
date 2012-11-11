@@ -25,7 +25,9 @@ The URI patterns below are based on our original discussions but modified for co
 @http://registry/data/{register}@ | Redirects to @http://registry/reg/{register}@ |
 | Version of Register | @http://registry/reg/{register}:{version}@ | |
 | RegisterItem | @http://registry/meta/{register}/{item}@ | |
-| Managed entity | @http://registry/{id\|def\|so}/{register}/{item}@ | |
+| Managed entity | @http://registry/id/{register}/{item}@
+@http://registry/def/{register}/{item}@
+@http://registry/so/{register}/{item}@ | |
 | Version of RegisterItem | @http://registry/meta/{register}/{item}:{version}@ | |
 | SPARQL query | @http://registry/service/sparql@ | |
 | Entity fetch | @http://registry/service/get?uri={uri}@ | Return all that is known about a regsitered entity include the properties about it stored in the registry plus its RegisterItem metadata record. |
