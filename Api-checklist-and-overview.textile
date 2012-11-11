@@ -40,7 +40,7 @@ h2(#a1). Create/Read/Update/Delete registers
 
 Follow LDP style
 
-Link to "API Example":API-example.textile
+Link to "API Example":API-example
 
 h2(#a2). Registration and update of items
 
