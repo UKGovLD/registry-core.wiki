@@ -45,7 +45,10 @@ Follows the LDP pattern for containers.
 h3. Create
 
 | Operation | Target | Payload | Result |
-| POST |  @http://registry/reg/{register}@ | Register definition in RDF | 201 with Location header set to new entity |
+| POST |  @http://registry/reg/{register}@ | Register definition in RDF | 201 with Location header set to new entity
+403 if the register already exists
+404 if the parent register does not exist
+401 if the user is not authorized to create new registers |
 
 The URI in the POSTed register definition may be:
 
@@ -88,18 +91,50 @@ h3. Delete
 
 h2(#a2). Registration and update of items
 
-Create register item by POST to register.
-Creates hub and first version.
+h3. Register an item
 
-p{color:red}. Detailed worked example of the RDF. Include versioning and LDP container property creation and PROV use.
+| Operation | Target | Payload | Result |
+| POST |  @http://registry/reg/{register}@ | Entity to be registered in RDF | 201 with Location header set to new entity
+400 if the payload is not valid (which may mean it fails a validation query)
+401 if the user is not authorized to add entries to this register 
+403 if the entity already exists
+404 if the parent register does not exist |
 
-Allocation support by using relative URIs <> or <name> in the POSTed content.
+As with creation of registers relative URIs may be used in the payload to create managed entities and allow for allocation of entity URIs.
 
-Implementation to allow validation via (set of?) SPARQL queries (indexed by type of thing registered, with a default). Not externally visible of changeable for now.
+Act of registration creates a RegisteredItem (hub and Version) and an EntityReference for the entity.
 
-PUT updates item LDP style. Creates new version. Some properties immutable (type).
+If the entity is external then the a new graph will be created to hold a copy of the POSTed payload and the EntityReference will refer to that graph.
 
-PATCH to update selected properties. Payload is RDF and only properties mentioned in the RDF will be updated.
+*TODO* a worked example for both managed and external examples. Though the former will be very similar to the Register example, it is only that the payload is not a reg:Register.
+
+*Note:* A register can have an associated (set of) validation queries to validate a proposed entry. 
+
+h3. Update
+
+For a managed entry then normal PUT modification is support:
+
+| Operation | Target | Payload | Result |
+| PUT |  @http://registry/reg/{register}/item@ | Modified entry definition in RDF | 204 if successful
+404 if the item doesn't exist
+400 if the payload is not valid
+401 if the user is not authorized to add entries to this register 
+412 if request includes If-match and the etags don't match |
+
+The update will create a new version of the RegisterItem.
+
+*Note:* The payload should include the entire new definition of the entity. We could support some notion of PATCH where only the properties in the payload are replaced.
+
+For a external entry then we have to use a POST to the corresponding RegisterItem
+
+| Operation | Target | Payload | Result |
+| POST |  @http://registry/meta/{register}/item@ | Modified entry definition in RDF | 204 if successful
+404 if the item doesn't exist
+400 if the payload is not valid
+401 if the user is not authorized to add entries to this register 
+412 if request includes If-match and the etags don't match |
+
+*Note:* This option will work for managed entries as well.
 
 h2(#a3). Item life-cycle management
 
