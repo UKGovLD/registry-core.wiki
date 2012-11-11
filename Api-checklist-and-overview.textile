@@ -11,7 +11,7 @@ h2. Functional areas
 * "Search and discovery":#a8
 * "Validation services":#a9
 
-TODO explicit setting of ldp:membershipPredicate
+TODO explicit setting of @ldp:membershipPredicate@
 
 h2(#a0). URI patterns
 
@@ -172,7 +172,7 @@ However, we would like to also support delegation to external URI sets such as t
 
 Possible approach:
 
-.bc <http://registry/environment/urisets/BathingWaters> a reg:DelegatedSet;
+bc. <http://registry/environment/urisets/BathingWaters> a reg:DelegatedSet;
     reg:delegationBase  <http://environment.data.gov.uk/id/bathing-water/> ;
     reg:deletationSPARQLendpoint <http://environment.data.gov.uk/sparql/bwq/query> ;
 #    reg:enumerationSubject  # not used in this example
