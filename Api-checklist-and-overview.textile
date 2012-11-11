@@ -160,12 +160,14 @@ h2(#a4). Item retrieval
 @http://registry/so/{register}/item@ | Will also return the RegisterItem describing the entry |
 | GET | @http://registry/service/get?uri={uri}@ | Supports retrieval of external entries |
 
-
 h2(#a5). Delegated namespaces
+
 
 TODO
 
 h2(#a6). Register tagging
+
+Not for PoC?
 
 bc. POST to <register>?tag={tag}
 
@@ -175,7 +177,7 @@ h2(#a7). Distributed management
 
 Not for PoC?
 
-Use
+Use:
 
 bc. <register>?view=all
 
@@ -189,12 +191,9 @@ h2(#a8). Search and discovery
 
 h2(#a9). Validation services
 
-What to check if a set of URIs is registered.
+| Operation | Target | Payload | Result |
+| POST |  @http://registry/reg/{register}?validate@ | List of entry URIs to validate, one per line. | 200 if validation was successful and the response will include the status of all requested items
+404 if the register doesn't exist
+400 if one or more entries fail to validate and the response will include the status of all requested items which do exist |
 
-POST to a ?validate endpoint?
-
-Is this per-register or over the whole registry? Probably the former.
-
-Paylist?  Simple text list of URIs?
-
-Return, if success then get back status and core metadata about each URI?
+*TODO* review choice of failure return code.
