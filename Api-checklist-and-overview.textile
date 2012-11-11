@@ -154,7 +154,12 @@ Setting a status value of _valid_ will also set the @dct:dateAccepted@ timestamp
 
 h2(#a4). Item retrieval
 
-bc.   <registry>/service/get?uri={item}
+| GET | @http://registry/meta/{register}/item@ | Will also return the entry itself |
+| GET | @http://registry/id/{register}/item@
+@http://registry/def/{register}/item@
+@http://registry/so/{register}/item@ | Will also return the RegisterItem describing the entry |
+| GET | @http://registry/service/get?uri={uri}@ | Supports retrieval of external entries |
+
 
 h2(#a5). Delegated namespaces
 
@@ -163,6 +168,8 @@ TODO
 h2(#a6). Register tagging
 
 bc. POST to <register>?tag={tag}
+
+*TODO* expand the description and include an example of the RDF, using Jeremy's representation.
 
 h2(#a7). Distributed management
 
@@ -176,7 +183,7 @@ to get an RDF dataset containing the entire register state (trig)
 
 bc.  <register>?merge
 
-Merge checks if version of each item in registry is earlier than version in supplied data. If so the data is inserted (representation is monotonic so merge is trivial). If no up to date then rejects it (*check return code*). Return message could have diagnostic information. 
+Merge checks if version of each item in registry is earlier than version in supplied data. If so the data is inserted (representation is monotonic so merge is trivial). If not up to date then rejects it (409). Return message could have diagnostic information. 
 
 h2(#a8). Search and discovery
 
