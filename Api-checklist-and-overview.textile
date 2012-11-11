@@ -16,8 +16,11 @@ The URI patterns below are based on our original discussions but modified for co
 
 | Register | @http://registry/reg/{register}@ | GET returns list of members using rdfs:member |
 | Register metadata | @http://registry/reg/{register}?non-member-properties@ | |
-
-
+| Sub-register | @http://registry/reg/{register}/{subregister@ | |
+| Register alias | @http://registry/id/{register}@ 
+@http://registry/def/{register}@ 
+@http://registry/meta/{register}@ 
+@http://registry/data/{register}@ | Redirects to @http://registry/reg/{register}@ |
 
 bc.   <registry>/service/{name}
 
