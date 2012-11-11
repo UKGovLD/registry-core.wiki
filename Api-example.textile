@@ -58,7 +58,7 @@ bc. <http://registry/meta/reg1:v0> a reg:RegisterItem, version:Version;
     dct:isVersionOf <http://registry/meta/reg1>;
     owl:versionInfo "v1";
     rdfs:label "reg1"@en;
-    dct:dateSubmitted "2012-11-11T09:00|"^^xsd:dateTime ;
+    dct:dateSubmitted "2012-11-11T09:00Z"^^xsd:dateTime ;
     reg:status  reg:statusProposed ;
     reg:definition <http://registry/meta/reg1#entityRef> ;
     .
