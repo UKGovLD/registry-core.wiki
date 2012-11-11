@@ -12,7 +12,12 @@ h2. Functional areas
 
 h2. Preamble notes
 
-URI pattern for global services.
+The URI patterns below are based on our original discussions but modified for compatibility with the draft Linked Data Platform.
+
+| Register | @http://registry/reg/{register}@ | GET returns list of members using rdfs:member |
+| Register metadata | @http://registry/reg/{register}?non-member-properties@ | |
+
+
 
 bc.   <registry>/service/{name}
 
