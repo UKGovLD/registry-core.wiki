@@ -172,7 +172,7 @@ However, we would like to also support delegation to external URI sets such as t
 
 Possible approach:
 
-bc. <http://registry/environment/urisets/BathingWaters> a reg:DelegatedSet;
+bc. <http://registry/environment/Bathing-Water> a reg:DelegatedSet;
     reg:delegationBase  <http://environment.data.gov.uk/id/bathing-water/> ;
     reg:deletationSPARQLendpoint <http://environment.data.gov.uk/sparql/bwq/query> ;
 #    reg:enumerationSubject  # not used in this example
@@ -183,7 +183,7 @@ bc. <http://registry/environment/urisets/BathingWaters> a reg:DelegatedSet;
 
 A purported entry within that Register can be tested by rewriting the URI to rebase it to the @reg:delegationBase@, that would support GET and validation.
 
-For retrieving the set of entries then a SPARQL query can be issued using either  (@reg:enumerationSubject@ @reg:enumerationPredicate@ ?item) or (?itm @reg:enumerationPredicate@/@reg:enumerationObject@), whichever is specified. For each returned entity then a RegisterItem can be synthesised on the fly. The cost of this is that the registry is acting as a proxy and is dependent on the performance of the delegated service. It would be possible to cache the results and include a @reg:timeToLive@ field for refresh of the cache.
+For retrieving the set of entries then a SPARQL query can be issued using either  (@reg:enumerationSubject@ @reg:enumerationPredicate@ ?item) or (?itm @reg:enumerationPredicate@ @reg:enumerationObject@), whichever pair is specified. For each returned entity then a @reg:RegisterItem@ can be synthesised on the fly. The cost of this is that the registry is acting as a proxy and is dependent on the performance of the delegated service. It would be possible to cache the results and include a @reg:timeToLive@ field for refresh of the cache.
 
 h2(#a6). Register tagging
 
