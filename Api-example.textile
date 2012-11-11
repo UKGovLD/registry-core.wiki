@@ -1,8 +1,8 @@
 h3(#start).  Starting state of registry
 
-bc.<http://registry/reg> a reg:Register, version:VersionedThing .
- 
-<http://registry/reg:v0> a reg:Register, version:Version;
+bc. <http://registry/reg> a reg:Register, version:VersionedThing .
+
+bc. <http://registry/reg:v0> a reg:Register, version:Version;
     dct:isVersionOf <http://registry/reg>;
     owl:versionInfo "v0";
     rdfs:label "root"@en;
@@ -10,20 +10,20 @@ bc.<http://registry/reg> a reg:Register, version:VersionedThing .
     reg:itemClass reg:Register;
     .
 
-h3(#createRegister). Create a new register
+h3(#create). Create a new register
 
 POST the following payload to @http://registry/reg@
 
-bc.<reg1> a reg:Register;
+bc. <reg1> a reg:Register;
     rdfs:label "reg1"@en;
     dct:description "Example register 1"@en;
     .
 
 The resulting state of the registry is then:
 
-bc.<http://registry/reg> a reg:Register, version:VersionedThing .
+bc. <http://registry/reg> a reg:Register, version:VersionedThing .
  
-<http://registry/reg:v0> a reg:Register, version:Version;
+bc. <http://registry/reg:v0> a reg:Register, version:Version;
     dct:isVersionOf <http://registry/reg>;
     owl:versionInfo "v0";
     rdfs:label "root"@en;
@@ -31,7 +31,7 @@ bc.<http://registry/reg> a reg:Register, version:VersionedThing .
     reg:itemClass reg:Register;
     .
  
-<http://registry/reg:v1> a reg:Register, version:Version;
+bc. <http://registry/reg:v1> a reg:Register, version:Version;
     dct:isVersionOf <http://registry/reg>;
     owl:versionInfo "v1";
     rdfs:label "root"@en;
@@ -39,22 +39,22 @@ bc.<http://registry/reg> a reg:Register, version:VersionedThing .
     reg:itemClass reg:Register;
     .
    
-<http://registry/reg/reg1> a reg:Register, version:VersionedThing;
+bc. <http://registry/reg/reg1> a reg:Register, version:VersionedThing;
 
-<http://registry/reg/reg1:v0> a reg:Register, version:Version;
+bc. <http://registry/reg/reg1:v0> a reg:Register, version:Version;
     dct:isVersionOf <http://registery/reg/reg1>;
     owl:versionInfo "v0";
     rdfs:label "reg1"@en;
     dct:description "Example register 1"@en;
     .
   
-<http://registry/meta/reg1> a reg:RegisterItem, version:VersionedThing;
+bc. <http://registry/meta/reg1> a reg:RegisterItem, version:VersionedThing;
     reg:register <http://registry/reg> ;
     reg:notation "reg1";
     reg:itemType  reg:Register;
     .
   
-<http://registry/meta/reg1:v0> a reg:RegisterItem, version:Version;
+bc. <http://registry/meta/reg1:v0> a reg:RegisterItem, version:Version;
     dct:isVersionOf <http://registry/meta/reg1>;
     owl:versionInfo "v1";
     rdfs:label "reg1"@en;
@@ -63,6 +63,6 @@ bc.<http://registry/reg> a reg:Register, version:VersionedThing .
     reg:definition <http://registry/meta/reg1#entityRef> ;
     .
   
-<http://registry/meta/reg1#entityRef> a reg:EntityReference;
+bc. <http://registry/meta/reg1#entityRef> a reg:EntityReference;
     ref:reference <http://registry/reg/reg1> ;
     .
