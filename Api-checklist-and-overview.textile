@@ -104,7 +104,7 @@ As with creation of registers relative URIs may be used in the payload to create
 
 Act of registration creates a RegisteredItem (hub and Version) and an EntityReference for the entity.
 
-If the entity is external then the a new graph will be created to hold a copy of the POSTed payload and the EntityReference will refer to that graph.
+If the entity is external then a new graph will be created to hold a copy of the POSTed payload and the EntityReference will refer to that graph.
 
 *TODO* a worked example for both managed and external examples. Though the former will be very similar to the Register example, it is only that the payload is not a reg:Register.
 
@@ -131,20 +131,26 @@ For a external entry then we have to use a POST to the corresponding RegisterIte
 | POST |  @http://registry/meta/{register}/item@ | Modified entry definition in RDF | 204 if successful
 404 if the item doesn't exist
 400 if the payload is not valid
-401 if the user is not authorized to add entries to this register 
-412 if request includes If-match and the etags don't match |
+401 if the user is not authorized to add entries to this register |
 
 *Note:* This option will work for managed entries as well.
 
 h2(#a3). Item life-cycle management
 
-Status can be set via PATCH. That's enough for accept, retire.
+To support changing the status of a registered item the RegsiterItem supports a "?update" resource to which life-cycle changes can be POSTed:
 
-To simplify succeed it would probably be helpful to have API support:
+| Operation | Target | Payload | Result |
+| POST |  @http://registry/meta/{register}/item?update&status={status}@ | Empty unless status=superseded in which case the body should contain the Item URI of the replacement | 204 if successful
+404 if the item doesn't exist
+401 if the user is not authorized to add entries to this register |
 
-bc.  POST to <registeritem>?update&status={stage}
+The @{status}@ should be the @skos:prefLabel@ of the corresponding @reg:Status@ resource.
 
-For _succeeded_ then POST contains the new entry.
+Status values of _retired_ and _superseded_ will automatically result in the inclusion of _deprecated_. 
+
+Setting a status value of _valid_ will also set the @dct:dateAccepted@ timestamp.
+
+*TODO* Work through the sequence for superseding and item. The design so far means that you have to register the new item then mark that the old one has been superseded by it. So this is a non-atomic change. Is there any reason to support an atomic register-and-supersede operation?
 
 h2(#a4). Item retrieval
 
