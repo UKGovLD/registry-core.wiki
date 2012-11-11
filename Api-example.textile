@@ -64,5 +64,61 @@ bc. <http://registry/meta/reg1:v0> a reg:RegisterItem, version:Version;
     .
   
 bc. <http://registry/meta/reg1#entityRef> a reg:EntityReference;
-    ref:reference <http://registry/reg/reg1> ;
+    reg:reference <http://registry/reg/reg1> ;
+    reg:graph  reg:DefaultGraph;		# Omit?
     .
+
+h3(#create). Read example
+
+Read the root register to list its contents.
+
+GET on @http://registry/reg@ returns:
+
+bc. <http://registry/reg> a reg:Register, version:VersionedThing ;
+    rdfs:member  <http://registry/reg/reg1> ;
+    .
+ 
+bc. <http://registry/reg:v1> a reg:Register, version:Version;
+    dct:isVersionOf <http://registry/reg>;
+    owl:versionInfo "v1";
+    rdfs:label "root"@en;
+    dct:description "The root register"@en;
+    reg:itemClass reg:Register;
+    .
+   
+bc. <http://registry/reg/reg1> a reg:Register, version:VersionedThing;
+
+bc. <http://registry/reg/reg1:v0> a reg:Register, version:Version;
+    dct:isVersionOf <http://registery/reg/reg1>;
+    owl:versionInfo "v0";
+    rdfs:label "reg1"@en;
+    dct:description "Example register 1"@en;
+    .
+  
+bc. <http://registry/meta/reg1> a reg:RegisterItem, version:VersionedThing;
+    reg:register <http://registry/reg> ;
+    reg:notation "reg1";
+    reg:itemType  reg:Register;
+    .
+  
+bc. <http://registry/meta/reg1:v0> a reg:RegisterItem, version:Version;
+    dct:isVersionOf <http://registry/meta/reg1>;
+    owl:versionInfo "v1";
+    rdfs:label "reg1"@en;
+    dct:dateSubmitted "2012-11-11T09:00Z"^^xsd:dateTime ;
+    reg:status  reg:statusProposed ;
+    reg:definition <http://registry/meta/reg1#entityRef> ;
+    .
+  
+bc. <http://registry/meta/reg1#entityRef> a reg:EntityReference;
+    reg:reference <http://registry/reg/reg1> ;
+    reg:graph  reg:DefaultGraph;	
+    .
+
+*Notes:*
+
+* Only includes latest version of each resource fetched.
+* For each returned member includes the associated RegisterItem (current version and hub)
+* For the RegisterItem to be complete need to include the definition resource in the result
+* The default membership property has been inferred
+* This data is going to be a pain to work with due to the in-your-face-versioning. Copy all properties of latest version to the hub resource for ease of working (note will lead to disconnect with SPARQL endpoint)?  Do that and only return the hub?  Rethink versioning?
