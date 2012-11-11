@@ -40,7 +40,7 @@ h2(#a1). Create/Read/Update/Delete registers
 
 Follow LDP style
 
-Link to "API Example":API-example
+Link to "API Example":API-example#step1
 
 h2(#a2). Registration and update of items
 
