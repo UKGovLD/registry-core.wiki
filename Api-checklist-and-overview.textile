@@ -11,6 +11,8 @@ h2. Functional areas
 * "Search and discovery":#a8
 * "Validation services":#a9
 
+TODO explicit setting of ldp:membershipPredicate
+
 h2(#a0). URI patterns
 
 The URI patterns below are based on our original discussions but modified for compatibility with the draft Linked Data Platform.
@@ -31,16 +33,29 @@ The URI patterns below are based on our original discussions but modified for co
 @http://registry/so/{register}/{item}@ | |
 | Version of RegisterItem | @http://registry/meta/{register}/{item}:{version}@ | |
 | SPARQL query | @http://registry/service/sparql@ | |
-| Entity fetch | @http://registry/service/get?uri={uri}@ | Return all that is known about a regsitered entity include the properties about it stored in the registry plus its RegisterItem metadata record. |
+| Entity fetch | @http://registry/service/get?uri={uri}@ | Return all that is known about a registered entity include the properties about it stored in the registry plus its RegisterItem metadata record. |
 | Text search | @http://registry/service/search?text={text}[&{key}={value}]@ | Free text search over entity labels supporting filtering on other properties of metadata |
 
 Where _registry_ represents whatever the base URI is for the registry e.g. @location.data.gov.uk@.
 
 h2(#a1). Create/Read/Update/Delete registers
 
-Follow LDP style
+Follows the LDP pattern for containers.
 
-Link to "API Example":API-example#step1
+h3. Create
+
+| Operation | Target | Payload |
+| POST |  @http://registry/reg/{register}@ | Register definition in RDF | 
+
+The URI in the POSTed register definition may be:
+
+| Absolute URI | @<http://registry/reg/register/subreg>@ | Accept if name is within parent register and not already used |
+| Relative URI | @<subreg>@ | Treat as path segment for new register, accept if not already used. |
+| Empty relative URI | @<>@ | Allocate a new segment name |
+
+"Example create register":API-example#createRegister
+
+Link to "API Example":
 
 h2(#a2). Registration and update of items
 
