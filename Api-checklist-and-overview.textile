@@ -25,11 +25,11 @@ The URI patterns below are based on our original discussions but modified for co
 @http://registry/data/{register}@ | Redirects to @http://registry/reg/{register}@ |
 | Version of Register | @http://registry/reg/{register}:{version}@ | |
 | RegisterItem | @http://registry/meta/{register}/{item}@ | |
-| Managed entity | @http://registry/{id|def|so}/{register}/{item}@ | |
+| Managed entity | @http://registry/{id\|def\|so}/{register}/{item}@ | |
 | Version of RegisterItem | @http://registry/meta/{register}/{item}:{version}@ | |
-| SPARQL query | @http://registry/service/sparql | |
-| Entity fetch | @http://registry/service/get?uri={uri} | Return all that is known about a regsitered entity include the properties about it stored in the registry plus its RegisterItem metadata record. |
-| Text search | @http://registry/service/search?text={text}[&{key}={value}] | Free text search over entity labels supporting filtering on other properties of metadata |
+| SPARQL query | @http://registry/service/sparql@ | |
+| Entity fetch | @http://registry/service/get?uri={uri}@ | Return all that is known about a regsitered entity include the properties about it stored in the registry plus its RegisterItem metadata record. |
+| Text search | @http://registry/service/search?text={text}[&{key}={value}]@ | Free text search over entity labels supporting filtering on other properties of metadata |
 
 Where _registry_ represents whatever the base URI is for the registry e.g. @locatrion.data.gov.uk@.
 
