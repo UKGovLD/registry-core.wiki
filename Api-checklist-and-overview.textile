@@ -17,7 +17,8 @@ h2(#a0). URI patterns
 
 The URI patterns below are based on our original discussions but modified for compatibility with the draft Linked Data Platform.
 
-| Register | @http://registry/reg/{register}@ | GET returns list of members using rdfs:member (note lack of trailing "/") |
+| Register | @http://registry/reg/{register}@ | GET returns list of members using defined ldp:containerMembershipProperty (defaults to rdfs:member). |
+| Register | @http://registry/reg/{register}?firstPage@ | First page of paginated list of members using LDP pagination pattern. |
 | Register metadata | @http://registry/reg/{register}?non-member-properties@ | |
 | Sub-register | @http://registry/reg/{register}/{subregister}@ | |
 | Root Register | @http://registry/reg@ | |
