@@ -11,14 +11,83 @@ h2. Table of contents
 * "Advanced: distributed management":#distributed
 
 h2(#regaccess). Register access
+
+foo
+bar 
+baz
+foo
+bar 
+baz
+foo
+bar 
+baz
+
 h2(#registration). Registration
+
+foo
+bar 
+baz
+foo
+bar 
+baz
+foo
+bar 
+baz
+
 h2(#managedtypes). Managed types
+
+foo
+bar 
+baz
+foo
+bar 
+baz
+foo
+bar 
+baz
+
 h2(#management). Register management
+
+foo
+bar 
+baz
+foo
+bar 
+baz
+foo
+bar 
+baz
+
 h2(#search). Search and discovery
+
+foo
+bar 
+baz
+foo
+bar 
+baz
+foo
+bar 
+baz
+
 h2(#validation). Validation
+
+foo
+bar 
+baz
+foo
+bar 
+baz
+foo
+bar 
+baz
+
 h2(#delegated). Delegated namespaces
+
 h2(#tagging). Advanced: taging registers
+
 h2(#distributed). Advanced: distributed management
+
 
 h1. Old material below here
 
