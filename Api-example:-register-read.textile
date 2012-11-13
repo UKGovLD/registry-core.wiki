@@ -181,11 +181,101 @@ bc. <http://registry/reg/reg1> a reg:Register, skos:Collection ;
     reg:manager   <http://example.com/registryManagementLtd> ;
     reg:containedItemClass skos:Concept;
     ldp:membershipPredicate skos:member;
+    skos:member   <http://example.com/mywebsite/myconcept>;
 .
 
-h2(#withmetadata). TODO example of ?_with_metadata
+h2(#withmetadata). Read the full item metadata for /reg1
 
-h2(#paging). TODO example of paging ?firstPage
+| GET | @http://registry/reg/reg1?_with_metadata@ |
 
-h2(#version). TODO example of ?_versions
+Results in returned payload:
 
+bc. <http://registry/reg/reg1> a reg:Register, skos:Collection ;
+    owl:versionInfo "v1";
+    rdfs:label "register 1"@en;
+    dct:description "Example register 1"@en;
+    reg:owner      <http://example.com/department> ;
+    reg:manager   <http://example.com/registryManagementLtd> ;
+    reg:containedItemClass skos:Concept;
+    ldp:membershipPredicate skos:member;
+.
+<http://registry/meta/reg1/myconcept> a reg:RegisterItem;
+    reg:register <http://registry/reg/reg1> ;
+    reg:notation "myconcept";
+    reg:itemClass  skos:Concept;
+    owl:versionInfo "v1";
+    rdfs:label "My shiny concept"@en;
+    dct:description "An externally defined entity"@en;
+    dct:dateSubmitted "2012-11-11T09:40Z"^^xsd:dateTime ;
+    dct:dateAccepted  "2012-11-11T09:50Z"^^xsd:dateTime ;
+    reg:status  reg:statusValid ;
+    reg:definition <http://registry/meta/reg1/myconcept:v1#entityRef> ;
+.
+<http://registry/meta/reg1/myconcept:v1#entityRef> a reg:EntityReference;
+    reg:entity <http://example.com/mywebsite/myconcept> ;
+    reg:sourceGraph <http://registry/graph/reg1/myconcept:v1> ;
+.
+<http://example.com/mywebsite/myconcept> a skos:Concept;
+    rdfs:label "My shiny concept"@en;
+    dct:description "An externally defined entity"@en;
+.    
+
+*Note:* The relevant version of the regsitered entity itself has been retrieved from its named graph and included in the response payload.
+
+h2(#paging). Paged listing of /reg1
+
+| GET | @http://registry/reg/reg1?firstPage@ |
+
+Results in returned payload:
+
+*TODO*
+
+h2(#version). List of 
+
+| GET | @http://registry/reg/reg1?_version&_with_metadata@ |
+
+Results in returned payload:
+
+bc. <http://registry/reg/reg1> a reg:Register, version:VersionedThing, skos:Collection ;
+    ldp:membershipPredicate skos:member;
+    version:currentVersion <http://registry/reg/reg1:v1>;
+.
+<http://registry/reg/reg1:v1> a reg:Register, version:Version, skos:Collection;
+    dct:isVersionOf <http://registery/reg/reg1>;
+    owl:versionInfo "v1";
+    rdfs:label "register 1"@en;
+    dct:description "Example register 1"@en;
+    reg:owner      <http://example.com/department> ;
+    reg:manager   <http://example.com/registryManagementLtd> ;
+    reg:containedItemClass skos:Concept;
+    ldp:membershipPredicate skos:member;
+.
+<http://registry/meta/reg1/myconcept> a reg:RegisterItem, version:VersionedThing;
+    reg:register <http://registry/reg/reg1> ;
+    reg:notation "myconcept";
+    reg:itemClass  skos:Concept;
+    version:currentVersion <http://registry/meta/reg1/myconcept:v1>;
+.
+<http://registry/meta/reg1/myconcept:v1> a reg:RegisterItem, version:Version;
+    dct:isVersionOf <http://registry/meta/reg1/myconcept>;
+    owl:versionInfo "v1";
+    dct:replaces <http://registry/meta/reg1/myconcept:v0>;
+    rdfs:label "My shiny concept"@en;
+    dct:description "An externally defined entity"@en;
+    dct:dateSubmitted "2012-11-11T09:40Z"^^xsd:dateTime ;
+    dct:dateAccepted  "2012-11-11T09:50Z"^^xsd:dateTime ;
+    reg:status  reg:statusValid ;
+    reg:definition <http://registry/meta/reg1/myconcept:v1#entityRef> ;
+.
+<http://registry/meta/reg1/myconcept:v1#entityRef> a reg:EntityReference;
+    reg:entity <http://example.com/mywebsite/myconcept> ;
+    reg:sourceGraph <http://registry/graph/reg1/myconcept:v1> ;
+.
+<http://example.com/mywebsite/myconcept> a skos:Concept;
+    rdfs:label "My shiny concept"@en;
+    dct:description "An externally defined entity"@en;
+.    
+
+*Note:* Returns only the current version and includes an inferred @version:currentVersion@ link.
+
+*Note:* It is possible to use the @dct:replaces@ link to find the URI of a previous version of any resource and then retrieve that, and so walk back up the version graph.
