@@ -1,0 +1,37 @@
+h2. Internal state of registry
+
+bc. # The root register (there may be multiple versions not shown here)
+<http://registry/reg> a reg:Register, version:VersionedThing ;
+.
+<http://registry/reg:v0> a reg:Register, version:Version;
+    dct:isVersionOf <http://registry/reg>;
+    owl:versionInfo "v0";
+    rdfs:label "root"@en;
+    dct:description "The root register"@en;
+    reg:containedItemClass reg:Register;
+.
+<http://registry/reg/reg1> a reg:Register, version:VersionedThing ;
+.
+<http://registry/reg/reg1:v0> a reg:Register, version:Version;
+    dct:isVersionOf <http://registery/reg/reg1>;
+    owl:versionInfo "v0";
+    rdfs:label "reg1"@en;
+    dct:description "Example register 1"@en;
+.
+<http://registry/meta/reg1> a reg:RegisterItem, version:VersionedThing;
+    reg:register <http://registry/reg> ;
+    reg:notation "reg1";
+    reg:itemType  reg:Register;
+.
+<http://registry/meta/reg1:v0> a reg:RegisterItem, version:Version;
+    dct:isVersionOf <http://registry/meta/reg1>;
+    owl:versionInfo "v1";
+    rdfs:label "reg1"@en;
+    dct:dateSubmitted "2012-11-11T09:00Z"^^xsd:dateTime ;
+    reg:status  reg:statusProposed ;
+    reg:definition <http://registry/meta/reg1#entire> ;
+.
+<http://registry/meta/reg1#entityRef> a reg:EntityReference;
+    reg:reference <http://registry/reg/reg1> ;
+    reg:graph  reg:DefaultGraph;		# Omit?
+.
