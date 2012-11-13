@@ -230,7 +230,7 @@ Results in returned payload:
 
 *TODO*
 
-h2(#version). List of 
+h2(#version). Return the full metadata and version information for /reg1
 
 | GET | @http://registry/reg/reg1?_version&_with_metadata@ |
 
