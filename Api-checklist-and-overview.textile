@@ -1,3 +1,27 @@
+h2. Table of contents
+
+* "Register access":#regaccess
+* "Registration":#registration
+* "Managed types":#managedtypes
+* "Register management":#management
+* "Search and discovery":#search
+* "Validation":#validation
+* "Delegated namespaces":#delegated
+* "Advanced: taging registers":#tagging
+* "Advanced: distributed management":#distributed
+
+h2(#regaccess). Register access
+h2(#registration). Registration
+h2(#managedtypes). Managed types
+h2(#management). Register management
+h2(#search). Search and discovery
+h2(#validation). Validation
+h2(#delegated). Delegated namespaces
+h2(#tagging). Advanced: taging registers
+h2(#distributed). Advanced: distributed management
+
+h1. Old material below here
+
 h2. Functional areas
 
 * "URI patterns":#a0
