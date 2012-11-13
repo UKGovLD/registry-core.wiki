@@ -1,6 +1,6 @@
 h2. Internal state of registry 
 
-We shows a registry state with one Register (@/reg1@) added to the root register and one external entity registered within @/reg1@.
+We show a registry state with one register (@/reg1@) added to the root register and one external entity registered within @/reg1@.
 
 Note that the act of creating the register, registering an entity, updating the status of the entity would in fact require several steps and so would result in several versions of each resource being created. For simplify we omit most of these versions here just for clarity.
 
@@ -88,8 +88,8 @@ bc. # An updated version of the entry
     dct:replaces <http://registry/meta/reg1/myconcept:v0>;
     rdfs:label "My shiny concept"@en;
     dct:description "An externally defined entity"@en;
-    dct:dateSubmitted "2012-11-11T09:20Z"^^xsd:dateTime ;
-    dct:dateAccepted  "2012-11-11T09:30Z"^^xsd:dateTime ;
+    dct:dateSubmitted "2012-11-11T09:40Z"^^xsd:dateTime ;
+    dct:dateAccepted  "2012-11-11T09:50Z"^^xsd:dateTime ;
     reg:status  reg:statusValid ;
     reg:definition <http://registry/meta/reg1/myconcept:v1#entityRef> ;
 .
@@ -166,7 +166,7 @@ bc. <http://registry/reg/reg1> a reg:Register, skos:Collection ;
 
 *Note:* The stored description of the relevant version of the registered entity has been retrieved from its named graph and included in the return result.
 
-h2. Just read the metadata for /reg1
+h2(#metadata). Just read the metadata for /reg1
 
 | GET | @http://registry/reg/reg1?non-member-properties@ |
 
@@ -183,9 +183,9 @@ bc. <http://registry/reg/reg1> a reg:Register, skos:Collection ;
     ldp:membershipPredicate skos:member;
 .
 
+h2(#metadata). TODO example of ?_with_metadata
 
-*TODO* firstPage
+h2(#paging). TODO example of paging ?firstPage
 
-*TODO* ? whatever we decided for listing with items
+h2(#version). TODO example of ?_versions
 
-*TODO* ?_versions

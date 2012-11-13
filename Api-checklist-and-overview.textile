@@ -39,13 +39,30 @@ The URI patterns for registers are summarized below. Where _registry_ represents
 
 h3. Reading a register
 
+The basic operation for reading a register is:
+
 | Operation | Target | Result |
 | GET |  @http://registry/reg/{register}@ | 404 if no such register
 200 with RDF describing register with its members |
 
 [[API Example: register read]]
 
-"Example read register":API-example#read
+As shown in the example the returned payment comprises the description of register resource, linked by a membership property to zero or more entries in the register.
+
+The internal representation of the registry state is complicated by several factors:
+* The status of an entry in a register is represented by a metadata record (@reg:RegisterItem@). For simplicity the default view of a register omits these metadata records and just shows registered entities themsevles, linked directly from the register via an inferred membership property. The membership property used for a register may be declared using @ldp:membershipPredicate@ or it will default to @rdfs:member@. 
+* Each of the @reg:Register@ and @reg:RegisterItem@ resources is versioned using a pattern of hub (@version:VersionedThing@) and version (@version:Version@) resources descriptiong _elsewhere_. The default response merges the hub resource with the latest version and omits the versioning representation.
+* The registered entities my be either explicitly managed by the registry (in which case they are also versioned resources) or the information on them is capture as a set of named graphs with the registry (to allow different states of thoses resources to be stored without clashing). In either case they are referenced from the @reg@RegisterItem@  via the @reg:definition@ property to  @reg:EntityRefence@. The default register view unpacks the entity reference and simply shows the most recent version of the entity, whether stored internally using named graphs or in-line versioning.
+
+There are a number of resources associated with a register that can be used to vary the view retrieved:
+
+| Operation | Target | Result |
+| GET |  @http://registry/reg/{register}?non-member-properties@ | Just the metadata for the register itself, no listing of members  "example":https://github.com/der/ukl-registry-poc/wiki/Api-example%3A-register-read#metadata |
+| GET |  @http://registry/reg/{register}?firstPage@ | The register metadata and just a page of entries, following the LDPC paging protoco,  "example":https://github.com/der/ukl-registry-poc/wiki/Api-example%3A-register-read#paging |
+| GET |  @http://registry/reg/{register}?_with_metadata@ | Includes the explicit reg:RegisterItem instances showing the status of each entry  "example":https://github.com/der/ukl-registry-poc/wiki/Api-example%3A-register-read#withmetadata |
+| GET |  @http://registry/reg/{register}?_versions@ | Shows the explicit hub/version resources  "example":https://github.com/der/ukl-registry-poc/wiki/Api-example%3A-register-read#version |
+
+*Question:* Can @_versions@ and @_with_metadata@ be used independently? Prefer that former implies the latter.
 
 
 h2(#registration). Registration
