@@ -1,4 +1,4 @@
-h2. Internal state of registry
+h2. Internal state of registry 
 
 bc. # The root register (there may be multiple versions not shown here)
 <http://registry/reg> a reg:Register, version:VersionedThing ;
@@ -8,30 +8,158 @@ bc. # The root register (there may be multiple versions not shown here)
     owl:versionInfo "v0";
     rdfs:label "root"@en;
     dct:description "The root register"@en;
+    reg:owner      <http://example.com/UKLocation> ;
+    reg:manager   <http://example.com/registryManagementLtd> ;
     reg:containedItemClass reg:Register;
 .
-<http://registry/reg/reg1> a reg:Register, version:VersionedThing ;
+
+bc. # A register 
+<http://registry/reg/reg1> a reg:Register, version:VersionedThing, skos:Collection ;
+    ldp:membershipPredicate skos:member;
 .
-<http://registry/reg/reg1:v0> a reg:Register, version:Version;
+<http://registry/reg/reg1:v0> a reg:Register, version:Version, skos:Collection;
     dct:isVersionOf <http://registery/reg/reg1>;
     owl:versionInfo "v0";
-    rdfs:label "reg1"@en;
+    rdfs:label "register 1"@en;
     dct:description "Example register 1"@en;
+    reg:owner      <http://example.com/department> ;
+    reg:manager   <http://example.com/registryManagementLtd> ;
+    reg:containedItemClass skos:Concept;
+    ldp:membershipPredicate skos:member;
 .
+
+bc. # item record linking the register to the root register
 <http://registry/meta/reg1> a reg:RegisterItem, version:VersionedThing;
     reg:register <http://registry/reg> ;
     reg:notation "reg1";
-    reg:itemType  reg:Register;
+    reg:itemClass  reg:Register;
 .
 <http://registry/meta/reg1:v0> a reg:RegisterItem, version:Version;
     dct:isVersionOf <http://registry/meta/reg1>;
-    owl:versionInfo "v1";
-    rdfs:label "reg1"@en;
+    owl:versionInfo "v0";
+    rdfs:label "register 1"@en;
+    dct:description "Example register 1"@en;
     dct:dateSubmitted "2012-11-11T09:00Z"^^xsd:dateTime ;
-    reg:status  reg:statusProposed ;
-    reg:definition <http://registry/meta/reg1#entire> ;
+    dct:dateAccepted  "2012-11-11T09:10Z"^^xsd:dateTime ;
+    reg:status  reg:statusValid ;
+    reg:definition <http://registry/meta/reg1#entityRef> ;
 .
 <http://registry/meta/reg1#entityRef> a reg:EntityReference;
-    reg:reference <http://registry/reg/reg1> ;
-    reg:graph  reg:DefaultGraph;		# Omit?
+    reg:entity <http://registry/reg/reg1> ;
 .
+
+bc. # A single external entry registered in register /reg1 
+<http://registry/meta/reg1/myconcept> a reg:RegisterItem, version:VersionedThing;
+    reg:register <http://registry/reg/reg1> ;
+    reg:notation "myconcept";
+    reg:itemClass  skos:Concept;
+.
+<http://registry/meta/reg1/myconcept:v0> a reg:RegisterItem, version:Version;
+    dct:isVersionOf <http://registry/meta/reg1/myconcept>;
+    owl:versionInfo "v0";
+    rdfs:label "My concept"@en;
+    dct:description "An externally defined entity"@en;
+    dct:dateSubmitted "2012-11-11T09:20Z"^^xsd:dateTime ;
+    dct:dateAccepted  "2012-11-11T09:30Z"^^xsd:dateTime ;
+    reg:status  reg:statusValid ;
+    reg:definition <http://registry/meta/reg1/myconcept#entityRef> ;
+.
+<http://registry/meta/reg1/myconcept#entityRef> a reg:EntityReference;
+    reg:entity <http://example.com/mywebsite/myconcept> ;
+    reg:sourceGraph <http://registry/graph/reg1/myconcept> ;
+.
+
+bc. # The named graph containing the stored copy of the external item
+<http://registry/graph/reg1/myconcept> {
+    <http://example.com/mywebsite/myconcept> a skos:Concept;
+        rdfs:label "My concept"@en;
+        dct:description "An externally defined entity"@en;
+    .    
+}
+
+h2. Result of a read operation on the root register
+
+| GET | @http://registry/reg@ |
+
+Results in returned payload:
+
+bc. <http://registry/reg> a reg:Register ;
+    owl:versionInfo "v0";
+    rdfs:label "root"@en;
+    dct:description "The root register"@en;
+    reg:owner     <http://example.com/UKLocation> ;
+    reg:manager   <http://example.com/registryManagementLtd> ;
+    reg:containedItemClass reg:Register;
+    rdfs:member   <http://registry/reg/reg1> ;
+.
+<http://registry/reg/reg1> a reg:Register, skos:Collection ;
+    ldp:membershipPredicate skos:member;
+    owl:versionInfo "v0";
+    rdfs:label "register 1"@en;
+    dct:description "Example register 1"@en;
+    reg:owner      <http://example.com/department> ;
+    reg:manager    <http://example.com/registryManagementLtd> ;
+    reg:containedItemClass skos:Concept;
+    ldp:membershipPredicate skos:member;
+.
+
+*Note:* The @VersionedThing@ and @Version@ resources have been merged together for ease of consumption.
+
+*Note:* Only the latest version information has been returned.
+
+*Note:* The @RegisterItem@ metadata has been omitted and instead a direct membership predicate from the register (the root register in this case) to the entity in the definition of the registered item (in this case @http://registry/reg/reg1@).
+
+*Note:* Since no explicit @ldp:membershipPredicate@ is defined for the root register the default of @rdfs:member@ is used to relate the container (Register) to its entries.
+
+h2. Result of read operation on register /reg1
+
+| GET | @http://registry/reg@ |
+
+Results in returned payload:
+
+bc. <http://registry/reg/reg1> a reg:Register, skos:Collection ;
+    ldp:membershipPredicate skos:member;
+    owl:versionInfo "v0";
+    rdfs:label "register 1"@en;
+    dct:description "Example register 1"@en;
+    reg:owner     <http://example.com/department> ;
+    reg:manager   <http://example.com/registryManagementLtd> ;
+    reg:containedItemClass skos:Concept;
+    ldp:membershipPredicate skos:member;
+    skos:member   <http://example.com/mywebsite/myconcept>;
+.
+<http://example.com/mywebsite/myconcept>  a skos:Concept;
+    rdfs:label "My concept"@en;
+    dct:description "An externally defined entity"@en;
+.    
+
+*Note:* In this case there is an explicit declaration of @ldp:membershipPredicate@ which is used to list the contents of the register.
+
+*Note:* The description version of the registered entity has been retrieved from its named graph and included in the return result.
+
+h2. Just read the metadata for /reg1
+
+| GET | @http://registry/reg?non-member-properties@ |
+
+Results in returned payload:
+
+bc. <http://registry/reg/reg1> a reg:Register, skos:Collection ;
+    ldp:membershipPredicate skos:member;
+    owl:versionInfo "v0";
+    rdfs:label "register 1"@en;
+    dct:description "Example register 1"@en;
+    reg:owner     <http://example.com/department> ;
+    reg:manager   <http://example.com/registryManagementLtd> ;
+    reg:containedItemClass skos:Concept;
+    ldp:membershipPredicate skos:member;
+.
+
+
+
+*TODO* firstPage
+
+*TODO* ? whatever we decided for listing with items
+
+*TODO* ?_versions
+
+
