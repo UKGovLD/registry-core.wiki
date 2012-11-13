@@ -13,9 +13,13 @@ h2. Table of contents
 
 h2(#approach). Design approach
 
-The access and update API for registers follows the pattern for _Linked Data Platform Collections_ (LDPC) as described in the first working draft "http://www.w3.org/TR/2012/WD-ldp-20121025/":http://www.w3.org/TR/2012/WD-ldp-20121025/ We recognize that the LDPC specification is subject to change, and indeed have a number of reservations about the design. We make no commitment to track changes to the LDPC specification as they occur.
+The access and update API for registers follows the pattern for _Linked Data Platform Collections_ (LDPC) as described in the first working draft "http://www.w3.org/TR/2012/WD-ldp-20121025/":http://www.w3.org/TR/2012/WD-ldp-20121025/
+
+We recognize that the LDPC specification is subject to change, and indeed have a number of reservations about the design. However, make no commitment to track changes to the LDPC specification as they occur. The degree of compatibility with the emerging standard should be reviewed at the end of the proof-of-concept phase.
 
 API read actions typically return an RDF representation of the addressed resource(s). Content negotiation can be used to choose between RDF/XML (@application/rdf+xml@) and Turtle (@text/turtle@) formats. We MAY also support "JSON-LD":http://www.w3.org/TR/json-ld-syntax/ (@application/ld+json@).
+
+API update actions typically consume an RDF payload and the same range of MIME types is supported for update. 
 
 h2(#regaccess). Register access
 
@@ -26,7 +30,7 @@ The URI patterns for registers are summarized below. Where _registry_ represents
 | @http://registry/reg/{register}?non-member-properties@ | Just the metadata for the register |
 | @http://registry/reg/{register}?firstPage@ | First page of paginated list of members using LDP pagination pattern.
  |
-| @http://registry/reg/{register}:{version}@ | Access a specific versin of a register |
+| @http://registry/reg/{register}:{version}@ | Access a specific version of a register |
 | @http://registry/id/{register}@ 
 @http://registry/def/{register}@ 
 @http://registry/meta/{register}@ 
@@ -37,8 +41,9 @@ h3. Reading a register
 
 | Operation | Target | Result |
 | GET |  @http://registry/reg/{register}@ | 404 if no such register
-200 with RDF describing register with members |
+200 with RDF describing register with its members |
 
+[[API Example: register read]]
 
 "Example read register":API-example#read
 
