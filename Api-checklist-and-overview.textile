@@ -57,10 +57,10 @@ The internal representation of the registry state is complicated by several fact
 There are a number of resources associated with a register that can be used to vary the view retrieved:
 
 | Operation | Target | Result |
-| GET |  @http://registry/reg/{register}?non-member-properties@ | Just the metadata for the register itself, no listing of members  "example":https://github.com/der/ukl-registry-poc/wiki/Api-example%3A-register-read#metadata |
-| GET |  @http://registry/reg/{register}?firstPage@ | The register metadata and just a page of entries, following the LDPC paging protoco,  "example":https://github.com/der/ukl-registry-poc/wiki/Api-example%3A-register-read#paging |
-| GET |  @http://registry/reg/{register}?_with_metadata@ | Includes the explicit reg:RegisterItem instances showing the status of each entry  "example":https://github.com/der/ukl-registry-poc/wiki/Api-example%3A-register-read#withmetadata |
-| GET |  @http://registry/reg/{register}?_versions@ | Shows the explicit hub/version resources  "example":https://github.com/der/ukl-registry-poc/wiki/Api-example%3A-register-read#version |
+| GET |  @http://registry/reg/{register}?non-member-properties@ | Just the metadata for the register itself, no listing of members  "example":https://github.com/der/ukl-registry-poc/wiki/Api-example%3A-register-read#wiki-metadata |
+| GET |  @http://registry/reg/{register}?firstPage@ | The register metadata and just a page of entries, following the LDPC paging protocol,  "example":https://github.com/der/ukl-registry-poc/wiki/Api-example%3A-register-read#wiki-paging |
+| GET |  @http://registry/reg/{register}?_with_metadata@ | Includes the explicit reg:RegisterItem instances showing the status of each entry  "example":https://github.com/der/ukl-registry-poc/wiki/Api-example%3A-register-read#wiki-withmetadata |
+| GET |  @http://registry/reg/{register}?_versions@ | Shows the explicit hub/version resources  "example":https://github.com/der/ukl-registry-poc/wiki/Api-example%3A-register-read#wiki-version |
 
 *Question:* Can @_versions@ and @_with_metadata@ be used independently? Prefer that former implies the latter.
 
