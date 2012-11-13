@@ -1,5 +1,6 @@
 h2. Table of contents
 
+* "API approach":#approach
 * "Register access":#regaccess
 * "Registration":#registration
 * "Managed types":#managedtypes
@@ -10,6 +11,12 @@ h2. Table of contents
 * "Advanced: taging registers":#tagging
 * "Advanced: distributed management":#distributed
 
+h2(#approach). Design approach
+
+The access and update API for registers follows the pattern for _Linked Data Platform Collections_ (LDPC) as described in the first working draft "http://www.w3.org/TR/2012/WD-ldp-20121025/":http://www.w3.org/TR/2012/WD-ldp-20121025/ We recognize that the LDPC specification is subject to change, and indeed have a number of reservations about the design. We make no commitment to track changes to the LDPC specification as they occur.
+
+API read actions typically return an RDF representation of the addressed resource(s). Content negotiation can be used to choose between RDF/XML (@application/rdf+xml@) and Turtle (@text/turtle@) formats. We MAY also support "JSON-LD":http://www.w3.org/TR/json-ld-syntax/ (@application/ld+json@).
+
 h2(#regaccess). Register access
 
 The URI patterns for registers are summarized below. Where _registry_ represents whatever the base URI is for the registry e.g. @location.data.gov.uk@.
@@ -17,7 +24,7 @@ The URI patterns for registers are summarized below. Where _registry_ represents
 | @http://registry/reg@ | Root register |
 | @http://registry/reg/{register}/../{subregister}@ | Register with a set of registered entries. |
 | @http://registry/reg/{register}?non-member-properties@ | Just the metadata for the register |
-| Register | @http://registry/reg/{register}?firstPage@ | First page of paginated list of members using LDP pagination pattern.
+| @http://registry/reg/{register}?firstPage@ | First page of paginated list of members using LDP pagination pattern.
  |
 | @http://registry/reg/{register}:{version}@ | Access a specific versin of a register |
 | @http://registry/id/{register}@ 
@@ -26,6 +33,14 @@ The URI patterns for registers are summarized below. Where _registry_ represents
 @http://registry/so/{register}@ 
 @http://registry/data/{register}@ | Aliases that redirect to @http://registry/reg/{register}@ to support hackable URIs |
 
+h3. Reading a register
+
+| Operation | Target | Result |
+| GET |  @http://registry/reg/{register}@ | 404 if no such register
+200 with RDF describing register with members |
+
+
+"Example read register":API-example#read
 
 
 h2(#registration). Registration
