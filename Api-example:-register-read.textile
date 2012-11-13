@@ -183,7 +183,7 @@ bc. <http://registry/reg/reg1> a reg:Register, skos:Collection ;
     ldp:membershipPredicate skos:member;
 .
 
-h2(#metadata). TODO example of ?_with_metadata
+h2(#withmetadata). TODO example of ?_with_metadata
 
 h2(#paging). TODO example of paging ?firstPage
 
