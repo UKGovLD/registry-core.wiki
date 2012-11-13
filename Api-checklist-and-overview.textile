@@ -12,79 +12,45 @@ h2. Table of contents
 
 h2(#regaccess). Register access
 
-foo
-bar 
-baz
-foo
-bar 
-baz
-foo
-bar 
-baz
+The URI patterns for registers are summarized below. Where _registry_ represents whatever the base URI is for the registry e.g. @location.data.gov.uk@.
+
+| @http://registry/reg@ | Root register |
+| @http://registry/reg/{register}/../{subregister}@ | Register with a set of registered entries. |
+| @http://registry/reg/{register}?non-member-properties@ | Just the metadata for the register |
+| Register | @http://registry/reg/{register}?firstPage@ | First page of paginated list of members using LDP pagination pattern.
+ |
+| @http://registry/reg/{register}:{version}@ | Access a specific versin of a register |
+| @http://registry/id/{register}@ 
+@http://registry/def/{register}@ 
+@http://registry/meta/{register}@ 
+@http://registry/so/{register}@ 
+@http://registry/data/{register}@ | Aliases that redirect to @http://registry/reg/{register}@ to support hackable URIs |
+
+
 
 h2(#registration). Registration
 
-foo
-bar 
-baz
-foo
-bar 
-baz
-foo
-bar 
-baz
 
 h2(#managedtypes). Managed types
 
-foo
-bar 
-baz
-foo
-bar 
-baz
-foo
-bar 
-baz
 
 h2(#management). Register management
 
-foo
-bar 
-baz
-foo
-bar 
-baz
-foo
-bar 
-baz
+
+TODO get back state at time
+
 
 h2(#search). Search and discovery
 
-foo
-bar 
-baz
-foo
-bar 
-baz
-foo
-bar 
-baz
 
 h2(#validation). Validation
 
-foo
-bar 
-baz
-foo
-bar 
-baz
-foo
-bar 
-baz
 
 h2(#delegated). Delegated namespaces
 
 h2(#tagging). Advanced: taging registers
+
+TODO get back state at tag
 
 h2(#distributed). Advanced: distributed management
 
