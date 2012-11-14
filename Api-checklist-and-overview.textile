@@ -64,10 +64,97 @@ There are a number of resources associated with a register that can be used to v
 
 *Question:* Can @_versions@ and @_with_metadata@ be used independently? 
 
+h2(#managedtypes). Managed types and updating entries
+
+The registry stores key information on all registered entities. This includes type and a label. Some registers may require other information to be included in the registered entity defintion (e.g. the location of a spatial object). 
+
+Some aspects of a registered entity may be changed without affecting its semantics. The registry supports updating an entry in such a non-essential way but maintains a record of such changes. This allows, for example, spelling corrections to a label or description. Updates which would materially change the semantics of the registered entity are not allowed, in such cases a new registration should be created which supersedes the old item. Whether a given change is permitted will not always be mechanically verifiable - some properties can never be changed (@rdf:type@) but changes to a property like @dct:description@ may or may not be acceptable. Ultimately the register manager is responsible for enforcing appropriate stability of the semantics of the register entries either directly or by delegated authority.
+
+When an entity is updated the registry keeps a version history of the changes. There are two ways this can be done. The registry may internally store a copy of each version state (as a named graph in the triple store) or it may create hub/version clusters allocating a new URI to each version of the entity. For most registry users this detail is irrelevant though it is visible through the @reg:EntityReference@ and some users may wish to explicitly refer to a particular version of an entry. 
+
+If the entity is a _Managed_ entity then the hub/version pattern will be used so that there are specific URIs for each version of the entity. Otherwise the entity will have one stable URI and the registry will maintain separated graphs for recording the properties recorded about the entity at each stag in its history.
+
+An entity will be managed if it is within the Registry namespace and its type is one of a defined set of _Managed Types_. The list of such managed types is maintained in a system register @http://registry/_managedTypes@
+
+The types @reg:RegisterItem@ and @reg:Register@ are automatically managed types and are pre-registered in the managedTypes register.
+
+The entry in the managedTypes register can include @version:rigidProperty@ annotations to specify properties of the instance entities which are immutable and intrinsic to the entity. Any such rigidProperty will be required when registering instances of the type and any attempt to update a registered entity to change one of those rigid properties will be disallowed.
+
 h2(#registration). Registration
 
+| Operation | Target | Payload | Result |
+| POST |  @http://registry/reg/{register}@ | Entity to be registered, in RDF | 201 with Location header set to RegisterItem created as a result of the registration
+400 if the payload is not valid (which may mean it fails a validation query)
+401 if the user is not authorized to add entries to this register 
+403 if the entity already exists
+404 if the target register does not exist |
 
-h2(#managedtypes). Managed types
+The URI of the entity being registered can be allocated in one of three ways:
+
+# The absolute URI is used in the RDF description supplied in the payload. This is the only option available when registering external items. In this case the URI for the @reg:RegisterItem@ will be allocated by the register.  
+# A relative URI such as @<item>@ is used in the RDF payload. In that case the URI is taken to be relative to the register. That relative URI will be used as the @reg:notation@ for the RegisterItem so used in forming the URI for the RegisterItem as well as for the entity itself. If that URI already exists the request will be rejected with a 403 response code.
+# A empty relative URI @<>@ is treated as a request for the register to allocate a local id (notation) for the entry. 
+
+So a registry implementation must be capable of allocating new relative URIs (as represented by @reg:notation@) within a register. This is needed both in the case where the submitter explicit request allocation of the URI for a registered entity (case 3) and in for generating the URI of the @reg:RegisterItem@ in case 1. It is up to the registry implementation what algorithms for allocation are used. It is admissible to employ an algorithm where the notation is a simple number and the register allocates the next unused number. However, a distributable approach based on generation of UUIDs is preferable in general.
+
+If the entity being registered is internal (within the registry namespace) *and* if its @rdf:type@ is registered in the _managedTypes_ register then the entity is a _managed_ entity and an explicit history of versions of the entity will be maintained. In other cases then a named graph (or equivalent mechanism) will be used to enable the register to retain a history of the different descriptions of the entity.
+
+The submitted entity description must be syntactically legal RDF. If it is a _managed_ entity then a value for each specification _rigid property_ must be supplied. In addition a register may have one or more validation queries (specified as SPARQL ASK queries) which must pass for the submission to be accepted.
+
+In the common case the RDF payload supplied to the POST contains a set of statements about a single root resource, which is the entity being registered. A more advanced usage is also supported in which the payload also contains a description of a @reg:RegisterItem@ whose @reg:description / reg:entity@ reference indicates the entity being registered, whose description is also included in the payload. This allows the submitter to specify information associate with the register item itself including license information and an initial status. In particular, this makes it possible for the submitter to choose a particular URI for the register item itself even when the entity is external.
+
+*Question:* do we allow this usage to register a status other that @reg:statusProposed@? It seems no harm to me since the validation query can block this use if it is not desired and there may well be cases something has already been agreed and just needs to be put in the register.
+
+*To be discussed:* The advanced usage also permits batch registration of items by including multiple @reg:RegisterItem@ instances, and multiple entities, within a single POST call. In that case the returned Content-Location header will be to the register itself. This mode does not support automatic allocation of URIs since the root resource would then be ambiguous.
+
+*TODO:* worked examples
+
+>>>>>
+
+h3. Update
+
+For a managed entry then normal PUT modification is support:
+
+| Operation | Target | Payload | Result |
+| PUT |  @http://registry/reg/{register}/item@ | Modified entry definition in RDF | 204 if successful
+404 if the item doesn't exist
+400 if the payload is not valid
+401 if the user is not authorized to add entries to this register 
+412 if request includes If-match and the etags don't match |
+
+The update will create a new version of the RegisterItem.
+
+*Note:* The payload should include the entire new definition of the entity. We could support some notion of PATCH where only the properties in the payload are replaced.
+
+For a external entry then we have to use a POST to the corresponding RegisterItem
+
+| Operation | Target | Payload | Result |
+| POST |  @http://registry/meta/{register}/item@ | Modified entry definition in RDF | 204 if successful
+404 if the item doesn't exist
+400 if the payload is not valid
+401 if the user is not authorized to add entries to this register |
+
+*Note:* This option will work for managed entries as well.
+
+>>> PATCH?
+
+h2(#a3). Item life-cycle management
+
+To support changing the status of a registered item the RegsiterItem supports a "?update" resource to which life-cycle changes can be POSTed:
+
+| Operation | Target | Payload | Result |
+| POST |  @http://registry/meta/{register}/item?update&status={status}@ | Empty unless status=superseded in which case the body should contain the Item URI of the replacement | 204 if successful
+404 if the item doesn't exist
+401 if the user is not authorized to add entries to this register |
+
+The @{status}@ should be the @skos:prefLabel@ of the corresponding @reg:Status@ resource.
+
+Status values of _retired_ and _superseded_ will automatically result in the inclusion of _deprecated_. 
+
+Setting a status value of _valid_ will also set the @dct:dateAccepted@ timestamp.
+
+*TODO* Work through the sequence for superseding and item. The design so far means that you have to register the new item then mark that the old one has been superseded by it. So this is a non-atomic change. Is there any reason to support an atomic register-and-supersede operation?
+
 
 
 h2(#management). Register management
