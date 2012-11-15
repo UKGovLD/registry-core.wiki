@@ -15,7 +15,7 @@ h2(#approach). Design approach
 
 The access and update API for registers follows the pattern for _Linked Data Platform Collections_ (LDPC) as described in the first working draft "http://www.w3.org/TR/2012/WD-ldp-20121025/":http://www.w3.org/TR/2012/WD-ldp-20121025/
 
-We recognize that the LDPC specification is subject to change, and indeed have a number of reservations about the design. However, make no commitment to track changes to the LDPC specification as they occur. The degree of compatibility with the emerging standard should be reviewed at the end of the proof-of-concept phase.
+We recognize that the LDPC specification is subject to change, and indeed have a number of reservations about the design. However, we make no commitment to track changes to the LDPC specification as they occur. The degree of compatibility with the emerging standard should be reviewed at the end of the proof-of-concept phase.
 
 API read actions typically return an RDF representation of the addressed resource(s). Content negotiation can be used to choose between RDF/XML (@application/rdf+xml@) and Turtle (@text/turtle@) formats. We MAY also support "JSON-LD":http://www.w3.org/TR/json-ld-syntax/ (@application/ld+json@).
 
@@ -51,18 +51,18 @@ As shown in the example the returned payment comprises the description of regist
 
 The internal representation of the registry state is complicated by several factors:
 * The status of an entry in a register is represented by a metadata record (@reg:RegisterItem@). For simplicity the default view of a register omits these metadata records and just shows registered entities themsevles, linked directly from the register via an inferred membership property. The membership property used for a register may be declared using @ldp:membershipPredicate@ or it will default to @rdfs:member@. 
-* Each of the @reg:Register@ and @reg:RegisterItem@ resources is versioned using a pattern of hub (@version:VersionedThing@) and version (@version:Version@) resources descriptiong _elsewhere_. The default response merges the hub resource with the latest version and omits the versioning representation.
-* The registered entities my be either explicitly managed by the registry (in which case they are also versioned resources) or the information on them is capture as a set of named graphs with the registry (to allow different states of thoses resources to be stored without clashing). In either case they are referenced from the @reg@RegisterItem@  via the @reg:definition@ property to  @reg:EntityRefence@. The default register view unpacks the entity reference and simply shows the most recent version of the entity, whether stored internally using named graphs or in-line versioning.
+* Each of the @reg:Register@ and @reg:RegisterItem@ resources is versioned using a pattern of hub (@version:VersionedThing@) and version (@version:Version@) resources described _elsewhere_. The default response merges the hub resource with the latest version and omits the versioning representation.
+* The registered entities may be either explicitly managed by the registry (in which case they are also versioned resources) or the information on them is capture as a set of named graphs within the registry (to allow different states of those resources to be stored without clashing). In either case they are referenced from the @reg:RegisterItem@  via the @reg:definition@ property to  @reg:EntityRefence@. The default register view unpacks the entity reference and simply shows the most recent version of the entity, whether stored internally using named graphs or in-line versioning.
 
 There are a number of resources associated with a register that can be used to vary the view retrieved:
 
 | Operation | Target | Result |
-| GET |  @http://registry/reg/{register}?non-member-properties@ | Just the metadata for the register itself, no listing of members  "[example[":https://github.com/der/ukl-registry-poc/wiki/Api-example%3A-register-read#wiki-metadata |
+| GET |  @http://registry/reg/{register}?non-member-properties@ | Just the metadata for the register itself, no listing of members  "[example]":https://github.com/der/ukl-registry-poc/wiki/Api-example%3A-register-read#wiki-metadata |
 | GET |  @http://registry/reg/{register}?firstPage@ | The register metadata and just a page of entries, following the LDPC paging protocol,  "[example]":https://github.com/der/ukl-registry-poc/wiki/Api-example%3A-register-read#wiki-paging |
-| GET |  @http://registry/reg/{register}?_with_metadata@ | Includes the explicit reg:RegisterItem instances showing the status of each entry  "[example]":https://github.com/der/ukl-registry-poc/wiki/Api-example%3A-register-read#wiki-withmetadata |
+| GET |  @http://registry/reg/{register}?_with_metadata@ | Includes the explicit @reg:RegisterItem@ instances showing the status of each entry  "[example]":https://github.com/der/ukl-registry-poc/wiki/Api-example%3A-register-read#wiki-withmetadata |
 | GET |  @http://registry/reg/{register}?_version@ | Shows the explicit hub/version resources  "[example]":https://github.com/der/ukl-registry-poc/wiki/Api-example%3A-register-read#wiki-version |
 
-*Question:* Can @_versions@ and @_with_metadata@ be used independently? 
+*Question:* Can @_version@ and @_with_metadata@ be used independently? 
 
 h2(#managedtypes). Managed types and updating entries
 
@@ -72,9 +72,11 @@ Some aspects of a registered entity may be changed without affecting its semanti
 
 When an entity is updated the registry keeps a version history of the changes. There are two ways this can be done. The registry may internally store a copy of each version state (as a named graph in the triple store) or it may create hub/version clusters allocating a new URI to each version of the entity. For most registry users this detail is irrelevant though it is visible through the @reg:EntityReference@ and some users may wish to explicitly refer to a particular version of an entry. 
 
-If the entity is a _Managed_ entity then the hub/version pattern will be used so that there are specific URIs for each version of the entity. Otherwise the entity will have one stable URI and the registry will maintain separated graphs for recording the properties recorded about the entity at each stag in its history.
+If the entity is a _Managed_ entity then the hub/version pattern will be used so that there are specific URIs for each version of the entity. Otherwise the entity will have one stable URI and the registry will maintain separated graphs for storing the properties recorded about the entity at each stag in its history.
 
-An entity will be managed if it is within the Registry namespace and its type is one of a defined set of _Managed Types_. The list of such managed types is maintained in a system register @http://registry/_managedTypes@
+An entity will be managed if it is within the Registry namespace and its type is one of a defined set of _Managed Types_ . The list of such managed types is maintained in a system register @http://registry/system/managedTypes@
+
+*To discuss:* we suggested a slightly different name on Monday but have a top level system register seems like a useful hook for the future.
 
 The types @reg:RegisterItem@ and @reg:Register@ are automatically managed types and are pre-registered in the managedTypes register.
 
@@ -84,7 +86,7 @@ h2(#registration). Registration
 
 | Operation | Target | Payload | Result |
 | POST |  @http://registry/reg/{register}@ | Entity to be registered, in RDF | 201 with Location header set to RegisterItem created as a result of the registration
-400 if the payload is not valid (which may mean it fails a validation query)
+400 if the payload is not valid (which may mean it failed a validation query)
 401 if the user is not authorized to add entries to this register 
 403 if the entity already exists
 404 if the target register does not exist |
@@ -95,15 +97,15 @@ The URI of the entity being registered can be allocated in one of three ways:
 # A relative URI such as @<item>@ is used in the RDF payload. In that case the URI is taken to be relative to the register. That relative URI will be used as the @reg:notation@ for the RegisterItem so used in forming the URI for the RegisterItem as well as for the entity itself. If that URI already exists the request will be rejected with a 403 response code.
 # A empty relative URI @<>@ is treated as a request for the register to allocate a local id (notation) for the entry. 
 
-So a registry implementation must be capable of allocating new relative URIs (as represented by @reg:notation@) within a register. This is needed both in the case where the submitter explicit request allocation of the URI for a registered entity (case 3) and in for generating the URI of the @reg:RegisterItem@ in case 1. It is up to the registry implementation what algorithms for allocation are used. It is admissible to employ an algorithm where the notation is a simple number and the register allocates the next unused number. However, a distributable approach based on generation of UUIDs is preferable in general.
+So a registry implementation must be capable of allocating new relative URIs (as represented by @reg:notation@) within a register. This is needed both in the case where the submitter explicit requests allocation of the URI for a registered entity (case 3) and for generating the URI of the @reg:RegisterItem@ in case 1. It is up to the registry implementation what algorithms for allocation are used. It is admissible to employ an algorithm where the notation is a simple number and the register allocates the next unused number. However, a distributable approach based on generation of UUIDs is generally preferable.
 
 If the entity being registered is internal (within the registry namespace) *and* if its @rdf:type@ is registered in the _managedTypes_ register then the entity is a _managed_ entity and an explicit history of versions of the entity will be maintained. In other cases then a named graph (or equivalent mechanism) will be used to enable the register to retain a history of the different descriptions of the entity.
 
-The submitted entity description must be syntactically legal RDF. If it is a _managed_ entity then a value for each specification _rigid property_ must be supplied. In addition a register may have one or more validation queries (specified as SPARQL ASK queries) which must pass for the submission to be accepted.
+The submitted entity description must be syntactically legal RDF. If it is a _managed_ entity then a value for each specified _rigid property_ must be supplied. In addition a register may have one or more validation queries (specified as SPARQL ASK queries) which must pass for the submission to be accepted.
 
-In the common case the RDF payload supplied to the POST contains a set of statements about a single root resource, which is the entity being registered. A more advanced usage is also supported in which the payload also contains a description of a @reg:RegisterItem@ whose @reg:description / reg:entity@ reference indicates the entity being registered, whose description is also included in the payload. This allows the submitter to specify information associate with the register item itself including license information and an initial status. In particular, this makes it possible for the submitter to choose a particular URI for the register item itself even when the entity is external.
+In the common case the RDF payload supplied to the POST contains a set of statements about a single root resource, which is the entity being registered. A more advanced usage is also supported in which the payload also contains a description of a @reg:RegisterItem@ whose @reg:description / reg:entity@ reference indicates the entity being registered, whose description is also included in the payload. This allows the submitter to specify information associated with the register item itself including license information and an initial status. In particular, this makes it possible for the submitter to choose a particular URI for the register item itself even when the entity is external.
 
-*Question:* do we allow this usage to register a status other that @reg:statusProposed@? It seems no harm to me since the validation query can block this use if it is not desired and there may well be cases something has already been agreed and just needs to be put in the register.
+*Question:* do we allow this usage to register a status other than @reg:statusProposed@? It seems no harm to me since the validation query can block this use if it is not desired and there may well be cases something has already been agreed and just needs to be put in the register.
 
 *To be discussed:* The advanced usage also permits batch registration of items by including multiple @reg:RegisterItem@ instances, and multiple entities, within a single POST call. In that case the returned Content-Location header will be to the register itself. This mode does not support automatic allocation of URIs since the root resource would then be ambiguous.
 
