@@ -186,7 +186,7 @@ The metadata (@reg:RegisterItem@) can itself be updated:
 412 if request includes If-match and the etags don't match |
 | PATCH |  @http://registry/meta/{register}/item@ | Partial register item in RDF | As for PUT except any existing value for a property which is not mentioned in the PATCH payload is retained. |
 
-Note that some properties of the @reg:RegisterItem@ are maintained by the registry (@reg:dateSubmitted@) or rigid (@reg:notation@, @reg:register@, @reg:itemClass@ and @reg:predecessor@). Any attempt to change these will be rejected with 403.
+Note that some properties of the @reg:RegisterItem@ are maintained by the registry (@reg:dateSubmitted@ and @reg:definition@) or rigid (@reg:notation@, @reg:register@, @reg:itemClass@ and @reg:predecessor@). Any attempt to change these will be rejected with 403.
 
 | Operation | Target | Result |
 | DELETE |  @http://registry/meta/{register}/{item}@ | 204 if successful
