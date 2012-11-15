@@ -2,8 +2,8 @@ Welcome to the ukl-registry-poc wiki.
 
 h2. Design
 
-* Registry vocabulary "[doc]":http://www.epimorphics.com/public/vocabulary/Registry.html "[diagram]":https://github.com/der/ukl-registry-poc/wiki/images/registry-diagram.png "[src]":https://github.com/der/ukl-registry-poc/blob/master/src/main/vocabs/registry.ttl
 * [[Principles and Concepts]]
+* Registry vocabulary "[doc]":http://www.epimorphics.com/public/vocabulary/Registry.html "[diagram]":https://github.com/der/ukl-registry-poc/wiki/images/registry-diagram.png "[src]":https://github.com/der/ukl-registry-poc/blob/master/src/main/vocabs/registry.ttl
 * [[API]]
 
 h2. Background
