@@ -1,11 +1,11 @@
 h2. Contents
 * "Design principles":#design
 * "Register, RegisterItem, Entity":#register
+* "Registers as collections":#collections
 * "Referenced and Managed entities":#entities
 * "History and versioning":#history
 * "URI patterns":#uri
 * "LDP Containers":#ldp
-* "Registers as collections":#collections
 
 h2(#design). Design principles
 
@@ -17,7 +17,7 @@ We attempt to minimise duplication of information within the registry to simplif
 
 h3. Simple things should be simple
 
-The registry supports complex machinery for representing the metadata about the status of an entry with a register and for recording the history of changes to entries. The majority of register users not interested in such details and simply wish to know what things are registered in a given category.  The API design provides simplified default views of the information model in which details of metadata and versioning are hidden. Register users who need access to this details have to explicitly request more complete views of the data. 
+The registry supports complex machinery for representing the metadata about the status of an entry within a register and for recording the history of changes to entries. The majority of register users not interested in such details and simply wish to know what things are registered in a given category.  The API design provides simplified default views of the information model in which details of metadata and versioning are hidden. Register users who need access to this details have to explicitly request more complete views of the data. 
 
 These views involve a more radical transformation for the stored data than simply omitting some properties. This means that there is a mismatch between the simplified information model presented by the default view and the full model exposed to users who directly access the internal store via SPARQL. We accept the extra burden on such advanced users in return for the simpler operation for the majority of users.
 
@@ -29,21 +29,35 @@ The URIs for these resources should follow a simple pattern with as few restrict
 
 h2(#register). Register, RegisterItem, Entity
 
-Fundamentally the registry is a service to enable organizations to maintain controlled collections of terms.
+Fundamentally the registry is a service to enable organizations to maintain controlled lists.
 
-The essential concept here is the notion of a _register_. A register is a single controlled collection (list). Each register is operated on behalf of some _owner_ organization which provides the authority for the collection. For example, the WMO might wish to provide a list of approved codes to represent "runway deposits", entries in which might be "slush" and "snow".  
+The essential concept here is the notion of a *register*. 
 
-Critically there is some governance regime which defines what can be registered and by who. The owner may delegate the running of the register and enforcement of the governance policy to a _manager_.
+A register is a single controlled collection (list).  Each register is operated on behalf of some _owner_ organization which provides the authority for the collection. For example, the WMO might wish to provide a list of approved codes to represent "runway deposits", entries in which might be "slush" and "snow". Critically there is some governance regime which defines what can be registered and the process to be followed. The user of such a register is assured by the owner that the set of codes within that register is complete and definitive for the declared usage - any code which is missing is not approved.  
 
-that provides a set of _registers_ for recording the status of registered entities
+The owner may delegate the running of the register and enforcement of the governance policy to a _manager_ who performs the actual validation and maintenance of register entries.
+
+The type things that can be entered in a register are not constrained. They include codes, ontology concepts, complete ontologies, spatial objects, coordinate reference systems, units of measure, spatial objects, organizations, licenses etc. We use the term *entity* to describe these things but there is no default @reg:Entity@ class[1], anything which can be given a URI can be registered.
+
+fn1. We use _entity_ rather than _thing_ so as to avoid confusion with @owl:Thing@ which with DL-semantics would preclude regsitering classes and properties (with RDF semantics, of course, there is no such constraint). We avoid _resource_ as be too overloaded.
+
+>>> finish
+
+h2(#collections). Registers as collections
+
+logical and internal views
+Jeremy's diagram
 
 h2(#entities). Referenced and Managed entities
 
 h2(#history). History and versioning
 
+hub/version model
+rigid properties
+VersionedTypes
+
 h2(#uri). URI patterns
 
 h2(#ldp). LDP Containers
 
-h2(#collections). Registers as collections
 
