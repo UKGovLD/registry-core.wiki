@@ -37,7 +37,9 @@ A _register_ is a single controlled collection (list).  Each register is operate
 
 The owner may delegate the running of the register and enforcement of the governance policy to a _manager_ who performs the actual validation and maintenance of register entries.
 
-The type things that can be entered in a register is completely open. They include codes, ontology concepts, complete ontologies, spatial objects, coordinate reference systems, units of measure, spatial objects, organizations, licenses etc. We use the term *entity*[1] to describe these things but there is no explicit @reg:Entity@ class, anything which can be given a URI can be registered.
+The type things that can be entered in a register is completely open. They include codes, ontology concepts, complete ontologies, spatial objects, coordinate reference systems, units of measure, spatial objects, organizations, licenses etc. We use the term *entity*[1] to describe these things but there is no explicit @reg:Entity@ class, anything which can be given a URI can be registered. 
+
+A register can itself be registered as an entry in another register, allowing us to create a hierarchy of registers.
 
 As well as simply enumerating the entities which have been registered, the registry records information such as the status of an entry, the category of the entity in a classification scheme, aliases for the entity and so forth. This metadata is not intrinsic to the entity but is an aspect of how the organization regards the entity. The same entity might be entered in several registers and have a different status and classification in each, even within the same registry service. To achieve this the register maintains a set of metadata records called *register items* (represented by @reg:RegisterItem@) which describes the entry.
 
@@ -49,6 +51,17 @@ The full internal information model is described by the *reg* ontology "http://p
 
 !https://github.com/der/ukl-registry-poc/wiki/images/registry-diagram.png!
 
+In order to present a simple model which is easy to work with for the majority of use cases 
+
+We regard a register as being a _container_ of the entities registered in it. This is represented in the information by making @reg:Resister@ a sub-class of the "Linked Data Platform":http://www.w3.org/TR/2012/WD-ldp-20121025/ container class @ldp:Container@. In an LDP Container there is a direct membership property linking a container to its members. This property can be declared explicitly using @ldp:membershipPredicate@ or defaults to @rdfs:member@. In keeping with our principles of minimising duplication we infer this membership predicate on demand.
+
+>> diagram
+
+This enables to present a simple view of a register as a 
+
+While this is the full internal information model we provide both
+
+As noted earlier, this information model is more complex than 
 logical and internal views
 Jeremy's diagram
 
