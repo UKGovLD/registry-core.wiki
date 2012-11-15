@@ -1,0 +1,7 @@
+h2. Design principles
+h2. Register, RegisterItem, Entity
+h2. Referenced and Managed entities
+h2. History and versioning
+h2. URI patterns
+h2. LDP Containers
+h2. Registers as collections
