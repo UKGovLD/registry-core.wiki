@@ -1,7 +1,49 @@
-h2. Design principles
-h2. Register, RegisterItem, Entity
-h2. Referenced and Managed entities
-h2. History and versioning
-h2. URI patterns
-h2. LDP Containers
-h2. Registers as collections
+h2. Contents
+* "Design principles":#design
+* "Register, RegisterItem, Entity":#register
+* "Referenced and Managed entities":#entities
+* "History and versioning":#history
+* "URI patterns":#uri
+* "LDP Containers":#ldp
+* "Registers as collections":#collections
+
+h2(#design). Design principles
+
+h3. Don't repeat yourself
+
+We attempt to minimise duplication of information within the registry to simplify maintenance. Specific impacts of that are:
+* Where are two ways to link resources (via a pair of inverse properties, such as @dct:isVersionOf@ and @dct:hasVersion@) we standardise on one direction for internal use.
+* Where a property can be derived as a result of other properties we compute that _on demand_ as a result of API calls. In particular, non-monotonic properties such as @version:currentVersion@ are avoided in the internal representation to simplify merging of updates.
+
+h3. Simple things should be simple
+
+The registry supports complex machinery for representing the metadata about the status of an entry with a register and for recording the history of changes to entries. The majority of register users not interested in such details and simply wish to know what things are registered in a given category.  The API design provides simplified default views of the information model in which details of metadata and versioning are hidden. Register users who need access to this details have to explicitly request more complete views of the data. 
+
+These views involve a more radical transformation for the stored data than simply omitting some properties. This means that there is a mismatch between the simplified information model presented by the default view and the full model exposed to users who directly access the internal store via SPARQL. We accept the extra burden on such advanced users in return for the simpler operation for the majority of users.
+
+h3. Predicable URIs
+
+The API should, where reasonable, follow REST principles. Specifically that any resource in the system should be identified by a URI and be manipulable by standard HTTP verbs (GET, PUT, DELETE, PATCH). 
+
+The URIs for these resources should follow a simple pattern with as few restrictions as possible. The URI patterns should be predictable ("hackable") to enable developers to understand the structure of the registry and to more easily spots errors. However, hacking of URIs should not be required in order to operate the registry.
+
+h2(#register). Register, RegisterItem, Entity
+
+Fundamentally the registry is a service to enable organizations to maintain controlled collections of terms.
+
+The essential concept here is the notion of a _register_. A register is a single controlled collection (list). Each register is operated on behalf of some _owner_ organization which provides the authority for the collection. For example, the WMO might wish to provide a list of approved codes to represent "runway deposits", entries in which might be "slush" and "snow".  
+
+Critically there is some governance regime which defines what can be registered and by who. The owner may delegate the running of the register and enforcement of the governance policy to a _manager_.
+
+that provides a set of _registers_ for recording the status of registered entities
+
+h2(#entities). Referenced and Managed entities
+
+h2(#history). History and versioning
+
+h2(#uri). URI patterns
+
+h2(#ldp). LDP Containers
+
+h2(#collections). Registers as collections
+
