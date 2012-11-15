@@ -266,7 +266,7 @@ Optional @federated=true/false@ query parameter can be used to include or exclud
 
 h2(#validation). Validation
 
-For testing the existence
+The fetch operation @http://registry/reg/{register}?entity={uri}@ supports testing the existence of a single entry. For bulk validation we support:
 
 | Operation | Target | Payload | Result |
 | POST |  @http://registry/reg/{register}?validate@ | List of entry URIs to validate, one per line. | 200 if validation was successful - the response will include the status of all requested items
