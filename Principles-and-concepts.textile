@@ -55,6 +55,10 @@ In order to present a simple model which is easy to work with for the majority o
 
 We regard a register as being a _container_ of the entities registered in it. This is represented in the information by making @reg:Resister@ a sub-class of the "Linked Data Platform":http://www.w3.org/TR/2012/WD-ldp-20121025/ container class @ldp:Container@. In an LDP Container there is a direct membership property linking a container to its members. This property can be declared explicitly using @ldp:membershipPredicate@ or defaults to @rdfs:member@. In keeping with our principles of minimising duplication we infer this membership predicate on demand.
 
+!https://github.com/der/ukl-registry-poc/wiki/images/container-diag.png!
+
+!images/container-diag.png!
+
 >> diagram
 
 This enables to present a simple view of a register as a 
