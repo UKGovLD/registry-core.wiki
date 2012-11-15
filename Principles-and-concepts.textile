@@ -15,7 +15,7 @@ We attempt to minimise duplication of information within the registry to simplif
 * Where there are two ways to link resources (via a pair of inverse properties, such as @dct:isVersionOf@ and @dct:hasVersion@) we standardise on one direction for internal use.
 * Some properties are "virtual", they are derived from the stored information on request rather than explicitly maintained. In particular, non-monotonic properties such as @version:currentVersion@ are avoided in the internal representation to simplify merging of updates.
 
-h3. Simple things should be simple
+h3. Common cases should be simple
 
 The registry supports complex machinery for representing the metadata about the status of an entry within a register and for recording the history of changes to entries. The majority of register users are not expected to be interested in such details and simply wish to know what things are registered where.  The API design provides simplified default views of the information model in which details of metadata and versioning are hidden. Register users who need access to these details have to explicitly request more higher-fidelity views. 
 
@@ -49,28 +49,17 @@ h2(#model). Information model
 
 The full internal information model is described by the *reg* ontology "http://purl.org/linked-data/registry#":http://purl.org/linked-data/registry which is summarised in the diagram below:
 
-!https://github.com/der/ukl-registry-poc/wiki/images/registry-diagram.png!
+!images/registry-diagram.png!
 
-In order to present a simple model which is easy to work with for the majority of use cases 
-
-We regard a register as being a _container_ of the entities registered in it. This is represented in the information by making @reg:Resister@ a sub-class of the "Linked Data Platform":http://www.w3.org/TR/2012/WD-ldp-20121025/ container class @ldp:Container@. In an LDP Container there is a direct membership property linking a container to its members. This property can be declared explicitly using @ldp:membershipPredicate@ or defaults to @rdfs:member@. In keeping with our principles of minimising duplication we infer this membership predicate on demand.
-
-!https://github.com/der/ukl-registry-poc/wiki/images/container-diag.png!
+We regard a register as being a _container_ of the entities registered in it. This is represented in the information by making @reg:Resister@ a sub-class of the "Linked Data Platform":http://www.w3.org/TR/2012/WD-ldp-20121025/ container class @ldp:Container@. In an LDP Container there is a direct membership property linking a container to its members. This property can be declared explicitly using @ldp:membershipPredicate@ or defaults to @rdfs:member@. In keeping with our principles of minimising duplication we infer this membership predicate on demand as illustrated in the figure below.
 
 !images/container-diag.png!
 
->> diagram
-
-This enables to present a simple view of a register as a 
-
-While this is the full internal information model we provide both
-
-As noted earlier, this information model is more complex than 
-logical and internal views
-Jeremy's diagram
-
+This enables to present a simple view of a register as a direct container of entities. In keeping with our principles that common cases should be simple this simplified container view is the default view returned when a register instance is fetched. More advanced use of the API is required in order to retrieve the full internal view.
 
 h2(#entities). Referenced and Managed entities
+
+>>> working here
 
 h2(#history). History and versioning
 
