@@ -2,8 +2,8 @@ h2. Table of contents
 
 * "API approach":#approach
 * "Register access":#regaccess
-* "Registration":#registration
 * "Managed types":#managedtypes
+* "Registration":#registration
 * "Register management":#management
 * "Search and discovery":#search
 * "Validation":#validation
