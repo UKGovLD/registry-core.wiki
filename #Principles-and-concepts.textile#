@@ -1,0 +1,83 @@
+h2. Contents
+* "Design principles":#design
+* "Register, RegisterItem, Entity":#register
+* "Information model":#model
+* "Referenced and Managed entities":#entities
+* "History and versioning":#history
+* "URI patterns":#uri
+* "LDP Containers":#ldp
+
+h2(#design). Design principles
+
+h3. Don't repeat yourself
+
+We attempt to minimise duplication of information within the registry to simplify data maintenance. Specific impacts of this principle are:
+* Where there are two ways to link resources (via a pair of inverse properties, such as @dct:isVersionOf@ and @dct:hasVersion@) we standardise on one direction for internal use.
+* Some properties are "virtual", they are derived from the stored information on request rather than explicitly maintained. In particular, non-monotonic properties such as @version:currentVersion@ are avoided in the internal representation to simplify merging of updates.
+
+h3. Simple things should be simple
+
+The registry supports complex machinery for representing the metadata about the status of an entry within a register and for recording the history of changes to entries. The majority of register users are not expected to be interested in such details and simply wish to know what things are registered where.  The API design provides simplified default views of the information model in which details of metadata and versioning are hidden. Register users who need access to these details have to explicitly request more higher-fidelity views. 
+
+The simplified views involve a more radical transformation for the stored data than just omitting some properties. This means that there is a mismatch between the simplified information model presented by the default view and the full model exposed to users who directly access the internal store via SPARQL. We accept the extra burden on such advanced users in return for the simpler operation for the majority of users.
+
+h3. Predicable URIs
+
+The API should, where reasonable, follow REST principles. Specifically that any resource in the system should be identified by a URI and be manipulable by standard HTTP verbs (GET, PUT, DELETE, PATCH). 
+
+The URIs for these resources should follow a simple pattern with as few restrictions as possible. The URI patterns should be predictable ("hackable") to enable developers to understand the structure of the registry and to more easily spots errors. However, hacking of URIs should not be required in order to operate the registry.
+
+h2(#register). Register, RegisterItem, Entity
+
+Fundamentally the registry is a service to enable organizations to maintain controlled lists.
+
+The essential concept here is the notion of a *register*. 
+
+A _register_ is a single controlled collection (list).  Each register is operated on behalf of some _owner_ organization which provides the authority for the collection. For example, the WMO might wish to provide a list of approved codes to represent "runway deposits", entries in which might represent "slush" or "snow". Critically there is some governance regime which defines what can be registered and the process to be followed. The user of such a register is assured by the owner that the set of codes within that register is complete and definitive for the declared usage - any code which is missing is not approved.  
+
+The owner may delegate the running of the register and enforcement of the governance policy to a _manager_ who performs the actual validation and maintenance of register entries.
+
+The type things that can be entered in a register is completely open. They include codes, ontology concepts, complete ontologies, spatial objects, coordinate reference systems, units of measure, spatial objects, organizations, licenses etc. We use the term *entity*[1] to describe these things but there is no explicit @reg:Entity@ class, anything which can be given a URI can be registered. 
+
+A register can itself be registered as an entry in another register, allowing us to create a hierarchy of registers.
+
+As well as simply enumerating the entities which have been registered, the registry records information such as the status of an entry, the category of the entity in a classification scheme, aliases for the entity and so forth. This metadata is not intrinsic to the entity but is an aspect of how the organization regards the entity. The same entity might be entered in several registers and have a different status and classification in each, even within the same registry service. To achieve this the register maintains a set of metadata records called *register items* (represented by @reg:RegisterItem@) which describes the entry.
+
+fn1. We use _entity_ rather than _thing_ so as to avoid confusion with @owl:Thing@ which with DL-semantics (as opposed to RDF-semantics) would preclude registering classes and properties.
+
+h2(#model). Information model
+
+The full internal information model is described by the *reg* ontology "http://purl.org/linked-data/registry#":http://purl.org/linked-data/registry which is summarised in the diagram below:
+
+!https://github.com/der/ukl-registry-poc/wiki/images/registry-diagram.png!
+
+In order to present a simple model which is easy to work with for the majority of use cases 
+
+We regard a register as being a _container_ of the entities registered in it. This is represented in the information by making @reg:Resister@ a sub-class of the "Linked Data Platform":http://www.w3.org/TR/2012/WD-ldp-20121025/ container class @ldp:Container@. In an LDP Container there is a direct membership property linking a container to its members. This property can be declared explicitly using @ldp:membershipPredicate@ or defaults to @rdfs:member@. In keeping with our principles of minimising duplication we infer this membership predicate on demand.
+
+>> diagram
+
+This enables to present a simple view of a register as a 
+
+While this is the full internal information model we provide both
+
+As noted earlier, this information model is more complex than 
+logical and internal views
+Jeremy's diagram
+
+
+h2(#entities). Referenced and Managed entities
+
+h2(#history). History and versioning
+
+hub/version model
+rigid properties
+VersionedTypes
+
+>>> Life cycyle (+ add to POC)
+
+h2(#uri). URI patterns
+
+h2(#ldp). LDP Containers
+
+
