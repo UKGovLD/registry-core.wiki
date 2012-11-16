@@ -206,8 +206,9 @@ Example:
 
 | Base register | @http://registry1/register@ |
 | Entry called @<ext>@ in the register (thus @http://registry1/register/ext@) | @<ext> a reg:Delegated;@
-  @    void:rootResource <http://extregistry/root/base> .@ |
-| A request to @http://registry1/register/ext/foo/bar@ | will be forwarded to @http://extregistry/root/base/foo/bar@ |
+  @void:rootResource <http://extregistry/root/base> .@ |
+
+Then a request to @http://registry1/register/ext/foo/bar@ will be forwarded to @http://extregistry/root/base/foo/bar@.
 
 If the target (@void:rootResource@) is a register within an external registry service, and so supports the registry API, then this can be indicated in the base register entry:
 
