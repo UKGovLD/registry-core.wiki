@@ -55,7 +55,7 @@ We regard a register as being a _container_ of the entities registered in it. Th
 
 !images/container-diag.png!
 
-This enables to present a simple view of a register as a direct container of entities. In keeping with our principles that common cases should be simple this simplified container view is the default view returned when a register instance is fetched. More advanced use of the API is required in order to retrieve the full internal view.
+This enables us to present a simple view of a register as a direct container of entities. In keeping with our principles that common cases should be simple this simplified container view is the default view returned when a register instance is fetched. More advanced use of the API is required in order to retrieve the full internal view.
 
 h2(#entities). Referenced and Managed entities
 
