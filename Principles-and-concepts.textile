@@ -205,7 +205,7 @@ In this case all requests to resources below the delegation point are forwarded 
 Example:
 
 | Base register | @http://registry1/register@ | 
-| Entry called <ext> in the resister ( thus @http://registry1/register/ext@) | @<ext> a reg:Delegated;@
+| Entry called @<ext>@ in the resister (thus @http://registry1/register/ext@) | @<ext> a reg:Delegated;@
 @    void:rootResource <http://extregistry/root/base> .@ |
 | A request to @http://registry1/register/ext/foo/bar@ | will be forwarded to @http://extregistry/root/base/foo/bar@. |
 
