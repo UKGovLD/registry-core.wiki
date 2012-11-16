@@ -183,7 +183,7 @@ h3. Validation against a register
 
 The other notion of _validation_ supported by the registry service is the ability to verify that a given entity, or set of entities, is registered in a given register. This is supported by the _entity_ and _validate_ queries described in [[API]].
 
-h3(#delegation) Delegation
+h3(#delegation). Delegation
 
 *Note:* This is section is not yet discussed or approved.
 
@@ -205,8 +205,8 @@ In this case all requests to resources below the delegation point are forwarded 
 Example:
 
 | Base register | @http://registry1/register@ | 
-| Entry called <ext> in the resister ( thus @http://registry1/register/ext@) | bc. <ext> a reg:Delegated; 
-    void:rootResource <http://extregistry/root/base> . |
+| Entry called <ext> in the resister ( thus @http://registry1/register/ext@) | @<ext> a reg:Delegated;@
+@    void:rootResource <http://extregistry/root/base> .@ |
 | A request to @http://registry1/register/ext/foo/bar@ | will be forwarded to @http://extregistry/root/base/foo/bar@. |
 
 If the target (@void:rootResource@) is a register within an external registry service, and so supports the registry API, then this can be indicated in the base register entry:
