@@ -211,7 +211,7 @@ Example:
 
 If the target (@void:rootResource@) is a register within an external registry service, and so supports the registry API, then this can be indicated in the base register entry:
 
- bc. <ext> a reg:Delegated, reg:Register; 
+bc. <ext> a reg:Delegated, reg:Register; 
     void:rootResource <http://extregistry/root/base> . 
 
 *Note:* as currently specified only forwarding is supported so that the client sees the URI to which the request has been delegated. 
