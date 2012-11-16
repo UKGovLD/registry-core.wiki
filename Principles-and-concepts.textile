@@ -6,7 +6,9 @@ h2. Contents
 * "History and versioning":#history
 * "Life cycle":#lifecycle
 * "URI patterns":#uri
-* "LDP Containers":#ldp
+* "Containers and bulk publication":#containers
+* "Validation":#validation
+* "Delegation":#delegation
 
 h2(#design). Design principles
 
@@ -66,7 +68,7 @@ As well as maintaining registers of entities the registry service can provide a 
 
 An entity whose master authoritative definition is stored in the registry is called a *managed entity*. It is possible for a suitably authorised maintainer to update the definition of a managed entity through the API (a PUT or PATCH operation on the entity URI).
 
-An entity whose master definition is held elsewhere can still be entered into a register in which case it is called a *referenced entity*. This may be simply an external resource, created and managed by another organization in a different web domain, or it may be a resource in a different register within the same registry. When such an entity is registered the submitter still needs to provide a minimal description of the referenced entity. By default this minimal description requires a label (@rdfs:label@) and a type (@rdf:type@) though a particular register may impose additional constraints. The register will record the submitted description of the referenced entity at is possible to update this recorded description if the entity changes.
+An entity whose master definition is held elsewhere can still be entered into a register in which case it is called a *referenced entity*. This may be simply an external resource, created and managed by another organization in a different DNS domain, or it may be a resource in a different register within the same registry. When such an entity is registered the submitter still needs to provide a minimal description of the referenced entity. By default this minimal description requires a label (@rdfs:label@) and a type (@rdf:type@) though a particular register may impose additional constraints. The register will record the submitted description of the referenced entity at is possible to update this recorded description if the entity changes.
 
 h2(#history). History and versioning
 
@@ -117,14 +119,91 @@ Note that any item will always be in exactly one of the states @statusProposed@,
 
 An item cannot be removed. Once it has appear on a register listing (by transitioning from proposed to accepted) it will remain there.
 
-
 h2(#uri). URI patterns
 
+Registers and managed entities are assigned URIs within the DNS domain of the registry service. 
 
->>> registry as a shared namespace service
+| Register | @http://registry/{register}/../{subregister}@ /
+| Registered entity | @http://registry/{register}/../{subregister}/{entity}@ /
+| RegisterItem | @http://registry/{register}/../{subregister}/_{item}@ /
+| System reserved | @http://registry/system@ /
+| VersionedTypes register | @http://registry/system/VersionedTypes@ /
 
->>> delegation
+Where _registry_ represents whatever the base URI is for the registry e.g. @location.data.gov.uk@.
 
->>> ? h2(#ldp). LDP Containers
+The register hierarchy is reflected in the URL path hierarchy in the obvious way.
 
->>> validation of submissions
+There are only three restrictions on naming of registers and entity:
+* The top level register _system_ is reserved for operation of the registry service.
+* No register or managed entity can have a _ as the first character of the final segment.
+* Items (i.e. resources of type @reg:RegisterItem@) should always have a _ as the first character of the final segment.
+
+These resources are all linked data resources, they respond to a GET request with an appropriate RDF description.
+
+The register resources also fulfil the contract for Linked Data Platform (LDP) Collections (as defined by the first pass working draft "http://www.w3.org/TR/2012/WD-ldp-20121025/":http://www.w3.org/TR/2012/WD-ldp-20121025/) to support listing, paging and adding of register entries.
+
+The register items and the managed resources also support modification (for appropriately authorised users) through PUT and PATCH operations.
+
+For details of these operations see [[API]].
+
+Given the flexibility of the URI structure a registry service can be regarded as a general purpose publication platform for distributed publication of RDF resources - optimized for high governance, modest volume, publication.
+
+h2(#containers). Containers and bulk publication
+
+A register is simply a collection of entities (both in the sense of being a void data set and of being a LDP collection).
+
+For some applications it is useful to also declare the register as being an instance of other collection types such as a @skos:Collection@ or @skos:ConceptScheme@. The @ldp:membershipPredicate@ can be used to declare the appropriate relation between the register and the registered entity (@skos:member@, @skos:hasTopConcept@). In this way the registry service can be used to create and manage such collection types.
+
+To further facilitate this usage the registry service also supports bulk registration of instances of such collections. For example it is possible to upload an entire SKOS Collection to a register, creating a sub-register corresponding to the Collection and an entries within that sub-register for each Concept in the collection. This enables convenient publication of collections using the "slash URI" pattern, including ontologies. The set of collection types which are supported for bulk upload is defined by the registry service through the @/system/BulkCollectionTypes@ register. The supported types must be listed in that register. It is service-dependent whether new types can added to the build collection types register.
+
+h2(#validation). Validation
+
+The notion of _validation_ arises in two distinct parts of the operational of the registry service.
+
+h3. Validation of submissions
+
+When an entity is submitted to a register there are two stages to the process of validation.
+
+Firstly a technical validation process is run at the point of submission. This checks that:
+
+* the submission is syntactically valid;
+* the entity has at least one value for each the mandatory properties @rdf:type@ and @rdfs:label@ (in the case of @rdfs:label@ there must be a value within an operating language of the register);
+* if the submission is a reference entity which falls within the namespace of the registry (but outside that of the target register) then it must already exist (external reference entities are not required to resolve at time of submission);
+* if the register declares one or more SPARQL ASK validation queries (@reg:validationQuery@) then all of those queries, when applied to the submitted graph, must return true.
+
+All customization of the technical validation is done through declaration of validation queries.
+
+If a submission passes technical validation a @reg:RegisterItem@ record will be created (with state @statusProposed@) and linked to the register. 
+
+At that point a register-specific approval process will be triggered. This may be a manual vetting process, including appeal options, or it may be automated or a mix of the two. For example, a further background technical validation process might be run before triggering a final human approval. The registry provides a means to declare the governance policies (@reg:governancePolicy@) but the mechanics of this approval process are outside the scope of the registry service itself.
+
+When an entry has been approved its status will be updated to @statusValid@ at which point it becomes a visible entry in the register.
+
+h3. Validation against a register
+
+The other notion of _validation_ supported by the registry service is the ability to verify that a given entity, or set of entities, is registered in a given register. This is supported by the _entity_ and _validate_ queries described in [[API]].
+
+* "Delegation":#delegation
+
+*Note:* This is section is not yet discussed or approved.
+
+The registry supports delegation of parts of its namespace to external sources. There are several forms of delegation supported. In each case the delegation is controlled registering a @reg:DelegationSpecification@ in the parent register.
+
+h3. Federation of registries
+
+In this case the delegation target is another registry service. All requests to the delegated namespace are simply forwarded to the target registry which is assumed to fulfil the behaviour contract for registers.
+
+As an example if we have:
+
+| @http://registry1/register@ | Base register |
+| @http://registry1/register/ext@ | An entry in the base register containing a delegation specification |
+| @http://extregistry/root/base@ | The root resource in the target register specified in the delegation |
+
+Then a request to @http://registry1/register/ext/foo/bar@ will be forwarded (307) @http://extregistry/root/base/foo/bar@.
+
+h3. Namespace forwarding
+
+h3. SPARQL delegation
+
+
+>> dist update related
