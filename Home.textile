@@ -1,6 +1,8 @@
 Welcome to the ukl-registry-poc wiki.
 
-h2. Design
+h2. Design notes
+
+These pages describing the principles, design and api for the registry service. They are not, yet, structured as formal specification documents. 
 
 * [[Principles and Concepts]]
 * Registry vocabulary "[doc]":http://www.epimorphics.com/public/vocabulary/Registry.html "[diagram]":https://github.com/der/ukl-registry-poc/wiki/images/registry-diagram.png "[src]":https://github.com/der/ukl-registry-poc/blob/master/src/main/vocabs/registry.ttl
@@ -8,7 +10,7 @@ h2. Design
 
 h2. Background
 
-h4. Review of registry APIs
+h4. Notes on registry APIs
 
 * [[ebXML registry protocols]]
 * [[ISO19135 protocols]]
