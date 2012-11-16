@@ -202,7 +202,7 @@ h3. Namespace forwarding
 
 In this case all requests to resources below the delegation point are forwarded (http code 307) to the corresponding point in the delegation target.
 
-Example:
+Example assume the following configuration:
 
 | Base register | @http://registry1/register@ |
 | Entry called @<ext>@ in the register (thus @http://registry1/register/ext@) | @<ext> a reg:Delegated;@
@@ -210,14 +210,20 @@ Example:
 
 Then a request to @http://registry1/register/ext/foo/bar@ will be forwarded to @http://extregistry/root/base/foo/bar@.
 
+*Note:* as currently specified there is no option to proxy rather than forward the request, so that the client sees the URI to which the request has been delegated. 
+
 If the target (@void:rootResource@) is a register within an external registry service, and so supports the registry API, then this can be indicated in the base register entry:
 
 bc. <ext> a reg:Delegated, reg:Register; 
     void:rootResource <http://extregistry/root/base> . 
 
-*Note:* as currently specified only forwarding is supported so that the client sees the URI to which the request has been delegated. 
+This provides a form of register federation. 
+
+*TODO:* Decide whether a recursive search operation (including implicit searches such as the entity fetch api) is supposed to forward searches to each delegated register.
+
+*TODO:* Decide if we want to allow a proxy mode for at least federated registers. 
+
+Note that the design does not preclude delegating to an arbitrary set of linked data resources which do not meet the registry specification. It is up to the manager of the base register to determine whether such delegation is appropriate. 
 
 h3. SPARQL delegation
 
-
->> dist update related
