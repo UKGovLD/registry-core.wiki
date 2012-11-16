@@ -123,11 +123,11 @@ h2(#uri). URI patterns
 
 Registers and managed entities are assigned URIs within the DNS domain of the registry service. 
 
-| Register | @http://registry/{register}/../{subregister}@ /
-| Registered entity | @http://registry/{register}/../{subregister}/{entity}@ /
-| RegisterItem | @http://registry/{register}/../{subregister}/_{item}@ /
-| System reserved | @http://registry/system@ /
-| VersionedTypes register | @http://registry/system/VersionedTypes@ /
+| Register | @http://registry/{register}/../{subregister}@ |
+| Registered entity | @http://registry/{register}/../{subregister}/{entity}@ |
+| RegisterItem | @http://registry/{register}/../{subregister}/_{item}@ |
+| System reserved | @http://registry/system@ |
+| VersionedTypes register | @http://registry/system/VersionedTypes@ |
 
 Where _registry_ represents whatever the base URI is for the registry e.g. @location.data.gov.uk@.
 
@@ -183,7 +183,7 @@ h3. Validation against a register
 
 The other notion of _validation_ supported by the registry service is the ability to verify that a given entity, or set of entities, is registered in a given register. This is supported by the _entity_ and _validate_ queries described in [[API]].
 
-h3(#delegation). Delegation
+h2(#delegation). Delegation
 
 *Note:* This is section is not yet discussed or approved.
 
