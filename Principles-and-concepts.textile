@@ -187,43 +187,68 @@ h2(#delegation). Delegation
 
 *Note:* This is section is not yet discussed or approved.
 
-The registry supports delegation of parts of its namespace to external sources. There are two forms of delegation supported. In each case the delegation is controlled registering an entity of type @reg:Delegated@ in the parent register.
+In a Linked Data setting then a key function of the registry is to provide effective management of a shared URI namespace. In both public sector and enterprise use of Linked Data there is a requirement for multiple organizations to be able to publish reference information into a common namespace. To avoid the registry become a scaling bottleneck, especially for update, then it must be possible for multiple organizations to server thei own parts of the shared namespace and not force all information to be physically stored in a centralised registry implementation.
 
-h3. Federation of registries
-
-In this case the delegation target is another registry service. All requests to the delegated namespace are simply forwarded to the target registry which is assumed to fulfil the behaviour contract for registers.
-
-As an example if we have:
-
-
-Then a request to @http://registry1/register/ext/foo/bar@ will be forwarded (307) @http://extregistry/root/base/foo/bar@.
+To support this requirement the registry service provides three mechanisms for delegating parts of the registry namespace - namespace forwarding, registry federation and register delegation. We shall use the term _delegation target_ to indicate the service to which requests are to be forwarded.
 
 h3. Namespace forwarding
 
-In this case all requests to resources below the delegation point are forwarded (http code 307) to the corresponding point in the delegation target.
+This is enabled by registering an entity of type @reg:NamespaceForward@ which indicates a target URI to forward to (@void:rootResource@) and optionally a status code to use for forwarding (@reg:forwardingCode@).
 
-Example assume the following configuration:
+For example, suppose we have a register @http://registry1/register@.
 
-| Base register | @http://registry1/register@ |
-| Entry called @<ext>@ in the register (thus @http://registry1/register/ext@) | @<ext> a reg:Delegated;@
-  @void:rootResource <http://extregistry/root/base> .@ |
+If we register a new entry in the register at relative location @ext@:
 
-Then a request to @http://registry1/register/ext/foo/bar@ will be forwarded to @http://extregistry/root/base/foo/bar@.
+bc. <ext> a reg:NamespaceForward;
+    void:rootResource <http://extregistry/root/base> ;
+    reg:forwardingCode 307 .
 
-*Note:* as currently specified there is no option to proxy rather than forward the request, so that the client sees the URI to which the request has been delegated. 
+Then a request to @http://registry1/register/ext/foo/bar@ will be forwarded to @http://extregistry/root/base/foo/bar@ by returning an http 307 response with @Content-Location@ set to @http://extregistry/root/base/foo/bar@.
 
-If the target (@void:rootResource@) is a register within an external registry service, and so supports the registry API, then this can be indicated in the base register entry:
+The default forwarding code in the absence of an explicit setting for it is 307.
 
-bc. <ext> a reg:Delegated, reg:Register; 
-    void:rootResource <http://extregistry/root/base> . 
+A registry service implementation is only required to support 30X status codes. It MAY choose to support a proxy configuration set by specifying a 200 response code. In this case the registry service itself passes the request to the delegation target and returns the response to the requester.  If the service does support proxy mode it SHOULD respect the http cache control headers in the response.
 
-This provides a form of register federation. 
+Note that there is no restriction on the behaviour of the delegation target. So entries at and below @http://registry1/register/ext@ in our example will no longer necessarily support the registry API. Search requests to @http://registry1/register@ (or above) will not include any content served from the delegation target.
 
-*TODO:* Decide whether a recursive search operation (including implicit searches such as the entity fetch api) is supposed to forward searches to each delegated register.
+h3. Registry federation
 
-*TODO:* Decide if we want to allow a proxy mode for at least federated registers. 
+This is enabled by registering an entity of type @reg:FederatedRegister@ which indicates a target URI to forward to (@void:rootResource@).
 
-Note that the design does not preclude delegating to an arbitrary set of linked data resources which do not meet the registry specification. It is up to the manager of the base register to determine whether such delegation is appropriate. 
+For requests to the any resource within and below the federated register then this mode acts precisely the same as namespace forwarding, using a 307 code to perform the forwarding.
 
-h3. SPARQL delegation
+The key difference in this case is that the delegation target is assumed and required to support the full registry API. Search requests to parent registers of the federated register will trigger the search query to also be sent to the delegation target register and the results will be aggregated into the local search results.
+
+h3. Delegated register
+
+The purpose of this delegation mode is to support other organizations to maintain _and serve_ the list of contents of a register.
+
+This is enabled by registering an entity of type @reg:DelegatedRegister@. This is a subtype of @reg:Register@ and all normal register properties apply. In addition the delegated register specifies a sparql endpoint (@void:SPARQLendpoint@) and a partial triple pattern which can be used to enumerate the members of the register (@reg:enumerationSubject@, @reg:enumerationPredicate@, @reg:enumerationObject@).
+
+For example, suppose we have a register @http://location.data.gov.uk/id@ in which we register:
+
+bc. <bathingWaters> a reg:DelegatedRegister;
+    rdfs:label "Bathing waters"@en;
+    rdfs:description "Bathing Waters from the environment agency"@en;
+    reg:owner <http://reference.data.gov.uk/2011-09-30/id/public-body/environment-agency> ;
+    reg:manager <http://reference.data.gov.uk/2011-09-30/id/public-body/environment-agency> ;
+    ldp:membershipPredicate  rdfs:member;
+#
+    void:SPARQLendpoint <http://environment.data.gov.uk/sparql/bwq/query>;
+    reg:enumerationObject <http://environment.data.gov.uk/id/bathing-water/>;
+    reg:enumerationPredicate <http://reference.data.gov.uk/def/reference/uriSet>;
+    .
+
+Then a GET request to @http://location.data.gov.uk/id/bathingWaters@ will trigger a request to the specified SPARQL endpoint to discover all members of the register:
+
+bc.    CONSTRUCT 
+    {
+        <@http://location.data.gov.uk/id/bathingWater> rdfs:member ?member.
+    }
+    WHERE
+    {
+        ?member <http://reference.data.gov.uk/def/reference/uriSet> <http://environment.data.gov.uk/id/bathing-water/> .
+    }
+
+The result of this query, along with the register specification itself will be returned as the register membership contents.
 
