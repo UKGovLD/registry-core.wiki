@@ -183,11 +183,11 @@ h3. Validation against a register
 
 The other notion of _validation_ supported by the registry service is the ability to verify that a given entity, or set of entities, is registered in a given register. This is supported by the _entity_ and _validate_ queries described in [[API]].
 
-* "Delegation":#delegation
+h3(#delegation) Delegation
 
 *Note:* This is section is not yet discussed or approved.
 
-The registry supports delegation of parts of its namespace to external sources. There are several forms of delegation supported. In each case the delegation is controlled registering a @reg:DelegationSpecification@ in the parent register.
+The registry supports delegation of parts of its namespace to external sources. There are two forms of delegation supported. In each case the delegation is controlled registering an entity of type @reg:Delegated@ in the parent register.
 
 h3. Federation of registries
 
@@ -195,13 +195,26 @@ In this case the delegation target is another registry service. All requests to 
 
 As an example if we have:
 
-| @http://registry1/register@ | Base register |
-| @http://registry1/register/ext@ | An entry in the base register containing a delegation specification |
-| @http://extregistry/root/base@ | The root resource in the target register specified in the delegation |
 
 Then a request to @http://registry1/register/ext/foo/bar@ will be forwarded (307) @http://extregistry/root/base/foo/bar@.
 
 h3. Namespace forwarding
+
+In this case all requests to resources below the delegation point are forwarded (http code 307) to the corresponding point in the delegation target.
+
+Example:
+
+| Base register | @http://registry1/register@ | 
+| Entry called <ext> in the resister ( thus @http://registry1/register/ext@) | bc. <ext> a reg:Delegated; 
+    void:rootResource <http://extregistry/root/base> . |
+| A request to @http://registry1/register/ext/foo/bar@ | will be forwarded to @http://extregistry/root/base/foo/bar@. |
+
+If the target (@void:rootResource@) is a register within an external registry service, and so supports the registry API, then this can be indicated in the base register entry:
+
+ bc. <ext> a reg:Delegated, reg:Register; 
+    void:rootResource <http://extregistry/root/base> . 
+
+*Note:* as currently specified only forwarding is supported so that the client sees the URI to which the request has been delegated. 
 
 h3. SPARQL delegation
 
