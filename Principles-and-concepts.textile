@@ -72,7 +72,7 @@ An entity whose master definition is held elsewhere can still be entered into a 
 
 h2(#lifecycle). Status and Life cycle
 
-*TODO:* This section has been substantially revised following the addition of a different sort of "not valid" code to ISO 19135. Needs review.
+*TODO:* _This section has been substantially revised following the addition of a different sort of "not valid" code to ISO 19135. Needs review._
 
 A registered item has an associated status within the register. This status is not an intrinsic attribute of the entity itself but rather a statement of how the entity is regarded by the register's authority (its owner).
 
@@ -88,15 +88,15 @@ bc.    reg:statusHidden
             reg:statusSuperseded	
             reg:statusRetired
 
-At the top level status codes are arrange in two groups _hidden_ and _visible_. Items with a code which is a specialization of _hidden_ will not be included in the normal listing of the register members. They are either entries which have been submitted but not yet approved (_proposed_) or have been deemed flawed (_not valid_).
+At the top level status codes are arrange in two groups _hidden_ and _visible_. Items with a code which is a specialization of _hidden_ will not be included in the normal listing of the register members. They are either entries which have been submitted but not yet approved ( _proposed_ ) or have been deemed flawed ( _not valid_ ).
 
 The visible items either have a code of _valid_ (meaning they are suitable for use) or _deprecated_ (meaning they are should not be used for new applications though they may still be employed existing applications).  Only _valid_ entries are used in response to a validation request.
 
-An item may become deprecated in one of two ways. It may be simply withdrawn (_retired_) or it may be replaced by an alternative (_superseded_). In the case of a superseded item it is possible to discover the item that succeeded it (via @^ reg:predecessor@).
+An item may become deprecated in one of two ways. It may be simply withdrawn ( _retired_ ) or it may be replaced by an alternative ( _superseded_ ). In the case of a superseded item it is possible to discover the item that succeeded it (via @^ reg:predecessor@).
 
 A _valid_ item may also be marked as _experimental_ to communicate the intention that the item is being trialed and might be withdrawn or replaced. 
 
-*TODO:* Discuss whether a @reg:statusStable@ as a sibling to @reg:statusExperimental@ would be useful. I originally put it in and then felt that simply using @reg:statusValid@ for this is more in keeping with ISO 19135.
+*TODO:* _Discuss whether a @reg:statusStable@ as a sibling to @reg:statusExperimental@ would be useful. I originally put it in and then felt that simply using @reg:statusValid@ for this is more in keeping with ISO 19135._
 
 In the normal lifecycle a new entry in a register is given status _proposed_ and thus is not shown as in the list of register members. Once the entry is approved it becomes _valid_ and normally remains in the list of register members permanently. If the entry is later deprecated (either by being withdrawn from use or being superseded) then it remains visible but is not used for validation.
 
