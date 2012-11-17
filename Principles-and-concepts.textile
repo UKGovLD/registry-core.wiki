@@ -3,8 +3,8 @@ h2. Contents
 * "Register, RegisterItem, Entity":#register
 * "Information model":#model
 * "Referenced and Managed entities":#entities
-* "History and versioning":#history
 * "Status and Lifecycle":#lifecycle
+* "History and versioning":#history
 * "URI patterns":#uri
 * "Containers and bulk publication":#containers
 * "Validation":#validation
@@ -20,15 +20,15 @@ We attempt to minimise duplication of information within the registry to simplif
 
 h3. Common cases should be simple
 
-The registry supports complex machinery for representing the metadata about the status of an entry within a register and for recording the history of changes to entries. The majority of register users are not expected to be interested in such details and simply wish to know what things are registered where.  The API design provides simplified default views of the information model in which details of metadata and versioning are hidden. Register users who need access to these details have to explicitly request more higher-fidelity views. 
+The registry supports complex machinery for representing the metadata about the status of an entry within a register and for recording the history of changes to entries. The majority of register users are not expected to be interested in such details and simply wish to know what things are registered where.  The API design provides simplified default views of the information model in which details of metadata and versioning are hidden. Register users who need access to these details have to explicitly request higher-fidelity views. 
 
-The simplified views involve a more radical transformation for the stored data than just omitting some properties. This means that there is a mismatch between the simplified information model presented by the default view and the full model exposed to users who directly access the internal store via SPARQL. We accept the extra burden on such advanced users in return for the simpler operation for the majority of users.
+The simplified views involve a more radical transformation on the stored data than just omitting some properties. This means that there is a mismatch between the simplified information model presented by the default view and the full model exposed to users who directly access the internal store via SPARQL. We accept the extra burden on such advanced users in return for the simpler operation for the majority of users.
 
 h3. Predicable URIs
 
 The API should, where reasonable, follow REST principles. Specifically that any resource in the system should be identified by a URI and be manipulable by standard HTTP verbs (GET, PUT, DELETE, PATCH). 
 
-The URIs for these resources should follow a simple pattern with as few restrictions as possible. The URI patterns should be predictable ("hackable") to enable developers to understand the structure of the registry and to more easily spots errors. However, hacking of URIs should not be required in order to operate the registry.
+The URIs for these resources should follow a simple pattern with as few restrictions as possible. The URI patterns should be predictable ("hackable") to enable developers to understand the structure of the registry and to more easily identify errors. However, hacking of URIs should not be required in order to operate the registry.
 
 h2(#register). Register, RegisterItem, Entity
 
@@ -54,58 +54,21 @@ The full internal information model is described by the *reg* ontology "http://p
 
 !images/registry-diagram.png!
 
-We regard a register as being a _container_ of the entities registered in it. This is represented in the information by making @reg:Resister@ a sub-class of the "Linked Data Platform":http://www.w3.org/TR/2012/WD-ldp-20121025/ container class @ldp:Container@. In an LDP Container there is a direct membership property linking a container to its members. This property can be declared explicitly using @ldp:membershipPredicate@ or defaults to @rdfs:member@. In keeping with our principles of minimising duplication we infer this membership predicate on demand as illustrated in the figure below.
+We regard a register as being a _container_ of the entities registered in it. This is represented in the information model by making @reg:Resister@ a sub-class of the "Linked Data Platform":http://www.w3.org/TR/2012/WD-ldp-20121025/ container class @ldp:Container@. In an LDP Container there is a direct membership property linking a container to its members. This property can be declared explicitly using @ldp:membershipPredicate@ or defaults to @rdfs:member@. In keeping with our principles of minimising duplication we infer this membership predicate on demand as illustrated in the figure below.
 
 !images/diagram-container.png!
 
 This enables us to present a simple view of a register as a direct container of entities. In keeping with our principles that common cases should be simple this simplified container view is the default view returned when a register instance is fetched. More advanced use of the API is required in order to retrieve the full internal view.
 
-A register is also a "void":http://www.w3.org/TR/void/ Dataset, enabling void-aware clients to discover the base and look-up endpoints for the register contents.
+A register is also a "void":http://www.w3.org/TR/void/ Dataset, enabling void-aware clients discover information on the register contents.
 
 h2(#entities). Referenced and Managed entities
 
-As well as maintaining registers of entities the registry service can provide a repository function where it stores the entity itself.
+As well as maintaining registers of entities the registry service provides a repository function where it stores descriptions of entities itself.
 
-An entity whose master authoritative definition is stored in the registry is called a *managed entity*. It is possible for a suitably authorised maintainer to update the definition of a managed entity through the API (a PUT or PATCH operation on the entity URI).
+An entity whose authoritative definition is stored in the registry is called a *managed entity*. It is possible for a suitably authorised maintainer to update the definition of a managed entity through the API (a PUT or PATCH operation on the entity URI).
 
-An entity whose master definition is held elsewhere can still be entered into a register in which case it is called a *referenced entity*. This may be simply an external resource, created and managed by another organization in a different DNS domain, or it may be a resource in a different register within the same registry. When such an entity is registered the submitter still needs to provide a minimal description of the referenced entity. By default this minimal description requires a label (@rdfs:label@) and a type (@rdf:type@) though a particular register may impose additional constraints. The register will record the submitted description of the referenced entity at is possible to update this recorded description if the entity changes.
-
-h2(#history). History and versioning
-
-The registry service maintains an accessible history of changes to registers and registered entities. This is to enable registry users to check whether a registration was valid at a particular time, for example to enable an organization to require use of a code list as defined on a particular date.
-
-This versioning is independent of any audit trail maintained by the registry implementation for the purposes of maintenance and security checking.
-
-h3. Versioning of entities
-
-If the definition of a entity changes in a way that affects its semantics then it should be treated as new entity. The new definition should be registered as a new item. Once the new entry has been approved it can be recorded as superseding the previous item (the new @reg:RegisterItem@ links via @reg:predecessor@ to the old item and the old item should be marked as status @reg:statusSuperseded@).
-
-However, it is permissible to make some _inessential_ changes to an entity (for example, to correct a mistake in a label) and still maintain the same registration.  The register's governance policy defines what constitutes an inessential change and in the general case human decision making may be required. When such a change is made then the new definition will be stored and a new version of the @reg:RegisterItem@ is created to reference the updated definition.
-
-Similarly the metadata about an entry including its status, category and alias links may be changed. This again will result in a new version of @reg:RegisterItem@ being created but in that case the reference to the entity itself is unchanged.
-
-h3. Versioning of registers
-
-It is important for some use cases of the registry service that it be possible to refer to the state of a register at a particular time. This essential characteristics of a register includes the list of valid entries. So if the list of entries changes this implies that the register state has changed and a new version of @reg:Register@ instance will be created. Similarly the register metadata may be updated and this change will also result in a new version of @reg:Register@ instance. A change to a particular register item does *not* change the state of the register with the exception of transitioning from "not valid" to a valid status. This avoids the need to cascade changes all the way up the register hierarchy.
-
-h3. Versioned types
-
-For recording the history of version changes the registry service adopts a "hub/spoke" model using the *version* vocabulary "http://purl.org/linked-data/version#":http://purl.org/linked-data/version
-
-Each resource whose history trail is to be explicitly maintained is an instance of @version:VersionedThing@. A particular version is an isntance of @version:Version@ and is annotated with a version string (@owl:versionInfo@) and a validity interval (@version:interval@). The version is a @dct:isVersionOf@ the versioned thing and @dct:replaces@ the previous version.
-
-Properties of a versioned thing that are essential to its nature (e.g. its type) are termed *rigid* and the version vocabulary provides a @version:rigidProperty@ annotation to declare the rigid properties of a class of versioned things. The rigid properties may be stored on the base @version:VersionedThing@ since they don't change.
-
-We refer to types which are maintained using this versioning model as *Versioned types*. An instance of the registry service includes an explicit register (@/system/VersionedTypes@) which enumerates the versioned types for that instance. By default @reg:Register@ and @ref:RegisterItem@ are versioned types.
-
-When a registered entity is changed it is not always possible to use this explicit version strategy. An external referenced entity may change without its URI changing. The registry service maintains a historical copy of each version of what it knows about external referenced entities as separate logical named graphs[2]. The register item refers to the correct version of such entities using @ref:EntityReference@ which defines the entity resource and the graph in which it occurs.
-
-In this way it is possible to trace the history of any entity, even an external one, by walking the version trail of the register item and following the link to the appropriate entity reference.
-
-In some registry implementations it may be permissible to add new types in the @versionedTypes@ register. This would cause the registry to handle any _managed entities_ which match those types using the hub/spoke model. This means that it is possible to externally reference a particular version of such an entity rather than just a version of the corresponding register item. This complexity is deemed unnecessary for the common use cases and is not a required feature of a registry implementation.
-
-fn2. Typically we would expect this to be implemented using a quad store with each named graph being part of the registry's SPARQL dataset. However, implementations are permitted to record history using a low cost external mechanism so as a key value store or a source control system.
-
+An entity whose master definition is held elsewhere can still be entered into a register in which case it is called a *referenced entity*. This may be simply an external resource, created and managed by another organization in a different DNS domain, or it may be a resource in a different register within the same registry. When such an entity is registered the submitter still needs to provide a minimal description of the referenced entity. By default this minimal description requires a label (@rdfs:label@) and a type (@rdf:type@) though a particular register may impose additional constraints. The register will record the submitted description of the referenced entity. It is possible to update this recorded description if the entity changes.
 h2(#lifecycle). Status and Life cycle
 
 *TODO:* This section has been substantially revised following the addition of a different sort of "not valid" code to ISO 19135. Needs review.
@@ -139,6 +102,42 @@ In the normal lifecycle a new entry in a register is given status _proposed_ and
 Sometimes an entry is deemed too flawed to approve, or is approved and then a serious problem is discovered, and the item should be removed from the list of members - not even appearing as retired. This is supported by the _not valid_ status code. The DELETE API call sets this status.
 
 The status code hierarchy means that an item with a narrow code can be inferred to also have the corresponding set of broader codes. For example a _retired_ item is also _deprecated_ and _visible_. The registry service implementation may choose whether to materialize these inferred codes in the internal data store or perform the inference at query time.
+
+h2(#history). History and versioning
+
+The registry service maintains an accessible history of changes to registers and registered entities. This is to enable registry users to check whether a registration was valid at a particular time, for example to enable an organization to require use of a code list as defined on a particular date.
+
+This versioning is independent of any audit trail maintained by the registry implementation for the purposes of maintenance and security checking.
+
+h3. Versioning of entities
+
+If the definition of a entity changes in a way that affects its semantics then it should be treated as new entity. The new definition should be registered as a new item. Once the new entry has been approved it can be recorded as superseding the previous item (the new @reg:RegisterItem@ links via @reg:predecessor@ to the old item and the old item should be marked as status @reg:statusSuperseded@).
+
+However, it is permissible to make some _inessential_ changes to an entity (for example, to correct a mistake in a label) and still maintain the same identity and registration.  The register's governance policy defines what constitutes an inessential change and in the general case human decision making may be required to implement the policy. When such a change is made then the new definition will be stored and a new version of the @reg:RegisterItem@ is created to reference the updated definition.
+
+Similarly the metadata about an entry including its status, category and alias links may be changed. This again will result in a new version of @reg:RegisterItem@ being created but in that case the reference to the entity itself is unchanged.
+
+h3. Versioning of registers
+
+It is important for some use cases of the registry service that it be possible to refer to the state of a register at a particular time. This essential characteristics of a register includes the list of valid entries. So if the list of entries changes this implies that the register state has changed and a new version of the @reg:Register@ instance will be created. Similarly the register metadata may be updated and this change will also result in a new version of the @reg:Register@ instance. An inessential change to a particular register item does *not* change the state of the register, unless it results in a change of visibility level. This avoids the need to cascade changes all the way up the register hierarchy.
+
+h3. Versioned types
+
+For recording the history of version changes the registry service adopts a "hub/spoke" model using the *version* vocabulary "http://purl.org/linked-data/version#":http://purl.org/linked-data/version
+
+Each resource whose history trail is to be explicitly maintained is an instance of @version:VersionedThing@. A particular version is an isntance of @version:Version@ and is annotated with a version string (@owl:versionInfo@) and a validity interval (@version:interval@). The version is a @dct:isVersionOf@ the versioned thing and @dct:replaces@ the previous version.
+
+Properties of a versioned thing that are essential to its nature (e.g. its type) are termed *rigid* and the version vocabulary provides a @version:rigidProperty@ annotation to declare the rigid properties of a class of versioned things. The rigid properties may be stored on the base @version:VersionedThing@ since they don't change.
+
+We refer to types which are maintained using this versioning model as *Versioned types*. An instance of the registry service includes an explicit register (@/system/VersionedTypes@) which enumerates the versioned types for that instance. By default @reg:Register@ and @ref:RegisterItem@ are versioned types.
+
+When a registered entity is changed it is not always possible to use this explicit version strategy. An external referenced entity may change without its URI changing. The registry service maintains a historical copy of each version of what it knows about external referenced entities as separate logical named graphs[2]. The register item refers to the correct version of such entities using @ref:EntityReference@ which defines the entity resource and the graph in which it occurs.
+
+In this way it is possible to trace the history of any entity, even an external one, by walking the version trail of the register item and following the link to the appropriate entity reference.
+
+In some registry implementations it may be permissible to add new types in the @versionedTypes@ register. This would cause the registry to handle any _managed entities_ which match those types using the hub/spoke model. This means that it is possible to externally reference a particular version of such an entity rather than just a version of the corresponding register item. This complexity is deemed unnecessary for the common use cases and is not a required feature of a registry implementation.
+
+fn2. Typically we would expect this to be implemented using a quad store with each named graph being part of the registry's SPARQL dataset. However, implementations are permitted to record history using a low cost external mechanism so as a key value store or a source control system.
 
 h2(#uri). URI patterns
 
