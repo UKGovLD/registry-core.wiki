@@ -4,7 +4,7 @@ h2. Contents
 * "Information model":#model
 * "Referenced and Managed entities":#entities
 * "History and versioning":#history
-* "Life cycle":#lifecycle
+* "Status and Lifecycle":#lifecycle
 * "URI patterns":#uri
 * "Containers and bulk publication":#containers
 * "Validation":#validation
@@ -106,18 +106,37 @@ In some registry implementations it may be permissible to add new types in the @
 
 fn2. Typically we would expect this to be implemented using a quad store with each named graph being part of the registry's SPARQL dataset. However, implementations are permitted to record history using a low cost external mechanism so as a key value store or a source control system.
 
-h2(#lifecycle). Life cycle
+h2(#lifecycle). Status and Life cycle
+
+*TODO:* This section has been substantially revised following the addition of a different sort of "not valid" code to ISO 19135. Needs review.
 
 A registered item has an associated status within the register. This status is not an intrinsic attribute of the entity itself but rather a statement of how the entity is regarded by the register's authority (its owner).
 
-* Initially a registered item is @statusProposed@ ("not valid"). A proposed entry is not regarded as a valid member of the register collection. It does not appear on a normal list of the register's contents and will not validated through the validation API.
-* Once an item is been accepted it is marked @statusValid@. At this point it becomes visible as a member of the collection, and the register version must be updated. 
-* It is also possible to also mark an item as @statusExperimental@ to communicate the intention that the item is being trialed and might be withdrawn or replaced. This status does not affect the items appearance in the register listing. An item may be both valid and experimental.
-* An item may cease to be used in one of two ways. It may be simply withdrawn (@statusRetired@) or it may be replaced by an alternative (@statusSuperseded@). In either case the item will also be marked @statusDeprecated@. In the case of a superseded item it is possible to discover the item that succeeded it (via @^ reg:predecessor@). A deprecated item still appears on the list of register contents.
+The status codes are arranged in a hierarchy which reflects how groups of codes are treated.
 
-Note that any item will always be in exactly one of the states @statusProposed@, @statusValid@ and @statusDeprecated@.
+bc.    reg:statusHidden
+        reg:statusProposed	
+        reg:statusNotValid	
+    reg:statusVisible
+        reg:statusValid	
+            reg:statusExperimental   
+        reg:statusDeprecated	
+            reg:statusSuperseded	
+            reg:statusRetired
 
-An item cannot be removed. Once it has appear on a register listing (by transitioning from proposed to accepted) it will remain there.
+At the top level status codes are arrange in two groups _hidden_ and _visible_. Items with a code which is a specialization of _hidden_ will not be included in the normal listing of the register members. They are either entries which have been submitted but not yet approved (_proposed_) or have been deemed flawed (_not valid_).
+
+The visible items either have a code of _valid_ (meaning they are suitable for use) or _deprecated_ (meaning they are should not be used for new applications though they may still be employed existing applications).  Only _valid_ entries are used in response to a validation request.
+
+An item may become deprecated in one of two ways. It may be simply withdrawn (_retired_) or it may be replaced by an alternative (_superseded_). In the case of a superseded item it is possible to discover the item that succeeded it (via @^ reg:predecessor@).
+
+A _valid_ item may also be marked as _experimental_ to communicate the intention that the item is being trialed and might be withdrawn or replaced. 
+
+*TODO:* Discuss whether a @reg:statusStable@ as a sibling to @reg:statusExperimental@ would be useful. I originally put it in and then felt that simply using @reg:statusValid@ for this is more in keeping with ISO 19135.
+
+In the normal lifecycle a new entry in a register is given status _proposed_ and thus is not shown as in the list of register members. Once the entry is approved it becomes _valid_ and normally remains in the list of register members permanently. If the entry is later deprecated (either by being withdrawn from use or being superseded) then it remains visible but is not used for validation.
+
+Sometimes an entry is deemed too flawed to approve, or is approved and then a serious problem is discovered, and the item should be removed from the list of members - not even appearing as retired. This is supported by the _not valid_ status code. The DELETE API call sets this status.
 
 h2(#uri). URI patterns
 
