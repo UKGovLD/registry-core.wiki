@@ -132,7 +132,7 @@ Each resource whose history trail is to be explicitly maintained is an instance 
 
 Properties of a versioned thing that are essential to its nature (e.g. its type) are termed *rigid* and the version vocabulary provides a @version:rigidProperty@ annotation to declare the rigid properties of a class of versioned things. The rigid properties may be stored on the base @version:VersionedThing@ since they don't change.
 
-We refer to types which are maintained using this versioning model as *Versioned types*. An instance of the registry service includes an explicit register (@/system/VersionedTypes@) which enumerates the versioned types for that instance. By default @reg:Register@ and @ref:RegisterItem@ are versioned types.
+We refer to types which are maintained using this versioning model as *Versioned types*. An instance of the registry service includes an explicit register (@/system/VersionedTypes@) which enumerates the versioned types for the service instance. By default @reg:Register@ and @ref:RegisterItem@ are versioned types.
 
 When a registered entity is changed it is not always possible to use this explicit version strategy. An external referenced entity may change without its URI changing. The registry service maintains a historical copy of each version of what it knows about external referenced entities as separate logical named graphs[2]. The register item refers to the correct version of such entities using @ref:EntityReference@ which defines the entity resource and the graph in which it occurs.
 
@@ -156,7 +156,7 @@ Where _registry_ represents whatever the base URI is for the registry e.g. @loca
 
 The register hierarchy is reflected in the URL path hierarchy in the obvious way.
 
-There are only three restrictions on naming of registers and entity:
+There are only three restrictions on naming of registers and entities:
 * The top level register _system_ is reserved for operation of the registry service.
 * No register or managed entity can have a _ as the first character of the final segment.
 * Items (i.e. resources of type @reg:RegisterItem@) should always have a _ as the first character of the final segment.
@@ -177,11 +177,11 @@ A register is simply a collection of entities (both in the sense of being a void
 
 For some applications it is useful to also declare the register as being an instance of other collection types such as a @skos:Collection@ or @skos:ConceptScheme@. The @ldp:membershipPredicate@ can be used to declare the appropriate relation between the register and the registered entity (@skos:member@, @skos:hasTopConcept@). In this way the registry service can be used to create and manage such collection types.
 
-To further facilitate this usage the registry service also supports bulk registration of instances of such collections. For example it is possible to upload an entire SKOS Collection to a register, creating a sub-register corresponding to the Collection and an entries within that sub-register for each Concept in the collection. This enables convenient publication of collections using the "slash URI" pattern, including ontologies. The set of collection types which are supported for bulk upload is defined by the registry service through the @/system/BulkCollectionTypes@ register. The supported types must be listed in that register. It is service-dependent whether new types can added to the build collection types register.
+To further facilitate this usage the registry service also supports bulk registration of instances of such collections. For example it is possible to upload an entire SKOS Collection to a register, creating a sub-register corresponding to the Collection and entries within that sub-register for each Concept in the collection. This enables convenient publication of collections using the "slash URI" pattern, including ontologies. The set of collection types which are supported for bulk upload is defined by the registry service through the @/system/BulkCollectionTypes@ register. The supported types must be listed in that register. It is service-dependent whether new types can added to the bulk-collection-types register.
 
 h2(#validation). Validation
 
-The notion of _validation_ arises in two distinct parts of the operational of the registry service.
+The notion of _validation_ arises in two distinct parts of the operation of the registry service.
 
 h3. Validation of submissions
 
@@ -208,19 +208,19 @@ The other notion of _validation_ supported by the registry service is the abilit
 
 h2(#delegation). Delegation
 
-*Note:* This is section is not yet discussed or approved.
+*Note:* _This is section is not yet discussed or approved._
 
 In a Linked Data setting then a key function of the registry is to provide effective management of a shared URI namespace. In both public sector and enterprise use of Linked Data there is a requirement for multiple organizations to be able to publish reference information into a common namespace. To avoid the registry becoming a scaling bottleneck, especially for update, then it must be possible for multiple organizations to serve their own parts of the shared namespace and not force all information to be physically stored in a centralised registry implementation.
 
 To support this requirement the registry service provides three mechanisms for delegating parts of the registry namespace - namespace forwarding, registry federation and register delegation. 
 
-In each case the delegation is enabled by registering an entity which is a sub-class of @reg:Delegated@ into a parent register. The @reg:delegationTarget@ defines to service to which requests to the registered URI should be forward.
+In each case the delegation is enabled by registering an entity which is a sub-class of @reg:Delegated@ into a parent register. The @reg:delegationTarget@ defines the service to which requests to the registered URI should be forward.
 
 !images/diagram-delegation.png!
 
 h3. Namespace forwarding
 
-This is enabled by registering an entity of type @reg:NamespaceForward@ which indicates a delegation target URI to forward and optionally a status code to use for forwarding (@reg:forwardingCode@).
+This is enabled by registering an entity of type @reg:NamespaceForward@ which indicates a delegation target URI to forward to, and optionally a status code to use for forwarding (@reg:forwardingCode@).
 
 For example, suppose we have a register @http://registry1/register@.
 
@@ -283,14 +283,14 @@ It is possible for the delegation target to list register members which occur wi
 
 So in the above example if the SPARQL endpoint @<http://environment.data.gov.uk/sparql/bwq/query>@ contains a triple:
 
-bc.   <http://location.data.gov.uk/id/bathingWaters>/ukl1234> 
+bc.   <http://location.data.gov.uk/id/bathingWaters/ukl1234> 
         <http://reference.data.gov.uk/def/reference/uriSet>
-            <http://environment.data.gov.uk/id/bathing-water/>.
+            <http://environment.data.gov.uk/id/bathing-water/> .
 
-The a GET request to @<http://location.data.gov.uk/id/bathingWaters>/ukl1234>@ will be responded to by the registry by issuing:
+Then a GET request to @<http://location.data.gov.uk/id/bathingWaters>/ukl1234>@ will be responded to by the registry by issuing:
 
-bc.  DESCRIBE <http://location.data.gov.uk/id/bathingWaters>/ukl1234> .
+bc.  DESCRIBE <http://location.data.gov.uk/id/bathingWaters/ukl1234> .
 
-to  @<http://environment.data.gov.uk/sparql/bwq/query>@ and return the resulting RDF graph as to the requester.
+to  @<http://environment.data.gov.uk/sparql/bwq/query>@ and return the resulting RDF graph to the requester.
 
 *Note:* only GET requests are supported by this delegation mode. The register contents are being maintained by the delegation target and cannot be modified by PUT, PATCH or POST requests to the registry.
