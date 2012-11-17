@@ -98,7 +98,7 @@ A _valid_ item may also be marked as _experimental_ to communicate the intention
 
 *TODO:* _Discuss whether a @reg:statusStable@ as a sibling to @reg:statusExperimental@ would be useful. I originally put it in and then felt that simply using @reg:statusValid@ for this is more in keeping with ISO 19135._
 
-In the normal lifecycle a new entry in a register is given status _proposed_ and thus is not shown as in the list of register members. Once the entry is approved it becomes _valid_ and normally remains in the list of register members permanently. If the entry is later deprecated (either by being withdrawn from use or being superseded) then it remains visible but is not used for validation.
+In the normal lifecycle a new entry in a register is given status _proposed_ and thus is not shown in the list of register members. Once the entry is approved it becomes _valid_ and normally remains in the list of register members permanently. If the entry is later deprecated (either by being withdrawn from use or being superseded) then it remains visible but is not used for validation.
 
 Sometimes an entry is deemed too flawed to approve, or is approved and then a serious problem is discovered, and the item should be removed from the list of members - not even appearing as retired. This is supported by the _not valid_ status code. The DELETE API call sets this status.
 
@@ -126,7 +126,9 @@ h3. Versioned types
 
 For recording the history of version changes the registry service adopts a "hub/spoke" model using the *version* vocabulary "http://purl.org/linked-data/version#":http://purl.org/linked-data/version
 
-Each resource whose history trail is to be explicitly maintained is an instance of @version:VersionedThing@. A particular version is an isntance of @version:Version@ and is annotated with a version string (@owl:versionInfo@) and a validity interval (@version:interval@). The version is a @dct:isVersionOf@ the versioned thing and @dct:replaces@ the previous version.
+Each resource whose history trail is to be explicitly maintained is an instance of @version:VersionedThing@. A particular version is an instance of @version:Version@ and is annotated with a version string (@owl:versionInfo@) and a validity interval (@version:interval@). The version is a @dct:isVersionOf@ the versioned thing and @dct:replaces@ the previous version.
+
+!images/diagram-versioning.png!
 
 Properties of a versioned thing that are essential to its nature (e.g. its type) are termed *rigid* and the version vocabulary provides a @version:rigidProperty@ annotation to declare the rigid properties of a class of versioned things. The rigid properties may be stored on the base @version:VersionedThing@ since they don't change.
 
