@@ -69,6 +69,7 @@ As well as maintaining registers of entities the registry service provides a rep
 An entity whose authoritative definition is stored in the registry is called a *managed entity*. It is possible for a suitably authorised maintainer to update the definition of a managed entity through the API (a PUT or PATCH operation on the entity URI).
 
 An entity whose master definition is held elsewhere can still be entered into a register in which case it is called a *referenced entity*. This may be simply an external resource, created and managed by another organization in a different DNS domain, or it may be a resource in a different register within the same registry. When such an entity is registered the submitter still needs to provide a minimal description of the referenced entity. By default this minimal description requires a label (@rdfs:label@) and a type (@rdf:type@) though a particular register may impose additional constraints. The register will record the submitted description of the referenced entity. It is possible to update this recorded description if the entity changes.
+
 h2(#lifecycle). Status and Life cycle
 
 *TODO:* This section has been substantially revised following the addition of a different sort of "not valid" code to ISO 19135. Needs review.
