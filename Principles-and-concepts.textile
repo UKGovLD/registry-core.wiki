@@ -138,6 +138,8 @@ In the normal lifecycle a new entry in a register is given status _proposed_ and
 
 Sometimes an entry is deemed too flawed to approve, or is approved and then a serious problem is discovered, and the item should be removed from the list of members - not even appearing as retired. This is supported by the _not valid_ status code. The DELETE API call sets this status.
 
+The status code hierarchy means that an item with a narrow code can be inferred to also have the corresponding set of broader codes. For example a _retired_ item is also _deprecated_ and _visible_. The registry service implementation may choose whether to materialize these inferred codes in the internal data store or perform the inference at query time.
+
 h2(#uri). URI patterns
 
 Registers and managed entities are assigned URIs within the DNS domain of the registry service. 
