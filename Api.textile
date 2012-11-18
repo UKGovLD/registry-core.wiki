@@ -4,6 +4,8 @@ h2. Table of contents
 * "Register access":#regaccess
 * "Managed types":#managedtypes
 * "Registration":#registration
+* "Item retrieval":#retrieval
+* "Item update":#update
 * "Register management":#management
 * "Search and discovery":#search
 * "Validation":#validation
@@ -143,40 +145,34 @@ A special case of bulk registration is supported to enable easy publication of o
 
 In that case the supplied root resource will be registered as both its submitted type as a @reg:Register@, each member resource will then be registered in the new sub-register. 
 
-The set of recognized  _bulk collection types_ can be found from the @/system/BulkCollectionTypes@ register. Some registry implementations MAY also allow registry users to add new types to that system register.
+The set of recognised  _bulk collection types_ can be found from the @/system/BulkCollectionTypes@ register. Some registry implementations MAY also allow registry users to add new types to that system register.
 
-*TODO:* worked examples
-  simple, external
-  simple, internal, explicit
-  simple, internal, auto
-  compound, explicit
-
-h3. Item retrieval
+h2(#retrieval). Item retrieval
 
 Each entity within the registry's namespace acts as a Linked Data resource and resolves to return an RDF graph including a description of the entity. 
 
 | Operation | Target | Result |
-| GET | @http://registry/meta/{register}/item@ | Returns both the RegisterItem (with versioning hidden) and the entity itself |
-| GET | @http://registry/meta/{register}/item?_version@ | Returns both the RegisterItem with versioning information included and the entity itself |
-| GET | @http://registry/{id,def,so,doc}/{register}/item@ | Return the entity itself. If the entity is a managed entity then version information will be hidden |
-| GET | @http://registry/{id,def,so,doc}/{register}/item?_version@ | Return the entity itself. If the entity is a managed entity then version information will be visible |
-| GET | @http://registry/{id,def,so,doc}/{register}/item?_with_metadata@ | Return the entity plus the @reg:RegisterItem@ describing it |
+| GET | @http://registry/{register}/item@ | Return the entity. |
+| GET | @http://registry/{register}/item?view=with_metadata@ | Return the entity plus the @reg:RegisterItem@ describing it. |
+| GET | @http://registry/{register}/_item@ | Returns both the register item (with versioning hidden) and the corresponding entity. |
+| GET | @http://registry/{register}/_item:{version}@ | Returns a specified version of the register item along with the corresponding entity . |
+| GET | @http://registry/{register}/_item?_version@ | Returns the RegisterItem with versioning information included and the entity. |
 
 In each case if the item does not exist a 404 status code will be returned.
 
-In addition it is possible to request an entity description, including an external entity, through a request to the register. This will check all sub-registers of the target register
-
-*Note:* expensive implementation implications here.
+In addition it is possible to request an entity description, including an external entity, through a request to the register. This will check all sub-registers of the target register to attempt to locate the item. This call is useful for validating if an entity is registered.
 
 | Operation | Target | Result |
-| GET |  @http://registry/reg/{register}?entity={uri}@ | 200 if the entity is known to this register sub-tree, returned payload gives the entity description 
-404 if the entity is not found |
+| GET |  @http://registry/{register}?entity={uri}@ | 200 if the entity is known to this register sub-tree and visible, returned payload gives the entity description 
+404 if the entity is not found or not visible |
+| GET |  @http://registry/{register}?entity={uri}&status={status}@ |  200 if the entity is known to this register sub-tree and has a status @skos:prefLabel '{status}'@, returned payload gives the entity description 
+404 if the entity is not found or does not have that status code |
 
-The @_version@ and @_with_metadata@ view modifiers are supported.
+The @_view=version@ and @_view=with_metadata@ view modifiers are supported.
 
-*Question:* presumably this should not return @proposed@ items, unless we have a @_showProposed@ flag set.
+*Implementation note:* The implied search over sub-registers is potentially expensive, an interval (?) coding scheme may be needed to for high performance sub-tree testing.
 
-h3. Update
+h2(#update). Item update
 
 For a managed entry then normal PUT modification is support:
 
