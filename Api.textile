@@ -5,7 +5,7 @@ h2. Table of contents
 * "Managed types":#managedtypes
 * "Registration":#registration
 * "Item retrieval":#retrieval
-* "Item update":#update
+* "Item and entity update":#update
 * "Register management":#management
 * "Search and discovery":#search
 * "Validation":#validation
@@ -153,7 +153,7 @@ Each entity within the registry's namespace acts as a Linked Data resource and r
 
 | Operation | Target | Result |
 | GET | @http://registry/{register}/{item}@ | Return the entity. |
-| GET | @http://registry/{register}/{item}?view=with_metadata@ | Return the entity plus the @reg:RegisterItem@ describing it. |
+| GET | @http://registry/{register}/{item}?_view=with_metadata@ | Return the entity plus the @reg:RegisterItem@ describing it. |
 | GET | @http://registry/{register}/_{item}@ | Returns both the register item (with versioning hidden) and the corresponding entity. |
 | GET | @http://registry/{register}/_{item}:{version}@ | Returns a specified version of the register item along with the corresponding entity . |
 | GET | @http://registry/{register}/_{item}?_view=version@ | Returns the RegisterItem with versioning information included and the entity. |
@@ -172,104 +172,95 @@ The @_view=version@ and @_view=with_metadata@ view modifiers are supported.
 
 *Implementation note:* The implied search over sub-registers is potentially expensive, an interval (?) coding scheme may be needed to for high performance sub-tree testing.
 
-h2(#update). Item update
+h2(#update). Item and entity update
 
-For a managed entry then normal PUT modification is support:
+As described in [[Principles and concepts#wiki-history]] it is possible to change a registered entity in non-essential ways. This is supported by using PUT or PATCH to update an internal entity and POST to a the corresponding register item to update an external entity. 
+
+Similarly it is possible up change the metadata in a register item through PUT and PATCH to the item.
 
 | Operation | Target | Payload | Result |
-| PUT |  @http://registry/reg/{register}/item@ | Modified entry definition in RDF | 204 if successful
+| PUT |  @http://registry/{register}/item@ | Modified entry definition in RDF | 204 if successful
 404 if the item doesn't exist
 400 if the payload is not valid
 401 if the user is not authorized to add entries to this register 
 403 if the request attempts to modify an immutable or system property
 412 if request includes If-match and the etags don't match |
-| PATCH |  @http://registry/reg/{register}/item@ | Partial entry definition in RDF | As for PUT except any existing value for a property which is not mentioned in the PATCH payload is retained. |
-
-The update will create a new version of the RegisterItem.
-
-For a external entry then we have to use a POST to the corresponding RegisterItem
-
-| Operation | Target | Payload | Result |
-| POST |  @http://registry/meta/{register}/item@ | Modified entry definition in RDF | 204 if successful
-404 if the item doesn't exist
-400 if the payload is not valid
-401 if the user is not authorized to add entries to this register |
-
-*Note:* This option will work for managed entries as well.
-
-The metadata (@reg:RegisterItem@) can itself be updated:
-
-| Operation | Target | Payload | Result |
-| PUT |  @http://registry/meta/{register}/item@ | Modified register item in RDF | 204 if successful
+| PATCH |  @http://registry/{register}/item@ | Partial entry definition in RDF | As for PUT except any existing value for a property which is not mentioned in the PATCH payload is retained. |
+| PUT |  @http://registry/{register}/_item@ | Modified register item in RDF | 204 if successful
 404 if the item doesn't exist
 400 if the payload is not valid
 401 if the user is not authorized to add entries to this register 
 403 if the request attempts to modify an immutable or system property
 412 if request includes If-match and the etags don't match |
-| PATCH |  @http://registry/meta/{register}/item@ | Partial register item in RDF | As for PUT except any existing value for a property which is not mentioned in the PATCH payload is retained. |
+| PATCH |  @http://registry/{register}/_item@ | Partial item definition in RDF | As for PUT except any existing value for a property which is not mentioned in the PATCH payload is retained. This is the preferred means to update item metadata. |
+| POST |  @http://registry/{register}/_item@ | Modified entry definition in RDF | 204 if successful
+404 if the item doesn't exist
+400 if the payload is not valid
+401 if the user is not authorized to add entries to this register 
+403 if the request attempts to modify an immutable or system property |
+
+Each update will create a new version of the RegisterItem and, if the entity is changed, a new version of the entity.
 
 Note that some properties of the @reg:RegisterItem@ are maintained by the registry (@reg:dateSubmitted@ and @reg:definition@) or rigid (@reg:notation@, @reg:register@, @reg:itemClass@ and @reg:predecessor@). Any attempt to change these will be rejected with 403.
 
-| Operation | Target | Result |
-| DELETE |  @http://registry/meta/{register}/{item}@ | 204 if successful
-404 if the register doesn't exist |
+h3. Status update
 
-Deleting an item does not remove it but sets its status to retired.
-
-h2(#a3). Item life-cycle management
-
-The most common time that a register item needs to be modified is to update its status.  Such changes should be made via an update resource:
+The most common time that a register item needs to be modified is to update its status. A convenience operation is available to perform this action:
 
 | Operation | Target | Payload | Result |
-| POST |  @http://registry/meta/{register}/item?update&status={status}@ | Empty | 204 if successful
+| POST |  @http://registry/{register}/_item?update&status={status}@ | Empty | 204 if successful
 404 if the item doesn't exist
 401 if the user is not authorized to add entries to this register |
 
 The @{status}@ should be the @skos:prefLabel@ of the corresponding @reg:Status@ resource.
 
-The registry will perform additional actions in response to certain status changes.
+In addition to updating the status setting the registry will also update any relevant date stamps. Setting the status from @reg:statusProposed@ to any @reg:statusValid@ status will set @dct:dateAccepted@.
 
-* If the status was @proposed@ and has now changed then @dct:dateAccepted@ will be set.
-* If the status is set to @superseded@ or @retired@ then the status will also be set to @deprecated@.
+h3. Deletion
 
-*TODO:* Work through the set of steps needed to supersede an entry and decide whether the status changes are set automatically by some magic function.
+It is also possible to delete an internal entity or the register item:
+
+| Operation | Target | Result |
+| DELETE |  @http://registry/{register}/{item}@ | 204 if successful
+404 if the register doesn't exist |
+| DELETE |  @http://registry/{register}/_{item}@ | 204 if successful
+404 if the register doesn't exist |
+
+Deleting an item does not remove it but sets its status to @reg:statusNotValid@ which results it being _hidden_ and will not appear in normal register listings or entity searches.
 
 h2(#management). Register management
 
-Follows the LDP pattern for containers.
+The creation, update and deletion of registers is similar to that for entities and follows the LDP pattern for containers.
 
 h3. Create a sub-register
 
 | Operation | Target | Payload | Result |
-| POST |  @http://registry/reg/{register}@ | Register definition in RDF | 201 with Location header set to new entity
+| POST |  @http://registry/{register}@ | Register definition in RDF | 201 with Location header set to new entity
 403 if the register already exists
 404 if the parent register does not exist
 401 if the user is not authorized to create new registers |
 
 Just as with registration of items the URI in the POSTed register definition may be:
 
-| Absolute URI | @<http://registry/reg/register/subreg>@ | Accept if name is within parent register and not already used |
-| Relative URI | @<subreg>@ | Treat as path segment for new register, accept if not already used. |
-| Empty relative URI | @<>@ | Allocate a new segment name |
+| Absolute URI | @<http://registry/register/subreg>@ | Accept if name is within parent register and not already used |
+| Relative URI | @<subreg>@ | Treat as a notation value for new register, accept if not already used. |
+| Empty relative URI | @<>@ | Allocate a new notation value |
 
 The act of creating a new register will automatically add a @reg:subregister@ link to the principle register.
 
-*TODO:* new worked example.
 
 h3. Update register metadata
 
 | Operation | Target | Payload | Result |
-| PUT |  @http://registry/reg/{register}?non-member-properties@ | Modified register definition in RDF | 204 if successful
+| PUT |  @http://registry/{register}?non-member-properties@ | Modified register definition in RDF | 204 if successful
 404 if the register doesn't exist
 412 if request includes If-match and the etags don't match |
-| PATCH |  @http://registry/reg/{register}?non-member-properties@ | Partial modified register definition in RDF | As for PUT but only properties included in the PATCH payload will be changed. |
-
-*TODO* an example of the update operation at the register level.
+| PATCH |  @http://registry/{register}?non-member-properties@ | Partial modified register definition in RDF | As for PUT but only properties included in the PATCH payload will be changed. |
 
 h3. Delete a register
 
 | Operation | Target | Result |
-| DELETE |  @http://registry/reg/{register}@ | 204 if successful
+| DELETE |  @http://registry/{register}@ | 204 if successful
 404 if the register doesn't exist |
 
 Deleting a register does not remove it but sets its status to retired.
