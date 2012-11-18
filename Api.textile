@@ -15,39 +15,29 @@ h2(#approach). Design approach
 
 The access and update API for registers follows the pattern for _Linked Data Platform Collections_ (LDPC) as described in the first working draft "http://www.w3.org/TR/2012/WD-ldp-20121025/":http://www.w3.org/TR/2012/WD-ldp-20121025/
 
-We recognize that the LDPC specification is subject to change, and indeed have a number of reservations about the design. However, we make no commitment to track changes to the LDPC specification as they occur. The degree of compatibility with the emerging standard should be reviewed at the end of the proof-of-concept phase.
+We recognise that the LDPC specification is subject to change, and indeed have a number of reservations about the design. However, it provides a starting point for container management. We make no commitment to track changes to the LDPC specification as they occur. The degree of compatibility with the emerging standard should be reviewed at the end of the proof-of-concept phase.
 
-API read actions typically return an RDF representation of the addressed resource(s). Content negotiation can be used to choose between RDF/XML (@application/rdf+xml@) and Turtle (@text/turtle@) formats. We MAY also support "JSON-LD":http://www.w3.org/TR/json-ld-syntax/ (@application/ld+json@).
-
-API update actions typically consume an RDF payload and the same range of MIME types is supported for update. 
+All resources available from the registry are delivered as RDF. Content negotiation can be used to choose between RDF/XML (@application/rdf+xml@) and Turtle (@text/turtle@) formats. We MAY also support "JSON-LD":http://www.w3.org/TR/json-ld-syntax/ (@application/ld+json@). Conversely updates to such resources consume an RDF payload and the registry supports the same range of MIME types for update.
 
 h2(#regaccess). Register access
 
 The URI patterns for registers are summarized below. Where _registry_ represents whatever the base URI is for the registry e.g. @location.data.gov.uk@.
 
-| @http://registry/reg@ | Root register |
-| @http://registry/reg/{register}/../{subregister}@ | Register with a set of registered entries. |
-| @http://registry/reg/{register}?non-member-properties@ | Just the metadata for the register |
-| @http://registry/reg/{register}?firstPage@ | First page of paginated list of members using LDP pagination pattern.
- |
-| @http://registry/reg/{register}:{version}@ | Access a specific version of a register |
-| @http://registry/id/{register}@ 
-@http://registry/def/{register}@ 
-@http://registry/meta/{register}@ 
-@http://registry/so/{register}@ 
-@http://registry/data/{register}@ | Aliases that redirect to @http://registry/reg/{register}@ to support hackable URIs |
+| @http://registry@ | Root register |
+| @http://registry/{register}/../{subregister}@ | Register  description, listing all visible members. |
+| @http://registry/{register}?non-member-properties@ | Just the metadata for the register, omitting the members. |
+| @http://registry/{register}?status={status}@ | Resister description, list all members whose status has @skos:prefLabel '{status}'@ |
+| @http://registry/{register}?firstPage@ | First page of paginated list of members using LDP pagination pattern. |
+| @http://registry/{register}?_page=0@ | Alias to "firstPage" for compatibility with the Linked Data API. |
+| @http://registry/{register}:{version}@ | Access a specific version of a register |
 
 h3. Reading a register
 
 The basic operation for reading a register is:
 
 | Operation | Target | Result |
-| GET |  @http://registry/reg/{register}@ | 404 if no such register
-200 with RDF describing register with its valid members (those in state other than @reg:statusProposed@) |
-
-*Question:* do we need a @_showProposed@ query parameter?
-
-*General question:* should we switch to an LDA-like @view=@ syntax for everything other than the LDP properties?
+| GET |  @http://registry/{register}@ | 404 if no such register
+200 with RDF describing the register along with its visible members (those in state @reg:statusVisible@) |
 
 [[API Example: register read]]
 
@@ -328,6 +318,9 @@ bc.  <register>?merge
 
 Merge checks if version of each item in registry is earlier than version in supplied data. If so the data is inserted (representation is monotonic so merge is trivial). If not up to date then rejects it (409). Return message could have diagnostic information. 
 
+
+>>>> full summary
+
 h1. Old material below here
 
 h2(#a0). URI patterns
@@ -353,4 +346,5 @@ The URI patterns below are based on our original discussions but modified for co
 | SPARQL query | @http://registry/service/sparql@ | |
 | Entity fetch | @http://registry/service/get?uri={uri}@ | Return all that is known about a registered entity include the properties about it stored in the registry plus its RegisterItem metadata record. |
 | Text search | @http://registry/service/search?text={text}[&{key}={value}]@ | Free text search over entity labels supporting filtering on other properties of metadata |
+
 
