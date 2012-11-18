@@ -191,7 +191,7 @@ Firstly a technical validation process is run at the point of submission. This c
 
 * the submission is syntactically valid;
 * the entity has at least one value for each the mandatory properties @rdf:type@ and @rdfs:label@ (in the case of @rdfs:label@ there must be a value within an operating language of the register);
-* if the submission is a reference entity which falls within the namespace of the registry (but outside that of the target register) then it must already exist (external reference entities are not required to resolve at time of submission);
+* if the submission is a referenced entity which falls within the namespace of the registry (but outside that of the target register) then it must already exist (external reference entities are not required to resolve at time of submission);
 * if the register declares one or more SPARQL ASK validation queries (@reg:validationQuery@) then all of those queries, when applied to the submitted graph, must return true.
 
 All customization of the technical validation is done through declaration of validation queries.

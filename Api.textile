@@ -67,37 +67,89 @@ There are a number of resources associated with a register that can be used to v
 h2(#registration). Registration
 
 | Operation | Target | Payload | Result |
-| POST |  @http://registry/{register}@ | Entity to be registered, in RDF | 201 with Location header set to RegisterItem created as a result of the registration
+| POST |  @http://registry/{register}@ | RDF description of the entity to be registered, optionally including a skeleton registry item for it. | 201 with Location header set to RegisterItem created as a result of the registration
 400 if the payload is not valid (which may mean it failed a validation query)
 401 if the user is not authorized to add entries to this register 
 403 if the entity already exists
 404 if the target register does not exist |
 
-<<<< working here
+In the common case (called _simple_ below) the RDF payload supplied to the POST contains a set of statements about a single root resource, which is the entity being registered. An _advanced_ usage is also supported in which the payload also contains a description of a @reg:RegisterItem@ whose @reg:description / reg:entity@ reference indicates the entity being registered, whose description is also included in the payload. This allows the submitter to specify information associated with the register item itself including license information and an initial status. In particular, this makes it possible for the submitter to choose a particular URI for the register item itself even when the entity is external. 
 
-The URI of the entity being registered can be allocated in one of three ways:
+h3. Notation and entity URI
 
-# The absolute URI is used in the RDF description supplied in the payload. This is the only option available when registering external items. In this case the URI for the @reg:RegisterItem@ will be allocated by the register.  
-# A relative URI such as @<item>@ is used in the RDF payload. In that case the URI is taken to be relative to the register. That relative URI will be used as the @reg:notation@ for the RegisterItem so used in forming the URI for the RegisterItem as well as for the entity itself. If that URI already exists the request will be rejected with a 403 response code.
-# A empty relative URI @<>@ is treated as a request for the register to allocate a local id (notation) for the entry. 
+In processing the registration request the registry needs to two pieces of information - the identity (URI) for the entity being registered and a local identifier (@reg:notation@, scoped to the register). The registry service supports both automatic allocation and explicit assignment of these identifiers. There are several cases to consider:
 
-So a registry implementation must be capable of allocating new relative URIs (as represented by @reg:notation@) within a register. This is needed both in the case where the submitter explicit requests allocation of the URI for a registered entity (case 3) and for generating the URI of the @reg:RegisterItem@ in case 1. It is up to the registry implementation what algorithms for allocation are used. It is admissible to employ an algorithm where the notation is a simple number and the register allocates the next unused number. However, a distributable approach based on generation of UUIDs is generally preferable.
+If the payload is _simple:
+* if the entity description is given using an absolute URI then that URI will be used for the entity
+ to be registered and the registry will auto-assign a notation value
+* if the entity description is a relative URI @<{item}>@ then the URI for the entity will be @http://registry/{register}/{item}@  and the notation will be @{item}@
+* if the entity description is an empty relative URI @<>@ then a notation will be auto-assigned and  the URI for the entity will be @http://registry/{register}/{notation}@
 
-If the entity being registered is internal (within the registry namespace) *and* if its @rdf:type@ is registered in the _managedTypes_ register then the entity is a _managed_ entity and an explicit history of versions of the entity will be maintained. In other cases then a named graph (or equivalent mechanism) will be used to enable the register to retain a history of the different descriptions of the entity.
+If the payload is not _simple_, i.e. it supplies both a register item and an associated entity description, then the entity URI is given explicitly in the payload and the notation will be determined as follows:
+* if the item URI is absolute and not an immediate child of the register then reject with code 400
+* if the item URI is absolute and within the register namespace then the notation will be found by stripping an initial "_" character from the last segment of the URI path (if there is no "_" reject with code 400)
+* if the item URI is a relative URI @<_{item}>@ then the notation will be @{item}@
+* if the item URI is an empty relative URI @<>@ then a notation will be auto-assigned
 
-The submitted entity description must be syntactically legal RDF. If it is a _managed_ entity then a value for each specified _rigid property_ must be supplied. In addition a register may have one or more validation queries (specified as SPARQL ASK queries) which must pass for the submission to be accepted.
+In all cases if an item already exists in the register with the same notation the request will be rejected with code 403.
 
-In the common case the RDF payload supplied to the POST contains a set of statements about a single root resource, which is the entity being registered. A more advanced usage is also supported in which the payload also contains a description of a @reg:RegisterItem@ whose @reg:description / reg:entity@ reference indicates the entity being registered, whose description is also included in the payload. This allows the submitter to specify information associated with the register item itself including license information and an initial status. In particular, this makes it possible for the submitter to choose a particular URI for the register item itself even when the entity is external. 
+The URI of the new register item will be @http://registry/{register}/_{notation}@, which will be returned in the @Content-Location@ header of the http response.
 
-Some properties of an entity being registered (@rdfs:label@, @dct:description@, @rdf:type@ and @dct:license@) are used to initialise the corresponding properties of the  @reg:RegisterItem@. In the case where a  @reg:RegisterItem@ is supplied in the payload then this harvest will still take place and will augment an values explicit stated for the supplied @reg:RegisterItem@. The @dct:dateSubmitted@ property of the @reg:RegisterItem@ will be automatically set and any externally supplied value for this will suppressed.
+It is up to the registry implementation what algorithms for auto-allocation are used. It is admissible to employ an algorithm where the notation is a number and the register allocates the next unused number. However, an approach based on generation of UUIDs or a hash of the supplied information is also admissible and may be appropriate for registry implementations designed to support distributed update.
 
-*Question:* do we allow this usage to register a status other than @reg:statusProposed@? It seems no harm to me since the validation query can block this use if it is not desired and there may well be cases something has already been agreed and just needs to be put in the register.
+[[API Example: registration]]
 
-*To be discussed:* The advanced usage also permits batch registration of items by including multiple @reg:RegisterItem@ instances, and multiple entities, within a single POST call. In that case the returned Content-Location header will be to the register itself. This mode does not support automatic allocation of URIs since the root resource would then be ambiguous.
+h3. Automatic properties
 
-*Question:* should we support registration of compound documents like complete ontologies or complete skos:ConceptSchemes as subregisters? Clearly you can always register an Ontology as a single resource within a register. But would we also want to a mechanism to "explode" an ontology into a collection (subregister) containing each of the concepts in the ontology?
+The act of registration automatically sets certain properties of the created @reg:RegisterItem@:
+* the @dct:dateSubmitted@ is set to the date stamp of the submission as determined by the clock time of the registry service, this will replace any value explicitly supplied in registration request
+* the @reg:status@ is set to @reg:statusSubmitted@ unless this is explicitly provided in the registration payload
+* the @reg:notation@ value is set to the notation determined by the above algorithm
+* the @reg:itemClass@ is set to the type(s) of the submitted entry
+* the @rdfs:label@ is set to the @rdfs:label@(s) of the submitted entry
+* the @dct:description@ is set to the @dct:description@(s) of the submitted entry, if any
+* the @reg:submitter@ may be set automatically to an identifier for the user making the submission
+
+Except where noted then any values for these properties explicitly supplied as part of the request payload will augment those derived from the entity description.
+
+*Note:* that this permits the submitter to provide an initial @reg:status@ other then @reg:statusSubmitted@. This is useful in cases where approval has already been granted before the registration. The register manager my block this option through use of validation queries.
+
+The act of registering a register will also automatically set certain properties of the register:
+* The @reg:owner@, @reg:manager@, @reg:license@, @reg:governancePolicy@ and @reg:operatingLanguage@ will all be copying from the parent register unless explicitly set in the registration payload.
+* The @void:uriLookupEndpoint@, @void:uriSpace@ and @void:openSearchDescription@ will be automatically set based on the registry API patterns for these services.
+
+Note that the @dct:modified@ and @void:exampleResource@ properties will also be maintained as item are registered within the register.
+
+h3. Validation of registration
+
+The registry service will validate the submitted entity and reject the request with code 400 if the entity description is not valid. The validation checks are listed below.
+
+* The submission must be syntactically valid.
+* The entity must have at least one value for each the mandatory properties @rdf:type@ and @rdfs:label@ (in the case of @rdfs:label@ there must be a value within an operating language of the register).
+* If the submission is a referenced entity which falls within the namespace of the registry (but outside that of the target register) then it must already exist (external reference entities are not required to resolve at time of submission).
+* If the register declares one or more SPARQL ASK validation queries (@reg:validationQuery@) then all of those queries, when applied to the submitted graph, must return true.
+
+All customization of the technical validation is done through declaration of validation queries.
+
+h3. Batch registration
+
+The advanced usage also permits bulk registration of items by including multiple @reg:RegisterItem@ instances, and multiple entities, within a single POST call. In that case the returned Content-Location header will be to the register itself. This mode does not support automatic allocation of URIs since the root resource would then be ambiguous.
+
+A special case of bulk registration is supported to enable easy publication of ontologies or complete SKOS collections and concept schemes. This will be triggered if:
+* the payload contains a root resource of one of a set of _bulk collection types_, and
+* the payload contains a set of associated member resources linked to the root via an associated membership (or inverse membership), and
+* the root resource URI an immediate child of the register, and
+* the member resource URIs are all immediate children of the root resource.
+
+In that case the supplied root resource will be registered as both its submitted type as a @reg:Register@, each member resource will then be registered in the new sub-register. 
+
+The set of recognized  _bulk collection types_ can be found from the @/system/BulkCollectionTypes@ register. Some registry implementations MAY also allow registry users to add new types to that system register.
 
 *TODO:* worked examples
+  simple, external
+  simple, internal, explicit
+  simple, internal, auto
+  compound, explicit
 
 h3. Item retrieval
 
@@ -302,6 +354,11 @@ bc.  <register>?merge
 
 Merge checks if version of each item in registry is earlier than version in supplied data. If so the data is inserted (representation is monotonic so merge is trivial). If not up to date then rejects it (409). Return message could have diagnostic information. 
 
+
+h2(#VersionedTypes). Advanced: versioned types
+
+>>>> TODO discussion on impact of this
+  - registration must include rigid values
 
 >>>> full summary
 

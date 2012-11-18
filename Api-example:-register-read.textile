@@ -1,4 +1,4 @@
-h2. Table of cotents
+h2. Table of contents
 * "Internal state of registry":#state
 * "Result of a read operation on the root register":#rootread
 * "Result of read operation on register /reg1":#reg1read
