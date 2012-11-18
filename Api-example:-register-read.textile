@@ -262,7 +262,7 @@ bc. <http://registry/reg1> a reg:Register, skos:Collection ;
 .
 <http://registry/reg1?firstPage> a ldp:Page;
     ldp:pageOf <http://registry/reg1>;
-    ldp:nextPage <http://registry/reg1?_page=1>;
+    # ldp:nextPage omited because there isn't one, pattern would be <http://registry/reg1?_page=1>;
     lda:items ( <http://example.com/mywebsite/myconcept> ) ;
     .
 <http://example.com/mywebsite/myconcept>  a skos:Concept;
