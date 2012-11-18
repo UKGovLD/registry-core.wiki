@@ -16,13 +16,13 @@ h2(#external). Simple registration of external entity
 
 h3. Payload
 
-bc.<http://example.com/anentity> a skos:Concept;
+bc. <http://example.com/anentity> a skos:Concept;
     skos:prefLabel "an entity"@en;
 .
 
 h3. Result
 
-bc.<http://registry/reg1/_xx> a reg:RegisterItem;
+bc. <http://registry/reg1/_xx> a reg:RegisterItem;
     rdfs:label "an entity"@en;
     reg:itemClass skos:Concept;
     reg:notation "xx";
