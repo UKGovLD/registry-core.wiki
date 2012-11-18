@@ -10,4 +10,4 @@ See [[Principles and concepts#wiki-delegation]].
 
 h3. Allocation of item identifiers (@reg:notation@)
 
-ISO 19135 requires sequence numbers, der proposes permitting implementations to use uuids or a hash of the URI to permit distributed operation.
+ISO 19135 requires sequence numbers. der proposes permitting implementations to use uuids or a hash to permit distributed operation.
