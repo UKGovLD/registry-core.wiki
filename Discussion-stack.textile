@@ -1,8 +1,10 @@
 h3. Status codes
 
-Revised status codes to include changes to ISO 19135 and clarify impact of code groups on registry operation see [[Principles and concepts#wiki-lifecycle]].
+Revised status codes to include new "invalid" code from ISO 19135 and clarify impact of code groups on registry operation.
+See [[Principles and concepts#wiki-lifecycle]].
 
 h3. Delegation
 
+Design of delegation machinery not yet discussed.
 See [[Principles and concepts#wiki-delegation]].
 
