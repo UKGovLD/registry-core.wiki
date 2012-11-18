@@ -1,4 +1,13 @@
-h2. Internal state of registry 
+h2. Table of cotents
+* "Internal state of registry":#state
+* "Result of a read operation on the root register":#rootread
+* "Result of read operation on register /reg1":#reg1read
+* "Just read the metadata for /reg1":#metadata
+* "Read the full item metadata for /reg1":#withmetadata
+* "Paged listing of /reg1":#paging
+* "Return the full metadata and version information for /reg1":#version
+
+h2(#state). Internal state of registry 
 
 We show a registry state with one register (@/reg1@) added to the root register and one external entity registered within @/reg1@.
 
@@ -118,7 +127,7 @@ bc. # The named graph containing the stored copy of the external item
     .    
 }
 
-h2. Result of a read operation on the root register
+h2(#rootread). Result of a read operation on the root register
 
 | GET | @http://registry/reg@ |
 
@@ -150,7 +159,7 @@ bc. <http://registry> a reg:Register ;
 
 *Note:* Since no explicit @ldp:membershipPredicate@ is defined for the root register the default of @rdfs:member@ is used to relate the container to its entries.
 
-h2. Result of read operation on register /reg1
+h2(#reg1read). Result of read operation on register /reg1
 
 | GET | @http://registry/reg1@ |
 
