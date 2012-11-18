@@ -89,13 +89,13 @@ bc. # A single external entry registered in register /reg1
     ];
 .
 <http://registry/reg1/_myconcept:0#entityRef> a reg:EntityReference;
-    reg:entity <http://example.com/mywebsite/_myconcept> ;
+    reg:entity <http://example.com/mywebsite/myconcept> ;
     reg:sourceGraph <http://registry/reg1/_myconcept:0#graph> ;
 .
 
 bc. # The named graph containing the stored copy of the external item
 <http://registry/reg1/_myconcept:0#graph> {
-    <http://example.com/mywebsite/_myconcept> a skos:Concept;
+    <http://example.com/mywebsite/myconcept> a skos:Concept;
         rdfs:label "My concept"@en;
         dct:description "An externally defined entity"@en;
     .    
@@ -115,13 +115,13 @@ bc. # An updated version of the entry
     version:interval [ time:hasBeginning [ time:inXSDDateTime "2012-11-11T09:40:00Z"^^xsd:dateTime ] ];
 .
 <http://registry/reg1/_myconcept:1#entityRef> a reg:EntityReference;
-    reg:entity <http://example.com/mywebsite/_myconcept> ;
+    reg:entity <http://example.com/mywebsite/myconcept> ;
     reg:sourceGraph <http://registry/reg1/_myconcept:1#graph> ;
 .
 
 bc. # The named graph containing the stored copy of the external item
 <http://registry/reg1/_myconcept:1#graph> {
-    <http://example.com/mywebsite/_myconcept> a skos:Concept;
+    <http://example.com/mywebsite/myconcept> a skos:Concept;
         rdfs:label "My shiny concept"@en;
         dct:description "An externally defined entity"@en;
     .    
@@ -174,9 +174,9 @@ bc. <http://registry/reg1> a reg:Register, skos:Collection ;
     reg:manager   <http://example.com/registryManagementLtd> ;
     reg:containedItemClass skos:Concept;
     ldp:membershipPredicate skos:member;
-    skos:member   <http://example.com/mywebsite/_myconcept>;
+    skos:member   <http://example.com/mywebsite/myconcept>;
 .
-<http://example.com/mywebsite/_myconcept>  a skos:Concept;
+<http://example.com/mywebsite/myconcept>  a skos:Concept;
     rdfs:label "My shiny concept"@en;
     dct:description "An externally defined entity"@en;
 .    
@@ -202,7 +202,7 @@ bc. <http://registry/reg1> a reg:Register, skos:Collection ;
     reg:manager   <http://example.com/registryManagementLtd> ;
     reg:containedItemClass skos:Concept;
     ldp:membershipPredicate skos:member;
-    skos:member   <http://example.com/mywebsite/_myconcept>;
+    skos:member   <http://example.com/mywebsite/myconcept>;
 .
 
 h2(#withmetadata). Read the full item metadata for /reg1
@@ -230,13 +230,13 @@ bc. <http://registry/reg1> a reg:Register, skos:Collection ;
     dct:dateSubmitted "2012-11-11T09:40:00Z"^^xsd:dateTime ;
     dct:dateAccepted  "2012-11-11T09:40:00Z"^^xsd:dateTime ;
     reg:status  reg:statusValid ;
-    reg:definition <http://registry/reg1/_myconcept1#entityRef> ;
+    reg:definition <http://registry/reg1/_myconcept:1#entityRef> ;
 .
 <http://registry/reg1/_myconcept:1#entityRef> a reg:EntityReference;
-    reg:entity <http://example.com/mywebsite/_myconcept> ;
+    reg:entity <http://example.com/mywebsite/myconcept> ;
     reg:sourceGraph <http://registry/reg1/_myconcept:1#graph> ;
 .
-<http://example.com/mywebsite/_myconcept> a skos:Concept;
+<http://example.com/mywebsite/myconcept> a skos:Concept;
     rdfs:label "My shiny concept"@en;
     dct:description "An externally defined entity"@en;
 .    
@@ -258,14 +258,14 @@ bc. <http://registry/reg1> a reg:Register, skos:Collection ;
     reg:manager   <http://example.com/registryManagementLtd> ;
     reg:containedItemClass skos:Concept;
     ldp:membershipPredicate skos:member;
-    skos:member   <http://example.com/mywebsite/_myconcept>;
+    skos:member   <http://example.com/mywebsite/myconcept>;
 .
 <http://registry/reg1?firstPage> a ldp:Page;
     ldp:pageOf <http://registry/reg1>;
     ldp:nextPage <http://registry/reg1?_page=1>;
-    lda:items ( <http://example.com/mywebsite/_myconcept> ) ;
+    lda:items ( <http://example.com/mywebsite/myconcept> ) ;
     .
-<http://example.com/mywebsite/_myconcept>  a skos:Concept;
+<http://example.com/mywebsite/myconcept>  a skos:Concept;
     rdfs:label "My shiny concept"@en;
     dct:description "An externally defined entity"@en;
 .    
@@ -312,10 +312,10 @@ bc. <http://registry/reg1> a reg:Register, version:VersionedThing, skos:Collecti
     version:interval [ time:hasBeginning [ time:inXSDDateTime "2012-11-11T09:40:00Z"^^xsd:dateTime ] ];
 .
 <http://registry/reg1/_myconcept:1#entityRef> a reg:EntityReference;
-    reg:entity <http://example.com/mywebsite/_myconcept> ;
+    reg:entity <http://example.com/mywebsite/myconcept> ;
     reg:sourceGraph <http://registry/reg1/_myconcept:1#graph> ;
 .
-<http://example.com/mywebsite/_myconcept> a skos:Concept;
+<http://example.com/mywebsite/myconcept> a skos:Concept;
     rdfs:label "My shiny concept"@en;
     dct:description "An externally defined entity"@en;
 .    
