@@ -152,11 +152,11 @@ h2(#retrieval). Item retrieval
 Each entity within the registry's namespace acts as a Linked Data resource and resolves to return an RDF graph including a description of the entity. 
 
 | Operation | Target | Result |
-| GET | @http://registry/{register}/item@ | Return the entity. |
-| GET | @http://registry/{register}/item?view=with_metadata@ | Return the entity plus the @reg:RegisterItem@ describing it. |
-| GET | @http://registry/{register}/_item@ | Returns both the register item (with versioning hidden) and the corresponding entity. |
-| GET | @http://registry/{register}/_item:{version}@ | Returns a specified version of the register item along with the corresponding entity . |
-| GET | @http://registry/{register}/_item?_version@ | Returns the RegisterItem with versioning information included and the entity. |
+| GET | @http://registry/{register}/{item}@ | Return the entity. |
+| GET | @http://registry/{register}/{item}?view=with_metadata@ | Return the entity plus the @reg:RegisterItem@ describing it. |
+| GET | @http://registry/{register}/_{item}@ | Returns both the register item (with versioning hidden) and the corresponding entity. |
+| GET | @http://registry/{register}/_{item}:{version}@ | Returns a specified version of the register item along with the corresponding entity . |
+| GET | @http://registry/{register}/_{item}?_view=version@ | Returns the RegisterItem with versioning information included and the entity. |
 
 In each case if the item does not exist a 404 status code will be returned.
 
