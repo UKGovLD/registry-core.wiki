@@ -9,7 +9,6 @@ h2. Table of contents
 * "Register management":#management
 * "Search and discovery":#search
 * "Validation":#validation
-* "Delegated namespaces":#delegated
 * "Advanced: taging registers":#tagging
 * "Advanced: distributed management":#distributed
 
@@ -170,6 +169,8 @@ In addition it is possible to request an entity description, including an extern
 
 The @_view=version@ and @_view=with_metadata@ view modifiers are supported.
 
+The register may contain federated registers in which case the entity search will also be passed to the federated registry and the results of that search will be included in the final result payload. Federated search can be suppressed by adding the query parameter @federated=false@.
+
 *Implementation note:* The implied search over sub-registers is potentially expensive, an interval (?) coding scheme may be needed to for high performance sub-tree testing.
 
 h2(#update). Item and entity update
@@ -267,51 +268,29 @@ Deleting a register does not remove it but sets its status to retired.
 
 h2(#search). Search and discovery
 
-| Text search | @http://registry/service/search?q={text}[&{key}={value}]@ | Free text search over entity labels supporting filtering on other properties of metadata |
+Registers support free text search over the labels for entities in the register or in any nested sub-registers. The API supports filtering on other properties of the metadata.
+
+>>>> working here
+
+| Operation | Target | Result |
+| GET | @http://registry/{register}/search?query={text}[&{key}={value}]@ | TODO |
 
 The @{text}@ search target supports Lucene search syntax.
 
-The optional @{key}={value}@ pairs allow filtering of the search based on the RDF property of either the RegisterItem or the entry itself. The @key@ should be a curie using one of a predefined set of available prefixes (@rdf@, @rdfs@, @owl@, @dct@, @reg@, @skos@) and only a specified set of a properties will be indexed. The value will be treated as a URI or a literal depending on the predicate. For literals only the lexical form will be included in the match.
+The optional @{key}={value}@ pairs allow filtering of the search based on the RDF property of either the RegisterItem or the entry itself. The @key@ should be a curie using one of a predefined set of available prefixes (@rdf@, @rdfs@, @owl@, @dct@, @reg@, @skos@). The value will be treated as a URI if begins with @http[s]:@ or it will be treated as a literal. For literals only the lexical form will be included in the match.
 
-Optional @federated=true/false@ query parameter can be used to include or exclude query of delegated registers?
-
-*TODO* work through more details, especially return formats.
+The register may contain federated registers in which case the search will also be passed to the federated registry and the results of that search will be included in the final result payload. Federated search can be suppressed by adding the query parameter @federated=false@.
 
 h2(#validation). Validation
 
-The fetch operation @http://registry/reg/{register}?entity={uri}@ supports testing the existence of a single entry. For bulk validation we support:
+The fetch operation @http://registry/{register}?entity={uri}@ supports testing the existence of a single entry. For bulk validation we support:
 
 | Operation | Target | Payload | Result |
-| POST |  @http://registry/reg/{register}?validate@ | List of entry URIs to validate, one per line. | 200 if validation was successful - the response will include the status of all requested items
+| POST |  @http://registry/{register}?validate@ | List of entry URIs to validate, one per line. | 200 if validation was successful - the response will include the status of all requested items
 404 if the register doesn't exist
 400 if one or more entries fail to validate - the response will include the status of all requested items which do exist |
 
 *TODO* review choice of failure return code.
-
-h2(#delegated). Delegated namespaces
-
-*TODO* This area needs more work.
-
-We would like to support delegation of Registers to external sources.
-
-When the external source is itself a registry this should be straightforward. We can create a @reg:DelegatedRegister@ and supply the base URI for the Register (@reg:delegationBase@). (These are not yet included in the draft registry vocabulary).
-
-However, we would like to also support delegation to external URI sets such as the existing OS admin geography or EA list of Bathing Waters.
-
-Possible approach:
-
-bc. <http://registry/environment/Bathing-Water> a reg:DelegatedSet;
-    reg:delegationBase  <http://environment.data.gov.uk/id/bathing-water/> ;
-    reg:deletationSPARQLendpoint <http://environment.data.gov.uk/sparql/bwq/query> ;
-#    reg:enumerationSubject  # not used in this example
-    reg:enumerationPredicate rdf:type;
-    reg:enumerationObject    <http://environment.data.gov.uk/def/bathing-water/BathingWater> ;
-    reg:status   reg:statusValid;   # Applies to all entries in the set
-    .
-
-A purported entry within that Register can be tested by rewriting the URI to rebase it to the @reg:delegationBase@, that would support GET and validation.
-
-For retrieving the set of entries then a SPARQL query can be issued using either  (@reg:enumerationSubject@ @reg:enumerationPredicate@ ?item) or (?itm @reg:enumerationPredicate@ @reg:enumerationObject@), whichever pair is specified. For each returned entity then a @reg:RegisterItem@ can be synthesised on the fly. The cost of this is that the registry is acting as a proxy and is dependent on the performance of the delegated service. It would be possible to cache the results and include a @reg:timeToLive@ field for refresh of the cache.
 
 h2(#tagging). Advanced: tagging registers
 
@@ -349,30 +328,5 @@ h2(#VersionedTypes). Advanced: versioned types
 
 >>>> full summary
 
-h1. Old material below here
-
-h2(#a0). URI patterns
-
-The URI patterns below are based on our original discussions but modified for compatibility with the draft Linked Data Platform.
-
-| Register | @http://registry/reg/{register}@ | GET returns list of members using defined ldp:containerMembershipProperty (defaults to rdfs:member). |
-| Register | @http://registry/reg/{register}?firstPage@ | First page of paginated list of members using LDP pagination pattern. |
-| Register metadata | @http://registry/reg/{register}?non-member-properties@ | |
-| Sub-register | @http://registry/reg/{register}/{subregister}@ | |
-| Root Register | @http://registry/reg@ | |
-| Register alias | @http://registry/id/{register}@ 
-@http://registry/def/{register}@ 
-@http://registry/meta/{register}@ 
-@http://registry/so/{register}@ 
-@http://registry/data/{register}@ | Redirects to @http://registry/reg/{register}@ |
-| Version of Register | @http://registry/reg/{register}:{version}@ | |
-| RegisterItem | @http://registry/meta/{register}/{item}@ | |
-| Managed entity | @http://registry/id/{register}/{item}@
-@http://registry/def/{register}/{item}@
-@http://registry/so/{register}/{item}@ | |
-| Version of RegisterItem | @http://registry/meta/{register}/{item}:{version}@ | |
-| SPARQL query | @http://registry/service/sparql@ | |
-| Entity fetch | @http://registry/service/get?uri={uri}@ | Return all that is known about a registered entity include the properties about it stored in the registry plus its RegisterItem metadata record. |
-| Text search | @http://registry/service/search?text={text}[&{key}={value}]@ | Free text search over entity labels supporting filtering on other properties of metadata |
 
 
