@@ -36,7 +36,7 @@ The basic operation for reading a register is:
 
 [[API Example: register read]]
 
-As shown in the example the returned payment comprises the description of register resource, linked by a membership property to zero or more entries in the register.
+As shown in the example the returned payload comprises a description of the register resource, linked by a membership property to zero or more entries in the register.
 
 The internal representation of the registry state is complicated by several factors:
 * The status of an entry in a register is represented by a metadata record (@reg:RegisterItem@). For simplicity the default view of a register omits these metadata records and just shows registered entities themselves, linked directly from the register via an inferred membership property. The membership property used for a register may be declared using @ldp:membershipPredicate@ or it will default to @rdfs:member@. 
@@ -72,7 +72,7 @@ h3. Notation and entity URI
 
 In processing the registration request the registry needs to two pieces of information - the identity (URI) for the entity being registered and a local identifier (@reg:notation@, scoped to the register). The registry service supports both automatic allocation and explicit assignment of these identifiers. There are several cases to consider:
 
-If the payload is _simple:
+If the payload is _simple_:
 * if the entity description is given using an absolute URI then that URI will be used for the entity
  to be registered and the registry will auto-assign a notation value
 * if the entity description is a relative URI @<{item}>@ then the URI for the entity will be @http://registry/{register}/{item}@  and the notation will be @{item}@
@@ -357,6 +357,7 @@ h4. Register read
 | GET |  @http://registry/{register}?non-member-properties@ | Just the metadata for the register itself, no listing of members  "[example]":https://github.com/der/ukl-registry-poc/wiki/Api-example%3A-register-read#wiki-metadata |
 | GET |  @http://registry/{register}?firstPage@ 
 @http://registry/{register}?_page=0@ | The register metadata and just a page of entries, following the LDPC paging protocol,  "[example]":https://github.com/der/ukl-registry-poc/wiki/Api-example%3A-register-read#wiki-paging |
+| GET | @http://registry/{register}?status={status}@ | Register description, listing all members whose status has @skos:prefLabel '{status}'@ |
 | GET |  @http://registry/{register}?_view=with_metadata@ | Includes the explicit @reg:RegisterItem@ instances showing the status of each entry  "[example]":https://github.com/der/ukl-registry-poc/wiki/Api-example%3A-register-read#wiki-withmetadata |
 | GET |  @http://registry/reg/{register}?_view=version@ | Shows the explicit hub/version resources. |
 | GET |  @http://registry/reg/{register}?_view=version,with_metadata@ | Shows both the explicit hub/version resources and the explicit register item instances.  "[example]":https://github.com/der/ukl-registry-poc/wiki/Api-example%3A-register-read#wiki-version |

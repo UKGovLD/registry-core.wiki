@@ -129,7 +129,7 @@ bc. # The named graph containing the stored copy of the external item
 
 h2(#rootread). Result of a read operation on the root register
 
-| GET | @http://registry/reg@ |
+| GET | @http://registry@ |
 
 Results in returned payload:
 
@@ -202,7 +202,6 @@ bc. <http://registry/reg1> a reg:Register, skos:Collection ;
     reg:manager   <http://example.com/registryManagementLtd> ;
     reg:containedItemClass skos:Concept;
     ldp:membershipPredicate skos:member;
-    skos:member   <http://example.com/mywebsite/myconcept>;
 .
 
 h2(#withmetadata). Read the full item metadata for /reg1
@@ -219,6 +218,7 @@ bc. <http://registry/reg1> a reg:Register, skos:Collection ;
     reg:manager   <http://example.com/registryManagementLtd> ;
     reg:containedItemClass skos:Concept;
     ldp:membershipPredicate skos:member;
+    skos:member   <http://example.com/mywebsite/myconcept>;
 .
 <http://registry/reg1/_myconcept> a reg:RegisterItem;
     reg:register <http://registry/reg1> ;
@@ -273,7 +273,7 @@ bc. <http://registry/reg1> a reg:Register, skos:Collection ;
 
 h2(#version). Return the full metadata and version information for /reg1
 
-| GET | @http://registry/reg/reg1?_view=version,with_metadata@ |
+| GET | @http://registry/reg1?_view=version,with_metadata@ |
 
 Results in returned payload:
 
@@ -291,6 +291,7 @@ bc. <http://registry/reg1> a reg:Register, version:VersionedThing, skos:Collecti
     reg:containedItemClass skos:Concept;
     ldp:membershipPredicate skos:member;
     version:interval [ time:hasBeginning [ time:inXSDDateTime "2012-11-11T07:00:00Z"^^xsd:dateTime ] ];
+    skos:member   <http://example.com/mywebsite/myconcept>;
 .
 <http://registry/reg1/_myconcept> a reg:RegisterItem, version:VersionedThing;
     reg:register <http://registry/reg1> ;
