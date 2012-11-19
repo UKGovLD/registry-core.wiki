@@ -60,9 +60,9 @@ We regard a register as being a _container_ of the entities registered in it. Th
 
 This enables us to present a simple view of a register as a direct container of entities. In keeping with our principles that common cases should be simple this simplified container view is the default view returned when a register instance is fetched. More advanced use of the API is required in order to retrieve the full internal view.
 
-There are some situations (using a register as a specific container type, see "Bulk registration":#containers) where it is preferable to have the membership predicate operate in the reverse direction, from entity to container. This is not supported by the current Linked Data  made possible through the @reg:inverseMembershipPredicate@ property
+There are some situations (using a register as a specific container type, see "Bulk registration":#containers) where it is preferable to have the membership predicate operate in the reverse direction, from entity to container. This is not supported by the current Linked Data Platform specification so we provide @reg:inverseMembershipPredicate@ for this purpose.
 
-A register is also a "void":http://www.w3.org/TR/void/ Dataset, enabling void-aware clients discover information on the register contents.
+A register is also a "void":http://www.w3.org/TR/void/ Dataset, enabling void-aware clients discover information on the register and contents.
 
 h2(#entities). Referenced and Managed entities
 
@@ -70,7 +70,7 @@ As well as maintaining registers of entities the registry service provides a rep
 
 An entity whose authoritative definition is stored in the registry is called a *managed entity*. It is possible for a suitably authorised maintainer to update the definition of a managed entity through the API (a PUT or PATCH operation on the entity URI).
 
-An entity whose master definition is held elsewhere can still be entered into a register in which case it is called a *referenced entity*. This may be simply an external resource, created and managed by another organization in a different DNS domain, or it may be a resource in a different register within the same registry. When such an entity is registered the submitter still needs to provide a minimal description of the referenced entity. By default this minimal description requires a label (@rdfs:label@) and a type (@rdf:type@) though a particular register may impose additional constraints. The register will record the submitted description of the referenced entity. It is possible to update this recorded description if the entity changes.
+An entity whose master definition is held elsewhere can still be entered into a register in which case it is called a *referenced entity*. This may be simply an external resource, created and managed by another organization in a different DNS domain, or it may be a resource in a different register within the same registry. When such an entity is registered the submitter still needs to provide a minimal description of the referenced entity. By default this minimal description requires a label (@rdfs:label@, or a sub-property of that) and a type (@rdf:type@) though a particular register may impose additional constraints. The register will record the submitted description of the referenced entity. It is possible to update this recorded description if the entity changes.
 
 h2(#lifecycle). Status and Life cycle
 
@@ -78,9 +78,9 @@ h2(#lifecycle). Status and Life cycle
 
 A registered item has an associated status within the register. This status is not an intrinsic attribute of the entity itself but rather a statement of how the entity is regarded by the register's authority (its owner).
 
-The status codes are arranged in a hierarchy which reflects how groups of codes are treated.
+The status codes are arranged in a hierarchy which reflects how groups of codes are treated. They are represented as SKOS concepts in a @reg:StatusScheme@ using @skos:broader@ links to represent the hierarchy.
 
-bc.    reg:statusHidden
+Bc.    reg:statusHidden
         reg:statusProposed	
         reg:statusNotValid	
     reg:statusVisible
