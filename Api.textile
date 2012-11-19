@@ -249,7 +249,6 @@ Just as with registration of items the URI in the POSTed register definition may
 
 The act of creating a new register will automatically add a @reg:subregister@ link to the principle register.
 
-
 h3. Update register metadata
 
 | Operation | Target | Payload | Result |
@@ -268,29 +267,34 @@ Deleting a register does not remove it but sets its status to retired.
 
 h2(#search). Search and discovery
 
-Registers support free text search over the labels for entities in the register or in any nested sub-registers. The API supports filtering on other properties of the metadata.
-
->>>> working here
+Registers support free text search over the labels for entities in the register or in any nested sub-registers. The API supports filtering on other properties of the metadata. 
 
 | Operation | Target | Result |
-| GET | @http://registry/{register}/search?query={text}[&{key}={value}]@ | TODO |
+| GET | @http://registry/{register}/search?query={text}[&{key}={value}]@ | An RDF graph formated as a LDP page of results with one entry for each matching entity |
+| GET | @http://registry/{register}/search?query={text}&_view=with_metadata[&{key}={value}]@ | As above but the graph includes the @reg:RegisterItem@ for each matched entity |
+
+[[API Example: search]]
+
+Note that if @_view=with_metadata@ is specified the result graph has sufficient information to determine which sub-register each result appears in.
 
 The @{text}@ search target supports Lucene search syntax.
 
-The optional @{key}={value}@ pairs allow filtering of the search based on the RDF property of either the RegisterItem or the entry itself. The @key@ should be a curie using one of a predefined set of available prefixes (@rdf@, @rdfs@, @owl@, @dct@, @reg@, @skos@). The value will be treated as a URI if begins with @http[s]:@ or it will be treated as a literal. For literals only the lexical form will be included in the match.
+The optional @{key}={value}@ pairs allow filtering of the search based on the RDF property of either the RegisterItem or the entry itself. The @key@ should be a curie using one of a predefined set of available prefixes (@rdf@, @rdfs@, @owl@, @dct@, @reg@, @skos@). The value will be treated as a URI if begins with @http[s]:@ otherwise it will be treated as a literal. For the literal case the search value will be matched against the lexical form of the stored literals (ignoring any language or datatype).
 
 The register may contain federated registers in which case the search will also be passed to the federated registry and the results of that search will be included in the final result payload. Federated search can be suppressed by adding the query parameter @federated=false@.
 
+In addtion to text search the registry supports SPARQL 1.1 query to the registry triple store. The SPARQL endpoint is defined to be:
+
+.bc http://registry/system/sparql
+
 h2(#validation). Validation
 
-The fetch operation @http://registry/{register}?entity={uri}@ supports testing the existence of a single entry. For bulk validation we support:
+The fetch operation @http://registry/{register}?entity={uri}@ supports testing the existence of a single entry. For bulk validation the registry provides a means to test of a set of URI are registered and visible within a register or its sub-registers.
 
 | Operation | Target | Payload | Result |
-| POST |  @http://registry/{register}?validate@ | List of entry URIs to validate, one per line. | 200 if validation was successful - the response will include the status of all requested items
+| POST |  @http://registry/{register}?validate@ | List of entry URIs to validate, one per line. | 204 if validation was successful
 404 if the register doesn't exist
-400 if one or more entries fail to validate - the response will include the status of all requested items which do exist |
-
-*TODO* review choice of failure return code.
+400 if one or more entries fail to validate |
 
 h2(#tagging). Advanced: tagging registers
 
