@@ -22,18 +22,9 @@ All resources available from the registry are delivered as RDF. Content negotiat
 
 h2(#regaccess). Register access
 
-The URI patterns for registers are summarised below. Where _registry_ represents whatever the base URI is for the registry e.g. @location.data.gov.uk@.
+For this and subsequent sections we will use the abbreviation @http://registry/{register}@ to indicate some specific register in the registry. Where _registry_ represents whatever the base URI is for the registry e.g. @location.data.gov.uk@.
 
-| @http://registry@ | Root register |
-| @http://registry/{principle-register}/../{sub-register}@ | Hierarchical registers |
-| @http://registry/{register}@ | Register  description, listing all visible members. |
-| @http://registry/{register}?non-member-properties@ | Just the metadata for the register, omitting the members. |
-| @http://registry/{register}?status={status}@ | Resister description, list all members whose status has @skos:prefLabel '{status}'@ |
-| @http://registry/{register}?firstPage@ | First page of paginated list of members using LDP pagination pattern. |
-| @http://registry/{register}?_page=0@ | Alias to "firstPage" for compatibility with the Linked Data API. |
-| @http://registry/{register}:{version}@ | Access a specific version of a register |
-
-Here @{register}@ represents any register path @reg-i/reg-j/../reg-n@, it does not imply a restriction to top level registers.
+This is not meant to imply a restriction to only top level registers and the operations described applying equally to sub-registers (@http://registry/{principle-register}/../{sub-register}@) and to the root register (@http://registry@)
 
 h3. Reading a register
 
@@ -59,6 +50,7 @@ There are a number of resources associated with a register that can be used to v
 | GET |  @http://registry/{register}?non-member-properties@ | Just the metadata for the register itself, no listing of members  "[example]":https://github.com/der/ukl-registry-poc/wiki/Api-example%3A-register-read#wiki-metadata |
 | GET |  @http://registry/{register}?firstPage@ 
 @http://registry/{register}?_page=0@ | The register metadata and just a page of entries, following the LDPC paging protocol,  "[example]":https://github.com/der/ukl-registry-poc/wiki/Api-example%3A-register-read#wiki-paging |
+| GET | @http://registry/{register}?status={status}@ | Register description, listing all members whose status has @skos:prefLabel '{status}'@ |
 | GET |  @http://registry/{register}?_view=with_metadata@ | Includes the explicit @reg:RegisterItem@ instances showing the status of each entry  "[example]":https://github.com/der/ukl-registry-poc/wiki/Api-example%3A-register-read#wiki-withmetadata |
 | GET |  @http://registry/reg/{register}?_view=version@ | Shows the explicit hub/version resources. |
 | GET |  @http://registry/reg/{register}?_view=version,with_metadata@ | Shows both the explicit hub/version resources and the explicit register item instances.  "[example]":https://github.com/der/ukl-registry-poc/wiki/Api-example%3A-register-read#wiki-version |
