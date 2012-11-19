@@ -9,8 +9,8 @@ h2. Table of contents
 * "Register management":#management
 * "Search and discovery":#search
 * "Validation":#validation
-* "Advanced: taging registers":#tagging
-* "Advanced: distributed management":#distributed
+* "Advanced: tagging registers":#tagging
+* "Summary":#summary
 
 h2(#approach). Design approach
 
@@ -22,10 +22,10 @@ All resources available from the registry are delivered as RDF. Content negotiat
 
 h2(#regaccess). Register access
 
-The URI patterns for registers are summarized below. Where _registry_ represents whatever the base URI is for the registry e.g. @location.data.gov.uk@.
+The URI patterns for registers are summarised below. Where _registry_ represents whatever the base URI is for the registry e.g. @location.data.gov.uk@.
 
 | @http://registry@ | Root register |
-| @http://registry/{principle-register}/../{sub-register}@ | Hiearchical registers |
+| @http://registry/{principle-register}/../{sub-register}@ | Hierarchical registers |
 | @http://registry/{register}@ | Register  description, listing all visible members. |
 | @http://registry/{register}?non-member-properties@ | Just the metadata for the register, omitting the members. |
 | @http://registry/{register}?status={status}@ | Resister description, list all members whose status has @skos:prefLabel '{status}'@ |
@@ -270,7 +270,7 @@ h2(#search). Search and discovery
 Registers support free text search over the labels for entities in the register or in any nested sub-registers. The API supports filtering on other properties of the metadata. 
 
 | Operation | Target | Result |
-| GET | @http://registry/{register}/search?query={text}[&{key}={value}]@ | An RDF graph formated as a LDP page of results with one entry for each matching entity |
+| GET | @http://registry/{register}/search?query={text}[&{key}={value}]@ | An RDF graph formatted as a LDP page of results with one entry for each matching entity |
 | GET | @http://registry/{register}/search?query={text}&_view=with_metadata[&{key}={value}]@ | As above but the graph includes the @reg:RegisterItem@ for each matched entity |
 
 [[API Example: search]]
@@ -283,9 +283,11 @@ The optional @{key}={value}@ pairs allow filtering of the search based on the RD
 
 The register may contain federated registers in which case the search will also be passed to the federated registry and the results of that search will be included in the final result payload. Federated search can be suppressed by adding the query parameter @federated=false@.
 
-In addtion to text search the registry supports SPARQL 1.1 query to the registry triple store. The SPARQL endpoint is defined to be:
+In addition to text search the registry supports SPARQL 1.1 query to the registry triple store. The SPARQL endpoint is defined to be:
 
-.bc http://registry/system/sparql
+bc. http://registry/system/sparql
+
+This supports the "SPARQL 1.1 query protocol":http://www.w3.org/TR/sparql11-protocol/#query-operation
 
 h2(#validation). Validation
 
@@ -298,39 +300,157 @@ The fetch operation @http://registry/{register}?entity={uri}@ supports testing t
 
 h2(#tagging). Advanced: tagging registers
 
-*>>> This section not developed*
+*Note:* _this section is out of scope for the PoC and so not fully developed._
 
-Not for PoC?
+It is convenient to be able to capture the state of a register at a given time in order to be able to refer to it. Fore example a specification might require use of all codes in a register as defined on a particular date.
 
-bc. POST to <register>?tag={tag}
+| Operation | Target | Payload | Result |
+| POST |  @http://registry/{register}?tag={tag}@ | empty | 204 and internally a prov:Collection is generated capturing the state of the register at this time |
+| GET |  @http://registry/{register}?tag={tag}@ | empty | 200 returning an RDF graph containing the prov:Collection and the associated register items and entity descriptions |
+404 if there is not such tag (or no such register) |
 
-*TODO:* expand the description and include an example of the RDF, using Jeremy's representation.
+The format of the tagged collection is best explained through an example. Assume a register @http://registry/reg1@, currently on version 5, containing three items with associated entities.
 
-*TODO:* get back state at tag
+Then the result of a call:
+
+| POST | @http://registry/reg1?tag=mytag@ | 
+
+would be to add the following to the store:
+
+bc. <http://registry/reg1> a reg:Register, version:VersionedThing ;
+    reg:release  <http://registry/reg1?tag=mytag> ;
+.
+<http://registry/reg1?tag=mytag> a prov:Collection;
+    reg:tag "mytag";
+    prov:generatedAtTime  "2012-11-11T09:40:00Z"^^xsd:dateTime ;
+    prov:wasDerivedFrom  <http://registry/reg1:5>;
+    prov:hadMembers <http://registry/reg1/_item1:2>, <http://registry/reg1/_item2:1>, <http://registry/reg1/_item3:1> ;
+.
+
+Note that the tagged collection is added to the hub resource for the register though the provenance shows which version of the register was tagged. 
+
+Note also that the members of the collection point to the specific versions of the items that were in the register at the time it was tagged. If one of these items is modified (e.g. to change its status or correct a label) then the register itself will remain on version 5 but will now show the modified item. Whereas the collection will still show the state of the item at the time of tagging.
 
 h2(#distributed). Advanced: distributed management
 
-*>>> This section not developed*
+*Note:* _this section is out of scope for the PoC and so not fully developed._
 
-Not for PoC?
+It is desired to support distributed management of the registry whereby the state of a register can be downloaded bye.g. the register manager, updated locally and then at a later date the state merged back into the published register.
 
-Use:
+This made possible through two specialized API calls.
 
-bc. <register>?view=all
+| Operation | Target | Payload | Result |
+| GET | @http://registry/{register}?_view=snapshot@ | Empty | 200 with an RDF dataset, expressed in "Trig":http://wifo5-03.informatik.uni-mannheim.de/bizer/trig/ syntax, containing a default graph with the current version of the register resource and associated register item resources plus a set of named graphs containing the graphs used in the entity reference |
+| PATCH | @http://registry/{register}@ | Trig graph as generated by a @_view=all@ call. | 204 if the changed state was successfully merged
+409 if there is a version conflict
+404 if the register does not exist |
 
-to get an RDF dataset containing the entire register state (trig)
+The PATCH operation performs per-resource merge. For each resource (register and register item) it checks if the version in payload is later than that in the registry, or is new, if so the version in the registry can be safely replaced with the new version. If the resource has been modified in the registry since the snapshot was taken then the version conflict means that the update is aborted and code 409 returned. Either all of the updates succeed or the entire operation is aborted, no partial updates are made.
 
-bc.  <register>?merge
+In this way it is possible for multiple distributed groups to add new items to a register or to update a registered item. A conflict only arises if two groups attempt to modify the same item (or the metadata of register itself). In that case a manual merge step would be required. This would a function of the client distributed update tools and is beyond the scope of the registry service.
 
-Merge checks if version of each item in registry is earlier than version in supplied data. If so the data is inserted (representation is monotonic so merge is trivial). If not up to date then rejects it (409). Return message could have diagnostic information. 
+h2(#summary) Summary of API 
 
+h4. Register read
 
-h2(#VersionedTypes). Advanced: versioned types
+| Operation | Target | Result |
+| GET |  @http://registry/{register}@ | 404 if no such register
+200 with RDF describing the register along with its visible members (those in state @reg:statusVisible@) |
+| GET |  @http://registry/{register}?non-member-properties@ | Just the metadata for the register itself, no listing of members  "[example]":https://github.com/der/ukl-registry-poc/wiki/Api-example%3A-register-read#wiki-metadata |
+| GET |  @http://registry/{register}?firstPage@ 
+@http://registry/{register}?_page=0@ | The register metadata and just a page of entries, following the LDPC paging protocol,  "[example]":https://github.com/der/ukl-registry-poc/wiki/Api-example%3A-register-read#wiki-paging |
+| GET |  @http://registry/{register}?_view=with_metadata@ | Includes the explicit @reg:RegisterItem@ instances showing the status of each entry  "[example]":https://github.com/der/ukl-registry-poc/wiki/Api-example%3A-register-read#wiki-withmetadata |
+| GET |  @http://registry/reg/{register}?_view=version@ | Shows the explicit hub/version resources. |
+| GET |  @http://registry/reg/{register}?_view=version,with_metadata@ | Shows both the explicit hub/version resources and the explicit register item instances.  "[example]":https://github.com/der/ukl-registry-poc/wiki/Api-example%3A-register-read#wiki-version |
+| GET |  @http://registry/{register}:{version}@ | Return a particular version of the register. |
+| GET |  @http://registry/{register}?_versionAt={dateTime}@ | Return the version of the register that was in effect at the given xsd:dateTime |
 
->>>> TODO discussion on impact of this
-  - registration must include rigid values
+h4. Registration
 
->>>> full summary
+| Operation | Target | Payload | Result |
+| POST |  @http://registry/{register}@ | RDF description of the entity to be registered, optionally including a skeleton registry item for it. | 201 with Location header set to RegisterItem created as a result of the registration
+400 if the payload is not valid (which may mean it failed a validation query)
+401 if the user is not authorized to add entries to this register 
+403 if the entity already exists
+404 if the target register does not exist |
 
+h4. Item and entity retrieval
 
+| Operation | Target | Result |
+| GET | @http://registry/{register}/{item}@ | Return the entity. |
+| GET | @http://registry/{register}/{item}?_view=with_metadata@ | Return the entity plus the @reg:RegisterItem@ describing it. |
+| GET | @http://registry/{register}/_{item}@ | Returns both the register item (with versioning hidden) and the corresponding entity. |
+| GET | @http://registry/{register}/_{item}:{version}@ | Returns a specified version of the register item along with the corresponding entity . |
+| GET | @http://registry/{register}/_{item}?_view=version@ | Returns the RegisterItem with versioning information included and the entity. |
+| GET |  @http://registry/{register}?entity={uri}@ | 200 if the entity is known to this register sub-tree and visible, returned payload gives the entity description 
+404 if the entity is not found or not visible |
+| GET |  @http://registry/{register}?entity={uri}&status={status}@ |  200 if the entity is known to this register sub-tree and has a status @skos:prefLabel '{status}'@, returned payload gives the entity description 
+404 if the entity is not found or does not have that status code |
+
+h4. Item and entity update
+
+| Operation | Target | Payload | Result |
+| PUT |  @http://registry/{register}/item@ | Modified entry definition in RDF | 204 if successful
+404 if the item doesn't exist
+400 if the payload is not valid
+401 if the user is not authorized to add entries to this register 
+403 if the request attempts to modify an immutable or system property
+412 if request includes If-match and the etags don't match |
+| PATCH |  @http://registry/{register}/item@ | Partial entry definition in RDF | As for PUT except any existing value for a property which is not mentioned in the PATCH payload is retained. |
+| PUT |  @http://registry/{register}/_item@ | Modified register item in RDF | 204 if successful
+404 if the item doesn't exist
+400 if the payload is not valid
+401 if the user is not authorized to add entries to this register 
+403 if the request attempts to modify an immutable or system property
+412 if request includes If-match and the etags don't match |
+| PATCH |  @http://registry/{register}/_item@ | Partial item definition in RDF | As for PUT except any existing value for a property which is not mentioned in the PATCH payload is retained. This is the preferred means to update item metadata. |
+| POST |  @http://registry/{register}/_item@ | Modified entry definition in RDF | 204 if successful
+404 if the item doesn't exist
+400 if the payload is not valid
+401 if the user is not authorized to add entries to this register 
+403 if the request attempts to modify an immutable or system property |
+
+h4. Status update
+
+| Operation | Target | Payload | Result |
+| POST |  @http://registry/{register}/_item?update&status={status}@ | Empty | 204 if successful
+404 if the item doesn't exist
+401 if the user is not authorized to add entries to this register |
+
+h4. Item delete
+
+| Operation | Target | Result |
+| DELETE |  @http://registry/{register}/{item}@ | 204 if successful
+404 if the register doesn't exist |
+| DELETE |  @http://registry/{register}/_{item}@ | 204 if successful
+404 if the register doesn't exist |
+
+h4. Register management
+
+| Operation | Target | Payload | Result |
+| POST |  @http://registry/{register}@ | Register definition in RDF | 201 with Location header set to new entity
+403 if the register already exists
+404 if the parent register does not exist
+401 if the user is not authorized to create new registers |
+| PUT |  @http://registry/{register}?non-member-properties@ | Modified register definition in RDF | 204 if successful
+404 if the register doesn't exist
+412 if request includes If-match and the etags don't match |
+| PATCH |  @http://registry/{register}?non-member-properties@ | Partial modified register definition in RDF | As for PUT but only properties included in the PATCH payload will be changed. |
+| DELETE |  @http://registry/{register}@ | Empty | 204 if successful
+404 if the register doesn't exist |
+
+h4. Search
+
+| Operation | Target | Result |
+| GET | @http://registry/{register}/search?query={text}[&{key}={value}]@ | An RDF graph formatted as a LDP page of results with one entry for each matching entity |
+| GET | @http://registry/{register}/search?query={text}&_view=with_metadata[&{key}={value}]@ | As above but the graph includes the @reg:RegisterItem@ for each matched entity |
+
+| http://registry/system/sparql | SPARQL endpoint |
+
+h4. Validation
+
+| Operation | Target | Payload | Result |
+| POST |  @http://registry/{register}?validate@ | List of entry URIs to validate, one per line. | 204 if validation was successful
+404 if the register doesn't exist
+400 if one or more entries fail to validate |
 
