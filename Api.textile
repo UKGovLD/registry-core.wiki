@@ -305,8 +305,8 @@ h2(#tagging). Advanced: tagging registers
 It is convenient to be able to capture the state of a register at a given time in order to be able to refer to it. Fore example a specification might require use of all codes in a register as defined on a particular date.
 
 | Operation | Target | Payload | Result |
-| POST |  @http://registry/{register}?tag={tag}@ | empty | 204 and internally a prov:Collection is generated capturing the state of the register at this time |
-| GET |  @http://registry/{register}?tag={tag}@ | empty | 200 returning an RDF graph containing the prov:Collection and the associated register items and entity descriptions |
+| POST |  @http://registry/{register}?tag={tag}@ | empty | 204 and internally a @prov:Collection@ is generated capturing the state of the register at this time |
+| GET |  @http://registry/{register}?tag={tag}@ | empty | 200 returning an RDF graph containing the @prov:Collection@ and the associated register items and entity descriptions
 404 if there is not such tag (or no such register) |
 
 The format of the tagged collection is best explained through an example. Assume a register @http://registry/reg1@, currently on version 5, containing three items with associated entities.
@@ -349,7 +349,7 @@ The PATCH operation performs per-resource merge. For each resource (register and
 
 In this way it is possible for multiple distributed groups to add new items to a register or to update a registered item. A conflict only arises if two groups attempt to modify the same item (or the metadata of register itself). In that case a manual merge step would be required. This would a function of the client distributed update tools and is beyond the scope of the registry service.
 
-h2(#summary) Summary of API 
+h2(#summary). Summary of API 
 
 h4. Register read
 
