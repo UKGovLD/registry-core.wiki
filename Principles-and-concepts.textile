@@ -14,7 +14,7 @@ h2(#design). Design principles
 
 h3. Don't repeat yourself
 
-We attempt to minimise duplication of information within the registry to simplify data maintenance. Specific impacts of this principle are:
+We minimise duplication of information within the registry to simplify data maintenance. Specific impacts of this principle are:
 * Where there are two ways to link resources (via a pair of inverse properties, such as @dct:isVersionOf@ and @dct:hasVersion@) we standardise on one direction for internal use.
 * Some properties are "virtual", they are derived from the stored information on request rather than explicitly maintained. In particular, non-monotonic properties such as @version:currentVersion@ are avoided in the internal representation to simplify merging of updates.
 
@@ -38,7 +38,7 @@ The essential concept here is the notion of a *register*.
 
 A _register_ is a single controlled collection (list).  Each register is operated on behalf of some _owner_ organization which provides the authority for the collection. For example, the WMO might wish to provide a list of approved codes to represent "runway deposits", entries in which might represent "slush" or "snow". Critically there is some governance regime which defines what can be registered and the process to be followed. The user of such a register is assured by the owner that the set of codes within that register is complete and definitive for the declared usage - any code which is missing is not approved.  
 
-The owner may delegate the running of the register and enforcement of the governance policy to a _manager_ who performs the actual validation and maintenance of register entries.
+The owner may delegate the running of the register and enforcement of the governance policy to a _manager_ who is responsible for validation and maintenance of register entries.
 
 The type things that can be entered in a register is completely open. They include codes, ontology concepts, complete ontologies, spatial objects, coordinate reference systems, units of measure, spatial objects, organizations, licenses etc. We use the term *entity*[1] to describe these things but there is no explicit @reg:Entity@ class, anything which can be given a URI can be registered. 
 
@@ -50,7 +50,7 @@ fn1. We use _entity_ rather than _thing_ so as to avoid confusion with @owl:Thin
 
 h2(#model). Information model
 
-The full internal information model is described by the *reg* ontology "http://purl.org/linked-data/registry#":http://purl.org/linked-data/registry which is summarised in the diagram below:
+The full internal information model is described by the *reg* ontology "http://purl.org/linked-data/registry#":http://purl.org/linked-data/registry "[doc]":http://www.epimorphics.com/public/vocabulary/Registry.html which is summarised in the diagram below:
 
 !images/registry-diagram.png!
 
@@ -59,6 +59,8 @@ We regard a register as being a _container_ of the entities registered in it. Th
 !images/diagram-container.png!
 
 This enables us to present a simple view of a register as a direct container of entities. In keeping with our principles that common cases should be simple this simplified container view is the default view returned when a register instance is fetched. More advanced use of the API is required in order to retrieve the full internal view.
+
+There are some situations (using a registry as a "container":#container) where it is preferable to have the membership predicate operate in the reverse direction, from entity to container. This is not supported by the current Linked Data  made possible through the @reg:inverseMembershipPredicate@ property
 
 A register is also a "void":http://www.w3.org/TR/void/ Dataset, enabling void-aware clients discover information on the register contents.
 
