@@ -73,8 +73,7 @@ h3. Notation and entity URI
 In processing the registration request the registry needs to two pieces of information - the identity (URI) for the entity being registered and a local identifier (@reg:notation@, scoped to the register). The registry service supports both automatic allocation and explicit assignment of these identifiers. There are several cases to consider:
 
 If the payload is _simple_:
-* if the entity description is given using an absolute URI then that URI will be used for the entity
- to be registered and the registry will auto-assign a notation value
+* if the entity description is given using an absolute URI then that URI will be used for the entity to be registered and the registry will auto-assign a notation value
 * if the entity description is a relative URI @<{item}>@ then the URI for the entity will be @http://registry/{register}/{item}@  and the notation will be @{item}@
 * if the entity description is an empty relative URI @<>@ then a notation will be auto-assigned and  the URI for the entity will be @http://registry/{register}/{notation}@
 
@@ -111,7 +110,7 @@ The act of registering a register will also automatically set certain properties
 * The @reg:owner@, @reg:manager@, @reg:license@, @reg:governancePolicy@ and @reg:operatingLanguage@ will all be copying from the parent register unless explicitly set in the registration payload.
 * The @void:uriLookupEndpoint@, @void:uriSpace@ and @void:openSearchDescription@ will be automatically set based on the registry API patterns for these services.
 
-Note that the @dct:modified@ and @void:exampleResource@ properties will also be maintained as item are registered within the register.
+Note that the @dct:modified@ and @void:exampleResource@ properties will also be maintained as items are registered within the register.
 
 h3. Validation of registration
 
@@ -119,18 +118,18 @@ The registry service will validate the submitted entity and reject the request w
 
 * The submission must be syntactically valid.
 * The entity must have at least one value for each the mandatory properties @rdf:type@ and @rdfs:label@ (in the case of @rdfs:label@ there must be a value within an operating language of the register).
-* If the submission is a referenced entity which falls within the namespace of the registry (but outside that of the target register) then it must already exist (external reference entities are not required to resolve at time of submission).
+* If the submission is a referenced entity which falls within the namespace of the registry (but outside that of the target register) then it must already exist (external referenced entities are not required to resolve at time of submission).
 * If the register declares one or more SPARQL ASK validation queries (@reg:validationQuery@) then all of those queries, when applied to the submitted graph, must return true.
 
 All customization of the technical validation is done through declaration of validation queries.
 
 h3. Batch registration
 
-The advanced usage also permits bulk registration of items by including multiple @reg:RegisterItem@ instances, and multiple entities, within a single POST call. In that case the returned Content-Location header will be to the register itself. This mode does not support automatic allocation of URIs since the root resource would then be ambiguous.
+The advanced usage also permits bulk registration of items by including multiple @reg:RegisterItem@ instances, and multiple entities, within a single POST call. In that case the returned @Content-Location@ header will be to the register itself. This mode does not support automatic allocation of URIs since the root resource would then be ambiguous.
 
 A special case of bulk registration is supported to enable easy publication of ontologies or complete SKOS collections and concept schemes. This will be triggered if:
 * the payload contains a root resource of one of a set of _bulk collection types_, and
-* the payload contains a set of associated member resources linked to the root via an associated membership (or inverse membership), and
+* the payload contains a set of associated member resources linked to the root via an associated membership (or inverse membership) predicate, and
 * the root resource URI an immediate child of the register, and
 * the member resource URIs are all immediate children of the root resource.
 
@@ -197,6 +196,8 @@ Each update will create a new version of the RegisterItem and, if the entity is 
 Note that some properties of the @reg:RegisterItem@ are maintained by the registry (@reg:dateSubmitted@ and @reg:definition@) or rigid (@reg:notation@, @reg:register@, @reg:itemClass@ and @reg:predecessor@). Once set, any attempt to change these will be rejected with 403. Similarly the @rdf:type@ of the entity itself is regarded as rigid (since this would imply changing the a change to the @reg:itemClass@ of the containing register item.
 
 The path @reg:definition / reg:entity@ is fixed once an item has been accepted. It is possible for someone to register an item pointing to an incorrect external URI. We cater for this by allowing a PUT or PATCH change to a register item to include a corrected entity reference but only while an item is still in the proposed state. Once the item has been accepted (and is thus visible) a change to the entity reference is no longer permitted (results in 403 response). In that situation a new item would need to be registered to supersede the old one.
+
+*TODO:* I've left POST in as an option because we discussed it on the 2012-11-15. However, allowing a _non-simple_ payload in in PUT/PATCH request to the register item seems sufficient and clearer. Remove POST?
 
 h3. Status update
 
@@ -268,8 +269,8 @@ h2(#search). Search and discovery
 Registers support free text search over the labels for entities in the register or in any nested sub-registers. The API supports filtering on other properties of the metadata. 
 
 | Operation | Target | Result |
-| GET | @http://registry/{register}/search?query={text}[&{key}={value}]@ | An RDF graph formatted as a LDP page of results with one entry for each matching entity |
-| GET | @http://registry/{register}/search?query={text}&_view=with_metadata[&{key}={value}]@ | As above but the graph includes the @reg:RegisterItem@ for each matched entity |
+| GET | @http://registry/{register}?query={text}[&{key}={value}]@ | An RDF graph formatted as a LDP page of results with one entry for each matching entity |
+| GET | @http://registry/{register}?query={text}&_view=with_metadata[&{key}={value}]@ | As above but the graph includes the @reg:RegisterItem@ for each matched entity |
 
 [[API Example: search]]
 
@@ -441,8 +442,8 @@ h4. Register management
 h4. Search
 
 | Operation | Target | Result |
-| GET | @http://registry/{register}/search?query={text}[&{key}={value}]@ | An RDF graph formatted as a LDP page of results with one entry for each matching entity |
-| GET | @http://registry/{register}/search?query={text}&_view=with_metadata[&{key}={value}]@ | As above but the graph includes the @reg:RegisterItem@ for each matched entity |
+| GET | @http://registry/{register}?query={text}[&{key}={value}]@ | An RDF graph formatted as a LDP page of results with one entry for each matching entity |
+| GET | @http://registry/{register}?query={text}&_view=with_metadata[&{key}={value}]@ | As above but the graph includes the @reg:RegisterItem@ for each matched entity |
 
 | http://registry/system/sparql | SPARQL endpoint |
 

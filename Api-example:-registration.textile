@@ -6,9 +6,7 @@ h2. Table of contents
 
 In all the examples below a registration action is performed by a POST to the endpoint @http://registry/reg1@.
 
-We omit prefix declarations simplicity of presentation. 
-
-Similarly we omit versioning of register items, showing the register item as it would appear if fetched using @_view=with_metadata@ but no @_view=version@.
+We omit prefix declarations for simplicity of presentation. Similarly we omit versioning of register items.
 
 An arbitrary allocated identification number is shown as "xx".
 
