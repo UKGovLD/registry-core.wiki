@@ -90,9 +90,9 @@ bc.    reg:statusHidden
             reg:statusSuperseded	
             reg:statusRetired
 
-At the top level status codes are arrange in two groups _hidden_ and _visible_. Items with a code which is a specialization of _hidden_ will not be included in the normal listing of the register members. They are either entries which have been submitted but not yet approved ( _proposed_ ) or have been deemed flawed ( _not valid_ ).
+At the top level status codes are arranged in two groups _hidden_ and _visible_. Items with a code which is a specialization of _hidden_ will not be included in the normal listing of the register members. They are either entries which have been submitted but not yet approved ( _proposed_ ) or have been deemed flawed ( _not valid_ ).
 
-The visible items either have a code of _valid_ (meaning they are suitable for use) or _deprecated_ (meaning they are should not be used for new applications though they may still be employed existing applications).  Only _valid_ entries are used in response to a validation request.
+The visible items either have a code of _valid_ (meaning they are suitable for use) or _deprecated_ (meaning they should not be used for new applications though they may still be employed by existing applications).  Only _valid_ entries are used in response to a validation request.
 
 An item may become deprecated in one of two ways. It may be simply withdrawn ( _retired_ ) or it may be replaced by an alternative ( _superseded_ ). In the case of a superseded item it is possible to discover the item that succeeded it (via @^ reg:predecessor@).
 
@@ -118,11 +118,11 @@ If the definition of a entity changes in a way that affects its semantics then i
 
 However, it is permissible to make some _inessential_ changes to an entity (for example, to correct a mistake in a label) and still maintain the same identity and registration.  The register's governance policy defines what constitutes an inessential change and in the general case human decision making may be required to implement the policy. When such a change is made then the new definition will be stored and a new version of the @reg:RegisterItem@ is created to reference the updated definition.
 
-Similarly the metadata about an entry including its status, category and alias links may be changed. This again will result in a new version of @reg:RegisterItem@ being created but in that case the reference to the entity itself is unchanged.
+Similarly the metadata about an entry including its status, category and alias links may be changed. This again will result in a new version of the @reg:RegisterItem@ being created but in that case the reference to the entity itself is unchanged.
 
 h3. Versioning of registers
 
-It is important for some use cases of the registry service that it be possible to refer to the state of a register at a particular time. This essential characteristics of a register includes the list of valid entries. So if the list of entries changes this implies that the register state has changed and a new version of the @reg:Register@ instance will be created. Similarly the register metadata may be updated and this change will also result in a new version of the @reg:Register@ instance. An inessential change to a particular register item does *not* change the state of the register, unless it results in a change of visibility level. This avoids the need to cascade changes all the way up the register hierarchy.
+It is important for some use cases of the registry service that it be possible to refer to the state of a register at a particular time. The essential characteristics of a register includes the list of valid entries. So if the list of entries changes this implies that the register state has changed and a new version of the @reg:Register@ instance will be created. Similarly the register metadata may be updated and this change will also result in a new version of the @reg:Register@ instance. An inessential change to a particular register item does *not* change the state of the register, unless it results in a change of visibility level. This avoids the need to cascade changes all the way up the register hierarchy.
 
 h3. Versioned types
 
@@ -138,7 +138,7 @@ We refer to types which are maintained using this versioning model as *Versioned
 
 When a registered entity is changed it is not always possible to use this explicit version strategy. An external referenced entity may change without its URI changing. The registry service maintains a historical copy of each version of what it knows about external referenced entities as separate logical named graphs[2]. The register item refers to the correct version of such entities using @ref:EntityReference@ which defines the entity resource and the graph in which it occurs.
 
-In this way it is possible to trace the history of any entity, even an external one, by walking the version trail of the register item and following the link to the appropriate entity reference.
+In this way it is possible to trace the history of any entity, even an external one, by walking the trail of @dct:replaces@ links to find the desired version of the register item and following the @ref:definition@ link to the appropriate entity reference and thus the version of the entity.
 
 In some registry implementations it may be permissible to add new types in the @versionedTypes@ register. This would cause the registry to handle any _managed entities_ which match those types using the hub/spoke model. This means that it is possible to externally reference a particular version of such an entity rather than just a version of the corresponding register item. This complexity is deemed unnecessary for the common use cases and is not a required feature of a registry implementation.
 
@@ -160,10 +160,10 @@ The register hierarchy is reflected in the URL path hierarchy in the obvious way
 
 There are only three restrictions on naming of registers and entities:
 * The top level register _system_ is reserved for operation of the registry service.
-* No register or managed entity can have a _ as the first character of the final segment.
-* Items (i.e. resources of type @reg:RegisterItem@) should always have a _ as the first character of the final segment.
+* No register or managed entity can have a "_" as the first character of the final segment.
+* Items (i.e. resources of type @reg:RegisterItem@) should always have a "_" as the first character of the final segment.
 
-These resources are all linked data resources, they respond to a GET request with an appropriate RDF description.
+These resources are all linked data resources, they respond to a GET request with an appropriate RDF description. Note that the type of the resource should only be determined by examining this RDF response, not the syntactic form of the URI. The use of "_" to distinguish register items and entities is purely for the purposes of clash-free allocation and conceptual understanding, it is not part of the semantics of the URI. It is not, in any case, possible to distinguish a register and an non-register entity just from its URI syntax.
 
 The register resources also fulfil the contract for Linked Data Platform (LDP) Collections (as defined by the first pass working draft "http://www.w3.org/TR/2012/WD-ldp-20121025/":http://www.w3.org/TR/2012/WD-ldp-20121025/) to support listing, paging and adding of register entries.
 
@@ -175,9 +175,11 @@ Given the flexibility of the URI structure a registry service can be regarded as
 
 h2(#containers). Containers and bulk publication
 
+*Note:* _This is section is not yet discussed or approved._
+
 A register is simply a collection of entities (both in the sense of being a void data set and of being a LDP collection).
 
-For some applications it is useful to also declare the register as being an instance of other collection types such as a @skos:Collection@ or @skos:ConceptScheme@. The @ldp:membershipPredicate@ can be used to declare the appropriate relation between the register and the registered entity (@skos:member@, @skos:hasTopConcept@). In this way the registry service can be used to create and manage such collection types.
+For some applications it is useful to also declare the register as being an instance of other collection types such as a @skos:Collection@ or @skos:ConceptScheme@. The @ldp:membershipPredicate@ can be used to declare the appropriate relation between the register and the registered entity (@skos:member@, @skos:hasTopConcept@), or @reg:inverseMembershipPredicate@ can be used to declare a relation in the other direction (@rdfs:isDefinedBy@, @skos:inSchme@). In this way the registry service can be used to create and manage such collection types.
 
 To further facilitate this usage the registry service also supports bulk registration of instances of such collections. For example it is possible to upload an entire SKOS Collection to a register, creating a sub-register corresponding to the Collection and entries within that sub-register for each Concept in the collection. This enables convenient publication of collections using the "slash URI" pattern, including ontologies. The set of collection types which are supported for bulk upload is defined by the registry service through the @/system/BulkCollectionTypes@ register. The supported types must be listed in that register. It is service-dependent whether new types can added to the bulk-collection-types register.
 
@@ -200,7 +202,7 @@ All customization of the technical validation is done through declaration of val
 
 If a submission passes technical validation a @reg:RegisterItem@ record will be created (with state @statusProposed@) and linked to the register. 
 
-At that point a register-specific approval process will be triggered. This may be a manual vetting process, including appeal options, or it may be automated or a mix of the two. For example, a further background technical validation process might be run before triggering a final human approval. The registry provides a means to declare the governance policies (@reg:governancePolicy@) but the mechanics of this approval process are outside the scope of the registry service itself.
+At that point a register-specific approval process will be triggered. This may be a manual vetting process, including appeal options, or it may be automated or a mix of the two. For example, a further technical validation process might be run as an asynchronous background process before triggering a final human approval. The registry provides a means to declare the governance policies (@reg:governancePolicy@) but the mechanics of this approval process are outside the scope of the registry service itself.
 
 When an entry has been approved its status will be updated to @statusValid@ at which point it becomes a visible entry in the register.
 
@@ -289,7 +291,7 @@ bc.   <http://location.data.gov.uk/id/bathingWaters/ukl1234>
         <http://reference.data.gov.uk/def/reference/uriSet>
             <http://environment.data.gov.uk/id/bathing-water/> .
 
-Then a GET request to @<http://location.data.gov.uk/id/bathingWaters>/ukl1234>@ will be responded to by the registry by issuing:
+Then a GET request to @<http://location.data.gov.uk/id/bathingWaters/ukl1234>@ will be responded to by the registry by issuing:
 
 bc.  DESCRIBE <http://location.data.gov.uk/id/bathingWaters/ukl1234> .
 
