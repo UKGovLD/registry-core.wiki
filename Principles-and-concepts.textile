@@ -80,7 +80,7 @@ A registered item has an associated status within the register. This status is n
 
 The status codes are arranged in a hierarchy which reflects how groups of codes are treated. They are represented as SKOS concepts in a @reg:StatusScheme@ using @skos:broader@ links to represent the hierarchy.
 
-Bc.    reg:statusHidden
+bc.    reg:statusHidden
         reg:statusProposed	
         reg:statusNotValid	
     reg:statusVisible
