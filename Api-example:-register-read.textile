@@ -234,7 +234,6 @@ bc. <http://registry/reg1> a reg:Register, skos:Collection ;
 .
 <http://registry/reg1/_myconcept:1#entityRef> a reg:EntityReference;
     reg:entity <http://example.com/mywebsite/myconcept> ;
-    reg:sourceGraph <http://registry/reg1/_myconcept:1#graph> ;
 .
 <http://example.com/mywebsite/myconcept> a skos:Concept;
     rdfs:label "My shiny concept"@en;
@@ -313,7 +312,6 @@ bc. <http://registry/reg1> a reg:Register, version:VersionedThing, skos:Collecti
 .
 <http://registry/reg1/_myconcept:1#entityRef> a reg:EntityReference;
     reg:entity <http://example.com/mywebsite/myconcept> ;
-    reg:sourceGraph <http://registry/reg1/_myconcept:1#graph> ;
 .
 <http://example.com/mywebsite/myconcept> a skos:Concept;
     rdfs:label "My shiny concept"@en;

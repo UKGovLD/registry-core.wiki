@@ -132,7 +132,7 @@ Each resource whose history trail is to be explicitly maintained is an instance 
 
 Properties of a versioned thing that are essential to its nature (e.g. its type) are termed *rigid* and the version vocabulary provides a @version:rigidProperty@ annotation to declare the rigid properties of a class of versioned things. The rigid properties may be stored on the base @version:VersionedThing@ since they don't change.
 
-We refer to types which are maintained using this versioning model as *Versioned types*. An instance of the registry service includes an explicit register (@/system/VersionedTypes@) which enumerates the versioned types for the service instance. By default @reg:Register@ and @ref:RegisterItem@ are versioned types.
+We refer to types which are maintained using this versioning model as *Versioned types*. An instance of the registry service includes an explicit register (@/system/versionedTypes@) which enumerates the versioned types for the service instance. By default @reg:Register@ and @ref:RegisterItem@ are versioned types.
 
 When a registered entity is changed it is not always possible to use this explicit version strategy. An external referenced entity may change without its URI changing. The registry service maintains a historical copy of each version of what it knows about external referenced entities as separate logical named graphs[2]. The register item refers to the correct version of such entities using @ref:EntityReference@ which defines the entity resource and the graph in which it occurs.
 
@@ -150,7 +150,7 @@ Registers and managed entities are assigned URIs within the DNS domain of the re
 | Registered entity | @http://registry/{register}/../{subregister}/{entity}@ |
 | RegisterItem | @http://registry/{register}/../{subregister}/_{item}@ |
 | System reserved | @http://registry/system@ |
-| VersionedTypes register | @http://registry/system/VersionedTypes@ |
+| VersionedTypes register | @http://registry/system/versionedTypes@ |
 
 Where _registry_ represents whatever the base URI is for the registry e.g. @location.data.gov.uk@.
 

@@ -50,7 +50,7 @@ As shown in the example the returned payment comprises the description of regist
 The internal representation of the registry state is complicated by several factors:
 * The status of an entry in a register is represented by a metadata record (@reg:RegisterItem@). For simplicity the default view of a register omits these metadata records and just shows registered entities themselves, linked directly from the register via an inferred membership property. The membership property used for a register may be declared using @ldp:membershipPredicate@ or it will default to @rdfs:member@. 
 * Each of the @reg:Register@ and @reg:RegisterItem@ resources is versioned using a pattern of hub (@version:VersionedThing@) and version (@version:Version@) resources described in [[Principles and concepts#wiki-history]]. The default response merges the hub resource with the latest version and omits the versioning representation.
-* Multiple verisons of each entity description may be held by the repository. The @reg:EntityReference@ value of the item's @reg:definition@ indicates the correct description associated with a given version of the item. Internally the registry service normally uses named graphs (or an equivalent) to separate the different description versions. Though some implementations may allow registered entities to themselves be explicitly versioned by adding them to the VersionedTypes register. In either case the default register view unpacks the entity reference and simply shows the most recent version of the entity.
+* Multiple verisons of each entity description may be held by the repository. The @reg:EntityReference@ value of the item's @reg:definition@ indicates the correct description associated with a given version of the item. Internally the registry service normally uses named graphs (or an equivalent) to separate the different description versions. Though some implementations may allow registered entities to themselves be explicitly versioned by adding them to the versionedTypes register. In either case the default register view unpacks the entity reference and simply shows the most recent version of the entity.
 * Items with a status code of @reg:statusHidden@ (or rather one of its narrower status codes @reg:statusProposed@ or @reg:statusNotvalid@) are not yet members of the container and do not appear in default view.
 
 There are a number of resources associated with a register that can be used to vary the view retrieved:
@@ -180,16 +180,16 @@ As described in [[Principles and concepts#wiki-history]] it is possible to chang
 Similarly it is possible up change the metadata in a register item through PUT and PATCH to the item.
 
 | Operation | Target | Payload | Result |
-| PUT |  @http://registry/{register}/item@ | Modified entry definition in RDF | 204 if successful
+| PUT |  @http://registry/{register}/entity@ | Modified entry definition in RDF | 204 if successful
 404 if the item doesn't exist
-400 if the payload is not valid
+400 if the payload is not valid or the resource URI in the payload does not match the entity being updated
 401 if the user is not authorized to add entries to this register 
 403 if the request attempts to modify an immutable or system property
 412 if request includes If-match and the etags don't match |
-| PATCH |  @http://registry/{register}/item@ | Partial entry definition in RDF | As for PUT except any existing value for a property which is not mentioned in the PATCH payload is retained. |
+| PATCH |  @http://registry/{register}/entity@ | Partial entry definition in RDF | As for PUT except any existing value for a property which is not mentioned in the PATCH payload is retained. |
 | PUT |  @http://registry/{register}/_item@ | Modified register item in RDF | 204 if successful
 404 if the item doesn't exist
-400 if the payload is not valid
+400 if the payload is not valid or the resource URI in the payload does not match the item being updated or the payload does not contain a register item at all
 401 if the user is not authorized to add entries to this register 
 403 if the request attempts to modify an immutable or system property
 412 if request includes If-match and the etags don't match |
@@ -202,7 +202,9 @@ Similarly it is possible up change the metadata in a register item through PUT a
 
 Each update will create a new version of the RegisterItem and, if the entity is changed, a new version of the entity.
 
-Note that some properties of the @reg:RegisterItem@ are maintained by the registry (@reg:dateSubmitted@ and @reg:definition@) or rigid (@reg:notation@, @reg:register@, @reg:itemClass@ and @reg:predecessor@). Any attempt to change these will be rejected with 403.
+Note that some properties of the @reg:RegisterItem@ are maintained by the registry (@reg:dateSubmitted@ and @reg:definition@) or rigid (@reg:notation@, @reg:register@, @reg:itemClass@ and @reg:predecessor@). Once set, any attempt to change these will be rejected with 403. Similarly the @rdf:type@ of the entity itself is regarded as rigid (since this would imply changing the a change to the @reg:itemClass@ of the containing register item.
+
+The path @reg:definition / reg:entity@ is fixed once an item has been accepted. It is possible for someone to register an item pointing to an incorrect external URI. We cater for this by allowing a PUT or PATCH change to a register item to include a corrected entity reference but only while an item is still in the proposed state. Once the item has been accepted (and is thus visible) a change to the entity reference is no longer permitted (results in 403 response). In that situation a new item would need to be registered to supersede the old one.
 
 h3. Status update
 
@@ -216,6 +218,8 @@ The most common time that a register item needs to be modified is to update its 
 The @{status}@ should be the @skos:prefLabel@ of the corresponding @reg:Status@ resource.
 
 In addition to updating the status setting the registry will also update any relevant date stamps. Setting the status from @reg:statusProposed@ to any @reg:statusValid@ status will set @dct:dateAccepted@.
+
+*Note:* There is one additional status update behaviour supported. If a register item is updated to say that it supersedes an existing item (@reg:predecessor@) the superseded register item will be automatically marked with @reg:statusSuperseded@.
 
 h3. Deletion
 
@@ -248,6 +252,8 @@ Just as with registration of items the URI in the POSTed register definition may
 | Empty relative URI | @<>@ | Allocate a new notation value |
 
 The act of creating a new register will automatically add a @reg:subregister@ link to the principle register.
+
+Note that there are no restrictions on the register to which a sub-register is added. In particular, it is legitimate (though potentially confusing) for a register to contain a mix of simple entities and sub-registers. The register manager may use validation queries to limit this freedom.
 
 h3. Update register metadata
 
