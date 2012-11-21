@@ -65,7 +65,7 @@ h2(#registration). Registration
 403 if the entity already exists
 404 if the target register does not exist |
 
-In the common case (called _simple_ below) the RDF payload supplied to the POST contains a set of statements about a single root resource, which is the entity being registered. An _advanced_ usage is also supported in which the payload also contains a description of a @reg:RegisterItem@ whose @reg:definition / reg:entity@ reference indicates the entity being registered, whose description is also included in the payload. This allows the submitter to specify information associated with the register item itself including license information and an initial status. In particular, this makes it possible for the submitter to choose a particular URI for the register item itself even when the entity is external - noting the constraint enforced by the registry that the URIs for all register item require the last segment of the URI path to be prefixed with an underscore "_" character. 
+In the common case (called _simple_ below) the RDF payload supplied to the POST contains a set of statements about a single root resource, which is the entity being registered. An advanced usage (_compound_ payload) is also supported in which the payload also contains a description of a @reg:RegisterItem@ whose @reg:definition / reg:entity@ reference indicates the entity being registered, whose description is also included in the payload. This allows the submitter to specify information associated with the register item itself including license information and an initial status. In particular, this makes it possible for the submitter to choose a particular URI for the register item itself even when the entity is external - noting the constraint enforced by the registry that the URIs for all register item require the last segment of the URI path to be prefixed with an underscore "_" character. 
 
 h3. Notation and entity URI
 
@@ -125,6 +125,8 @@ All customization of the technical validation is done through declaration of val
 
 h3. Batch registration
 
+*Note:* _This is section is under discussion and subject to change._
+
 The advanced usage also permits bulk registration of items by including multiple @reg:RegisterItem@ instances, and multiple entities, within a single POST call. In that case the returned @Content-Location@ header will be to the register itself. This mode does not support automatic allocation of URIs since the root resource would then be ambiguous.
 
 A special case of bulk registration is supported to enable easy publication of ontologies or complete SKOS collections and concept schemes. This will be triggered if:
@@ -175,40 +177,40 @@ As described in [[Principles and concepts#wiki-history]] it is possible to chang
 Similarly it is possible up change the metadata in a register item through PUT and PATCH to the item.
 
 | Operation | Target | Payload | Result |
-| PUT |  @http://registry/{register}/entity@ | Modified entry definition in RDF | 204 if successful
+| PUT |  @http://registry/{register}/{entity}@ | Modified entry definition in RDF | 204 if successful
 404 if the item doesn't exist
 400 if the payload is not valid or the resource URI in the payload does not match the entity being updated
 401 if the user is not authorized to add entries to this register 
 403 if the request attempts to modify an immutable or system property
 412 if request includes If-match and the etags don't match |
-| PATCH |  @http://registry/{register}/entity@ | Partial entry definition in RDF | As for PUT except any existing value for a property which is not mentioned in the PATCH payload is retained. |
-| PUT |  @http://registry/{register}/_item@ | Modified register item in RDF | 204 if successful
+| PATCH |  @http://registry/{register}/{entity}@ | Partial entry definition in RDF | As for PUT except any existing value for a property which is not mentioned in the PATCH payload is retained. |
+| PUT |  @http://registry/{register}/_{item}@ | Modified register item in RDF, optionally including modified entity definition. | 204 if successful
 404 if the item doesn't exist
 400 if the payload is not valid or the resource URI in the payload does not match the item being updated or the payload does not contain a register item at all
 401 if the user is not authorized to add entries to this register 
 403 if the request attempts to modify an immutable or system property
 412 if request includes If-match and the etags don't match |
-| PATCH |  @http://registry/{register}/_item@ | Partial item definition in RDF | As for PUT except any existing value for a property which is not mentioned in the PATCH payload is retained. This is the preferred means to update item metadata. |
-| POST |  @http://registry/{register}/_item@ | Modified entry definition in RDF | 204 if successful
-404 if the item doesn't exist
-400 if the payload is not valid
-401 if the user is not authorized to add entries to this register 
-403 if the request attempts to modify an immutable or system property |
+| PATCH |  @http://registry/{register}/_{item}@ | Partial item definition in RDF, optionally including partial modified entity definition | As for PUT except any existing value for a property which is not mentioned in the PATCH payload is retained. This is the preferred means to update item metadata. |
 
 Each update will create a new version of the RegisterItem and, if the entity is changed, a new version of the entity.
 
-Note that some properties of the @reg:RegisterItem@ are maintained by the registry (@reg:dateSubmitted@ and @reg:definition@) or rigid (@reg:notation@, @reg:register@, @reg:itemClass@ and @reg:predecessor@). Once set, any attempt to change these will be rejected with 403. Similarly the @rdf:type@ of the entity itself is regarded as rigid (since this would imply changing the a change to the @reg:itemClass@ of the containing register item.
+Note that item update allows compound updates which include a change to the registered definition of the entity as well as to the register item metadata. This allows external entity definitions to be updated. 
 
-The path @reg:definition / reg:entity@ is fixed once an item has been accepted. It is possible for someone to register an item pointing to an incorrect external URI. We cater for this by allowing a PUT or PATCH change to a register item to include a corrected entity reference but only while an item is still in the proposed state. Once the item has been accepted (and is thus visible) a change to the entity reference is no longer permitted (results in 403 response). In that situation a new item would need to be registered to supersede the old one.
+The PATCH operation with an RDF payload is intended to allow simple selective modification. If the PATCH payload includes one or more values for property @p@ on the subject resource then _all_ existing values for @p@ will be removed and all the supplied values will be used in their place. For example, labels will often be supplied in multiple languages, in that case a PATCH payload to change the label must supply the change in all the supported languages simultaneously. 
 
-*TODO:* I've left POST in as an option because we discussed it on the 2012-11-15. However, allowing a _non-simple_ payload in in PUT/PATCH request to the register item seems sufficient and clearer. Remove POST?
+A number of validation checks on the PUT/PATCH request must be made before the change is carried out. If any check fails the whole operation will be rejected with status code 403 or 400 (depending on the error) and no change to the registry state will be made. These checks are:
+* The URI of the register item, if present in the payload, must match the register item being modified.
+* If the item is in a @reg:statusAccepted@ state then the entity URI (path @reg:definition / reg:entity@) must match the registered entity URI, a change of the URI of an external referenced entity is permitted while the item is in @reg:statusSubmitted@. Once an external referenced entity has been accepted then changing its URI is not permitted, a new item would have to be registered for the new entity and marked as superseding the old item.
+* If the item is in a @reg:statusAccepted@ state then the all rigid values of the register item  (@reg:notation@, @reg:register@, @reg:itemClass@ and @reg:predecessor@) and the @rdf:type@ of the entity must match those already registered. While the item is in @reg:statusSubmitted@ such properties are still mutable.
+* Properties of the @reg:RegisterItem@ that are maintained by the registry (@reg:dateSubmitted@ and @reg:definition@) cannot be changed. A _compound payload_ containing both a register item and an entity definition may use a blank-node for the @reg:EntityReference@ and the registry service will allocate an appropriate URI itself.
+* An validation queries declared on the register must pass. The registry service must simulate the any PATCH operation and create an RDF graph containing the proposed final state of the register item and registered entity and then run the validation query on that simulated state.
 
 h3. Status update
 
 The most common time that a register item needs to be modified is to update its status. A convenience operation is available to perform this action:
 
 | Operation | Target | Payload | Result |
-| POST |  @http://registry/{register}/_item?update&status={status}@ | Empty | 204 if successful
+| POST |  @http://registry/{register}/_{item}?update&status={status}@ | Empty | 204 if successful
 404 if the item doesn't exist
 401 if the user is not authorized to add entries to this register |
 
@@ -369,17 +371,15 @@ h2(#summary). Summary of API
 h4. Register read
 
 | Operation | Target | Result |
-| GET |  @http://registry/{register}@ | 404 if no such register
-200 with RDF describing the register along with its visible members (those in state @reg:statusAccepted@) |
 | GET |  @http://registry/{register}?non-member-properties@ | Just the metadata for the register itself, no listing of members  "[example]":https://github.com/der/ukl-registry-poc/wiki/Api-example%3A-register-read#wiki-metadata |
 | GET |  @http://registry/{register}?firstPage@ 
 @http://registry/{register}?_page=0@ | The register metadata and just a page of entries, following the LDPC paging protocol,  "[example]":https://github.com/der/ukl-registry-poc/wiki/Api-example%3A-register-read#wiki-paging |
-| GET | @http://registry/{register}?status={status}@ | Register description, listing all members whose status has @skos:prefLabel '{status}'@ |
+| GET | @http://registry/{register}?status={status}@ | Register description, listing all members whose status has @skos:prefLabel '{status}'@ and sub-statuses thereof (e.g. a request for @reg:statusValid@ will return entities with status @reg:statusValid@, @reg:statusStable@ and @reg:statusExperimental@) |
 | GET |  @http://registry/{register}?_view=with_metadata@ | Includes the explicit @reg:RegisterItem@ instances showing the status of each entry  "[example]":https://github.com/der/ukl-registry-poc/wiki/Api-example%3A-register-read#wiki-withmetadata |
 | GET |  @http://registry/reg/{register}?_view=version@ | Shows the explicit hub/version resources. |
 | GET |  @http://registry/reg/{register}?_view=version,with_metadata@ | Shows both the explicit hub/version resources and the explicit register item instances.  "[example]":https://github.com/der/ukl-registry-poc/wiki/Api-example%3A-register-read#wiki-version |
 | GET |  @http://registry/{register}:{version}@ | Return a particular version of the register. |
-| GET |  @http://registry/{register}?_versionAt={dateTime}@ | Return the version of the register that was in effect at the given xsd:dateTime |
+| GET |  @http://registry/{register}?_versionAt={dateTime}@ | Return the version of the register that was in effect at the given xsd:dateTime; shows the explicit hub/version resources |
 
 h4. Registration
 
@@ -393,10 +393,10 @@ h4. Registration
 h4. Item and entity retrieval
 
 | Operation | Target | Result |
-| GET | @http://registry/{register}/{item}@ | Return the entity. |
-| GET | @http://registry/{register}/{item}?_view=with_metadata@ | Return the entity plus the @reg:RegisterItem@ describing it. |
+| GET | @http://registry/{register}/{entity}@ | Return the entity. |
+| GET | @http://registry/{register}/{entity}?_view=with_metadata@ | Return the entity plus the @reg:RegisterItem@ describing it. |
 | GET | @http://registry/{register}/_{item}@ | Returns both the register item (with versioning hidden) and the corresponding entity. |
-| GET | @http://registry/{register}/_{item}:{version}@ | Returns a specified version of the register item along with the corresponding entity . |
+| GET | @http://registry/{register}/_{item}:{version}@ | Returns a specified version of the register item along with the corresponding entity referenced in that version of the register item. |
 | GET | @http://registry/{register}/_{item}?_view=version@ | Returns the RegisterItem with versioning information included and the entity. |
 | GET |  @http://registry/{register}?entity={uri}@ | 200 if the entity is known to this register sub-tree and visible, returned payload gives the entity description 
 404 if the entity is not found or not visible |
@@ -406,37 +406,32 @@ h4. Item and entity retrieval
 h4. Item and entity update
 
 | Operation | Target | Payload | Result |
-| PUT |  @http://registry/{register}/item@ | Modified entry definition in RDF | 204 if successful
+| PUT |  @http://registry/{register}/{entity}@ | Modified entry definition in RDF | 204 if successful
 404 if the item doesn't exist
-400 if the payload is not valid
+400 if the payload is not valid or the resource URI in the payload does not match the entity being updated
 401 if the user is not authorized to add entries to this register 
 403 if the request attempts to modify an immutable or system property
 412 if request includes If-match and the etags don't match |
-| PATCH |  @http://registry/{register}/item@ | Partial entry definition in RDF | As for PUT except any existing value for a property which is not mentioned in the PATCH payload is retained. |
-| PUT |  @http://registry/{register}/_item@ | Modified register item in RDF | 204 if successful
+| PATCH |  @http://registry/{register}/{entity}@ | Partial entry definition in RDF | As for PUT except any existing value for a property which is not mentioned in the PATCH payload is retained. |
+| PUT |  @http://registry/{register}/_{item}@ | Modified register item in RDF, optionally including modified entity definition. | 204 if successful
 404 if the item doesn't exist
-400 if the payload is not valid
+400 if the payload is not valid or the resource URI in the payload does not match the item being updated or the payload does not contain a register item at all
 401 if the user is not authorized to add entries to this register 
 403 if the request attempts to modify an immutable or system property
 412 if request includes If-match and the etags don't match |
-| PATCH |  @http://registry/{register}/_item@ | Partial item definition in RDF | As for PUT except any existing value for a property which is not mentioned in the PATCH payload is retained. This is the preferred means to update item metadata. |
-| POST |  @http://registry/{register}/_item@ | Modified entry definition in RDF | 204 if successful
-404 if the item doesn't exist
-400 if the payload is not valid
-401 if the user is not authorized to add entries to this register 
-403 if the request attempts to modify an immutable or system property |
+| PATCH |  @http://registry/{register}/_{item}@ | Partial item definition in RDF, optionally including partial modified entity definition | As for PUT except any existing value for a property which is not mentioned in the PATCH payload is retained. This is the preferred means to update item metadata. |
 
 h4. Status update
 
 | Operation | Target | Payload | Result |
-| POST |  @http://registry/{register}/_item?update&status={status}@ | Empty | 204 if successful
+| POST |  @http://registry/{register}/_{item}?update&status={status}@ | Empty | 204 if successful
 404 if the item doesn't exist
 401 if the user is not authorized to add entries to this register |
 
 h4. Item delete
 
 | Operation | Target | Result |
-| DELETE |  @http://registry/{register}/{item}@ | 204 if successful
+| DELETE |  @http://registry/{register}/{entity}@ | 204 if successful
 404 if the register doesn't exist |
 | DELETE |  @http://registry/{register}/_{item}@ | 204 if successful
 404 if the register doesn't exist |

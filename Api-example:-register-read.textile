@@ -269,7 +269,7 @@ bc. <http://registry/reg1> a reg:Register, skos:Collection ;
     dct:description "An externally defined entity"@en;
 .    
 
-*Note:* The page includes an ordered list of the entries on that page.
+*Note:* The page includes an ordered list of the entries on that page. Experience with the Linked Data API indicates that this explicit listing of page members is very useful to simplify client implementations, include HTML rendering. The current draft of the Linked Data Platform Container specification does not have an equivalent mechanism. For the purposes of this example we use @lda:items@ to convey the explicit list. We intend to raise this issue with the W3C LDP working group. If an official equivalent @ldp:@ property is created that will be preferred.
 
 h2(#version). Return the full metadata and version information for /reg1
 
