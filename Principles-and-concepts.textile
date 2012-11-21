@@ -82,8 +82,6 @@ Furthermore, one may choose to include supplemental information in the locally s
 
 h2(#lifecycle). Status and Life cycle
 
-*TODO:* _This section has been substantially revised following the addition of a different sort of "not valid" code to ISO 19135. Needs review._
-
 A registered item has an associated status within the register. This status is not an intrinsic attribute of the entity itself but rather a statement of how the entity is regarded by the register's authority (its owner).
 
 The status codes are arranged in a hierarchy which reflects how groups of codes are treated. They are represented as SKOS concepts in a @reg:StatusScheme@ using @skos:broader@ links to represent the hierarchy.
@@ -115,7 +113,9 @@ Sometimes an entry is deemed too flawed to approve, or is approved and then a se
 
 The status code hierarchy means that an item with a narrow code can be inferred to also have the corresponding set of broader codes. For example a _retired_ item is also _deprecated_ and _accepted_. The registry service implementation may choose whether to materialize these inferred codes in the internal data store or perform the inference at query time.
 
-*TODO:* _add status lifecycle diagram_
+The life cycle of item status transitions is show in the state diagram below.
+
+!images/register_item_status_lifecycle.png!
 
 h2(#history). History and versioning
 
