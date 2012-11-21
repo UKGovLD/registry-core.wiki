@@ -86,7 +86,7 @@ A registered item has an associated status within the register. This status is n
 
 The status codes are arranged in a hierarchy which reflects how groups of codes are treated. They are represented as SKOS concepts in a @reg:StatusScheme@ using @skos:broader@ links to represent the hierarchy.
 
-bc.     reg:statusNotAccepted     - corresponds to ISO 19135:2005 'notValid'
+bc.     reg:statusNotAccepted         - corresponds to ISO 19135:2005 'notValid'
         reg:statusSubmitted       - corresponds to ISO 19135:(draft) 'submitted'
         reg:statusInvalid         - corresponds to ISO 19135:(draft) 'invalid'
     reg:statusAccepted
