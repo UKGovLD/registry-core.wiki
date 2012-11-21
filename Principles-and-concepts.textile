@@ -187,11 +187,11 @@ There are only three restrictions on naming of registers and entities:
 * No register or managed entity can have a "_" as the first character of the final segment.
 * Items (i.e. resources of type @reg:RegisterItem@) should always have a "_" as the first character of the final segment.
 
-These resources are all linked data resources, they respond to a GET request with an appropriate RDF description. Note that the type of the resource should only be determined by examining this RDF response, not the syntactic form of the URI. The use of "_" to distinguish register items and entities is purely for the purposes of clash-free allocation and conceptual understanding, it is not part of the semantics of the URI. It is not, in any case, possible to distinguish a register and an non-register entity just from its URI syntax.
+These resources are all linked data resources, they respond to a GET request with an appropriate RDF description. Note that the type of the resource should only be determined by examining this RDF response, not the syntactic form of the URI. The use of "_" to distinguish register items and entities is purely for the purposes of clash-free allocation and conceptual understanding, it is not part of the semantics of the URI. It is not, in any case, possible to distinguish a register and other types of entity just from its URI syntax.
 
 The register resources also fulfil the contract for Linked Data Platform (LDP) Collections (as defined by the first pass working draft "http://www.w3.org/TR/2012/WD-ldp-20121025/":http://www.w3.org/TR/2012/WD-ldp-20121025/) to support listing, paging and adding of register entries.
 
-The register items and the managed resources also support modification (for appropriately authorised users) through PUT and PATCH operations.
+The register items and the managed resources also support modification (for appropriately authorised users) through PUT and PATCH operations. By implication, statements about referenced entities can be amended through PUT and PATCH operations to the associated register item.
 
 For details of these operations see [[API]].
 
