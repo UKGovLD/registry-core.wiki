@@ -88,7 +88,7 @@ A registered item has an associated status within the register. This status is n
 
 The status codes are arranged in a hierarchy which reflects how groups of codes are treated. They are represented as SKOS concepts in a @reg:StatusScheme@ using @skos:broader@ links to represent the hierarchy.
 
-bc.    reg:statusHidden
+bc.     reg:statusHidden
         reg:statusProposed	
         reg:statusNotValid	
     reg:statusVisible
@@ -124,7 +124,11 @@ This versioning is independent of any audit trail maintained by the registry imp
 
 h3. Versioning of entities
 
-If the definition of a entity changes in a way that affects its semantics then it should be treated as new entity. The new definition should be registered as a new item. Once the new entry has been approved it can be recorded as superseding the previous item (the new @reg:RegisterItem@ links via @reg:predecessor@ to the old item and the old item should be marked as status @reg:statusSuperseded@).
+Following best practices of identity management, once an entity has been accepted as a member of a register with a given identifier the semantics of that entity must remain consistent.
+
+If the definition of a entity changes in a way that affects its semantics then a new entity with the amended semantics shall be registered, resulting in the creation of a new entry in the register. Once the inclusion of the new entry within the register has been approved by the register manager it can be recorded as superseding the previous entry (the new @reg:RegisterItem@ links via @reg:predecessor@ to the old @reg:RegisterItem@ which is then marked as status @reg:statusSuperseded@).
+
+Prior to the acceptance of an entity within a register, there are no restrictions on the changes that may be applied to the definition of that entity. This enables errors from the initial submission to be corrected. 
 
 However, it is permissible to make some _inessential_ changes to an entity (for example, to correct a mistake in a label) and still maintain the same identity and registration.  The register's governance policy defines what constitutes an inessential change and in the general case human decision making may be required to implement the policy. When such a change is made then the new definition will be stored and a new version of the @reg:RegisterItem@ is created to reference the updated definition.
 
@@ -132,7 +136,13 @@ Similarly the metadata about an entry including its status, category and alias l
 
 h3. Versioning of registers
 
-It is important for some use cases of the registry service that it be possible to refer to the state of a register at a particular time. The essential characteristics of a register includes the list of valid entries. So if the list of entries changes this implies that the register state has changed and a new version of the @reg:Register@ instance will be created. Similarly the register metadata may be updated and this change will also result in a new version of the @reg:Register@ instance. An inessential change to a particular register item does *not* change the state of the register, unless it results in a change of visibility level. This avoids the need to cascade changes all the way up the register hierarchy.
+It is important for some use cases of the registry service that it be possible to refer to the state of a register at a particular time. The essential characteristics of a register includes the list of accepted entries (e.g. where the @reg:RegisterItem/reg:status@ is equal to @reg:statusAccepted@ and sub-statuses thereof). So if the list of accepted entries changes this implies that the register state has changed and a new version of the @reg:Register@ instance will be created. 
+
+Note that the submission of an entity for registration does *not* change the state of the register to which it is proposed. Although a new register item is created to relate the entity to the register upon registration, the entity is not considered to be a member of the register until after it has been accepted (denoted  with @reg:status@ equal to @reg:statusAccepted@ and sub-statuses thereof).
+
+Similarly, where the _invalidation_ of an entity (e.g. as a the result of an entity being deemed to have a substantive error) triggers the status of an entity to be updated to @reg:statusInvalid@, the entity is considered to be removed from the register (albeit not deleted), thus changing the set of members of the register and implying a change to the state of that register.  
+
+The register metadata may also be updated This change will also result in a new version of the @reg:Register@ instance. An inessential change to a particular register or registered entity item does *not* change the state of the register, unless it results in a change of visibility level (e.g. a change in status from @reg:statusNotAccepted@ to @reg:statusAccepted@ or vice versa). This avoids the need to cascade changes all the way up the register hierarchy on every change to the definition or metadata of a given entity.
 
 h3. Versioned types
 
@@ -144,11 +154,15 @@ Each resource whose history trail is to be explicitly maintained is an instance 
 
 Properties of a versioned thing that are essential to its nature (e.g. its type) are termed *rigid* and the version vocabulary provides a @version:rigidProperty@ annotation to declare the rigid properties of a class of versioned things. The rigid properties may be stored on the base @version:VersionedThing@ since they don't change.
 
+Typically, a @version:Version@ will include both the mutable properties for that specific version _and_ the _rigid_ properties attributed to the base @version:VersionedThing@.
+
 We refer to types which are maintained using this versioning model as *Versioned types*. An instance of the registry service includes an explicit register (@/system/versionedTypes@) which enumerates the versioned types for the service instance. By default @reg:Register@ and @ref:RegisterItem@ are versioned types.
 
-When a registered entity is changed it is not always possible to use this explicit version strategy. An external referenced entity may change without its URI changing. The registry service maintains a historical copy of each version of what it knows about external referenced entities as separate logical named graphs[2]. The register item refers to the correct version of such entities using @ref:EntityReference@ which defines the entity resource and the graph in which it occurs.
+It is not always necessary or possible to use this explicit version strategy. For example a referenced entity managed externally to the registry may be updated whilst its URI remains unchanged. Even for managed entities, the additional complexity of managing a set of identifiable versions of the entity may be unwarranted. In these cases, the registry maintains a historical copy of each version of what it knows about the registered entities (e.g. the information provided about that entity at the time of registration) as separate logical named graphs[2] referenced from the register item using an instance of @ref:EntityReference@ which defines the entity resource and the graph in which it occurs. Each time the information about the entity is amended, a new named graph is created that is referenced from a new version of the associated register item.
 
 In this way it is possible to trace the history of any entity, even an external one, by walking the trail of @dct:replaces@ links to find the desired version of the register item and following the @ref:definition@ link to the appropriate entity reference and thus the version of the entity.
+
+This facility enables the registry to maintain managed entities even without explicit identification versioning. Such entities are termed *stored entities*.
 
 In some registry implementations it may be permissible to add new types in the @versionedTypes@ register. This would cause the registry to handle any _managed entities_ which match those types using the hub/spoke model. This means that it is possible to externally reference a particular version of such an entity rather than just a version of the corresponding register item. This complexity is deemed unnecessary for the common use cases and is not a required feature of a registry implementation.
 
