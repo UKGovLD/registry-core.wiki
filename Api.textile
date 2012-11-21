@@ -40,7 +40,7 @@ As shown in the example the returned payload comprises a description of the regi
 The internal representation of the registry state is complicated by several factors:
 * The status of an entry in a register is represented by a metadata record (@reg:RegisterItem@). For simplicity the default view of a register omits these metadata records and just shows registered entities themselves, linked directly from the register via an inferred membership property. The membership property used for a register may be declared using @ldp:membershipPredicate@ or it will default to @rdfs:member@. 
 * Each of the @reg:Register@ and @reg:RegisterItem@ resources is versioned using a pattern of hub (@version:VersionedThing@) and version (@version:Version@) resources described in [[Principles and concepts#wiki-history]]. The default response merges the hub resource with the latest version and omits the versioning representation.
-* Multiple verisons of each entity description may be held by the repository. The @reg:EntityReference@ value of the item's @reg:definition@ indicates the correct description associated with a given version of the item. Internally the registry service normally uses named graphs (or an equivalent) to separate the different description versions. Though some implementations may allow registered entities to themselves be explicitly versioned by adding them to the versionedTypes register. In either case the default register view unpacks the entity reference and simply shows the most recent version of the entity.
+* Multiple versions of each entity description may be held by the repository. The @reg:EntityReference@ value of the item's @reg:definition@ indicates the correct description associated with a given version of the item. Internally the registry service normally uses named graphs (or an equivalent) to separate the different description versions. Though some implementations may allow registered entities to themselves be explicitly versioned by adding them to the versionedTypes register. In either case the default register view unpacks the entity reference and simply shows the most recent version of the entity.
 * Items with a status code of @reg:statusHidden@ (or rather one of its narrower status codes @reg:statusProposed@ or @reg:statusNotvalid@) are not yet members of the container and do not appear in default view.
 
 There are a number of resources associated with a register that can be used to vary the view retrieved:
@@ -49,12 +49,12 @@ There are a number of resources associated with a register that can be used to v
 | GET |  @http://registry/{register}?non-member-properties@ | Just the metadata for the register itself, no listing of members  "[example]":https://github.com/der/ukl-registry-poc/wiki/Api-example%3A-register-read#wiki-metadata |
 | GET |  @http://registry/{register}?firstPage@ 
 @http://registry/{register}?_page=0@ | The register metadata and just a page of entries, following the LDPC paging protocol,  "[example]":https://github.com/der/ukl-registry-poc/wiki/Api-example%3A-register-read#wiki-paging |
-| GET | @http://registry/{register}?status={status}@ | Register description, listing all members whose status has @skos:prefLabel '{status}'@ |
+| GET | @http://registry/{register}?status={status}@ | Register description, listing all members whose status has @skos:prefLabel '{status}'@ and sub-statuses thereof (e.g. a request for @reg:statusValid@ will return entities with status @reg:statusValid@, @reg:statusStable@ and @reg:statusExperimental@) |
 | GET |  @http://registry/{register}?_view=with_metadata@ | Includes the explicit @reg:RegisterItem@ instances showing the status of each entry  "[example]":https://github.com/der/ukl-registry-poc/wiki/Api-example%3A-register-read#wiki-withmetadata |
 | GET |  @http://registry/reg/{register}?_view=version@ | Shows the explicit hub/version resources. |
 | GET |  @http://registry/reg/{register}?_view=version,with_metadata@ | Shows both the explicit hub/version resources and the explicit register item instances.  "[example]":https://github.com/der/ukl-registry-poc/wiki/Api-example%3A-register-read#wiki-version |
 | GET |  @http://registry/{register}:{version}@ | Return a particular version of the register. |
-| GET |  @http://registry/{register}?_versionAt={dateTime}@ | Return the version of the register that was in effect at the given xsd:dateTime |
+| GET |  @http://registry/{register}?_versionAt={dateTime}@ | Return the version of the register that was in effect at the given xsd:dateTime; shows the explicit hub/version resources |
 
 h2(#registration). Registration
 
@@ -65,16 +65,17 @@ h2(#registration). Registration
 403 if the entity already exists
 404 if the target register does not exist |
 
-In the common case (called _simple_ below) the RDF payload supplied to the POST contains a set of statements about a single root resource, which is the entity being registered. An _advanced_ usage is also supported in which the payload also contains a description of a @reg:RegisterItem@ whose @reg:description / reg:entity@ reference indicates the entity being registered, whose description is also included in the payload. This allows the submitter to specify information associated with the register item itself including license information and an initial status. In particular, this makes it possible for the submitter to choose a particular URI for the register item itself even when the entity is external. 
+In the common case (called _simple_ below) the RDF payload supplied to the POST contains a set of statements about a single root resource, which is the entity being registered. An _advanced_ usage is also supported in which the payload also contains a description of a @reg:RegisterItem@ whose @reg:definition / reg:entity@ reference indicates the entity being registered, whose description is also included in the payload. This allows the submitter to specify information associated with the register item itself including license information and an initial status. In particular, this makes it possible for the submitter to choose a particular URI for the register item itself even when the entity is external - noting the constraint enforced by the registry that the URIs for all register item require the last segment of the URI path to be prefixed with an underscore "_" character. 
 
 h3. Notation and entity URI
 
 In processing the registration request the registry needs to two pieces of information - the identity (URI) for the entity being registered and a local identifier (@reg:notation@, scoped to the register). The registry service supports both automatic allocation and explicit assignment of these identifiers. There are several cases to consider:
 
 If the payload is _simple_:
-* if the entity description is given using an absolute URI then that URI will be used for the entity to be registered and the registry will auto-assign a notation value
-* if the entity description is a relative URI @<{item}>@ then the URI for the entity will be @http://registry/{register}/{item}@  and the notation will be @{item}@
-* if the entity description is an empty relative URI @<>@ then a notation will be auto-assigned and  the URI for the entity will be @http://registry/{register}/{notation}@
+* if the entity description is given using an absolute URI that is not a direct child of the target register then that URI will be used for the entity to be registered and the registry will auto-assign a notation value
+* if the entity description is given using an absolute URI that is a direct child of the target register then that URI will be used for the entity to be registered and the registry set notation as the last segment of the URI path
+* if the entity description is given using a relative URI @<{entity}>@ then the URI used for the entity will be @http://registry/{register}/{entity}@  and the notation will be @{entity}@
+* if the entity description is given using an empty relative URI @<>@ then a notation will be auto-assigned and  the URI used for the entity will be @http://registry/{register}/{notation}@
 
 If the payload is not _simple_, i.e. it supplies both a register item and an associated entity description, then the entity URI is given explicitly in the payload and the notation will be determined as follows:
 * if the item URI is absolute and not an immediate child of the register then reject with code 400
@@ -95,7 +96,7 @@ h3. Automatic properties
 The act of registration automatically sets certain properties of the created @reg:RegisterItem@:
 * the @dct:dateSubmitted@ is set to the date stamp of the submission as determined by the clock time of the registry service, this will replace any value explicitly supplied in registration request
 * the @reg:status@ is set to @reg:statusSubmitted@ unless this is explicitly provided in the registration payload
-* the @reg:notation@ value is set to the notation determined by the above algorithm
+* the @reg:notation@ value is set to the notation determined by the above algorithm unless this is explicitly provided in the registration payload
 * the @reg:itemClass@ is set to the type(s) of the submitted entry
 * the @rdfs:label@ is set to the @rdfs:label@(s) of the submitted entry
 * the @dct:description@ is set to the @dct:description@(s) of the submitted entry, if any
@@ -136,15 +137,15 @@ In that case the supplied root resource will be registered as both its submitted
 
 The set of recognised  _bulk collection types_ can be found from the @/system/BulkCollectionTypes@ register. Some registry implementations MAY also allow registry users to add new types to that system register.
 
-h2(#retrieval). Item retrieval
+h2(#retrieval). Item and entity retrieval
 
 Each entity within the registry's namespace acts as a Linked Data resource and resolves to return an RDF graph including a description of the entity. 
 
 | Operation | Target | Result |
-| GET | @http://registry/{register}/{item}@ | Return the entity. |
-| GET | @http://registry/{register}/{item}?_view=with_metadata@ | Return the entity plus the @reg:RegisterItem@ describing it. |
+| GET | @http://registry/{register}/{entity}@ | Return the entity. |
+| GET | @http://registry/{register}/{entity}?_view=with_metadata@ | Return the entity plus the @reg:RegisterItem@ describing it. |
 | GET | @http://registry/{register}/_{item}@ | Returns both the register item (with versioning hidden) and the corresponding entity. |
-| GET | @http://registry/{register}/_{item}:{version}@ | Returns a specified version of the register item along with the corresponding entity . |
+| GET | @http://registry/{register}/_{item}:{version}@ | Returns a specified version of the register item along with the corresponding entity referenced in that version of the register item. |
 | GET | @http://registry/{register}/_{item}?_view=version@ | Returns the RegisterItem with versioning information included and the entity. |
 
 In each case if the item does not exist a 404 status code will be returned.
@@ -159,7 +160,11 @@ In addition it is possible to request an entity description, including an extern
 
 The @_view=version@ and @_view=with_metadata@ view modifiers are supported.
 
+Note that as an entity may be a member of multiple registers, searching for a specific entity with the @_view=version@ or @_view=with_metadata@ view modifiers specified may return multiple register items; one for each register that the entity is a member of.
+
 The register may contain federated registers in which case the entity search will also be passed to the federated registry and the results of that search will be included in the final result payload. Federated search can be suppressed by adding the query parameter @federated=false@.
+
+Functions such as searching for back-links (e.g. which resources refer to a given entity), aggregation of back-links for a given entity and ping-back (e.g. notify an owner each time an entity is proposed as a member of a register enabling the tracking of usage) are noted as useful additions to the registry capability but are considered outside the scope of this proof of concept.
 
 *Implementation note:* The implied search over sub-registers is potentially expensive, an interval (?) coding scheme may be needed to for high performance sub-tree testing.
 
@@ -209,7 +214,15 @@ The most common time that a register item needs to be modified is to update its 
 
 The @{status}@ should be the @skos:prefLabel@ of the corresponding @reg:Status@ resource.
 
+Note that setting the status may result in the change of state in the associated register:
+* specifying status as @reg:statusAccepted@ or sub-statuses thereof (e.g. if the entity is accepted by the register manager) will assert that the entity is an accepted member of the register; whilst
+* specifying status as @reg:statusInvalid@ will _invalidate_ an entry in the register (e.g. if the entity is deemed to have a substantive error) - effectively _removes_ the entity from the register (e.g. the entity is no longer considered to be a member of the register).
+
+Specifying the status as @reg:statusInvalid@ has the same effect as a DELETE request for the associated entity.
+
 In addition to updating the status setting the registry will also update any relevant date stamps. Setting the status from @reg:statusProposed@ to any @reg:statusValid@ status will set @dct:dateAccepted@.
+
+The registry should enforce lifecycle constraints on status update (e.g. a status cannot be updated from @reg:statusSuperseded@ to @reg:statusValid@).
 
 *Note:* There is one additional status update behaviour supported. If a register item is updated to say that it supersedes an existing item (@reg:predecessor@) the superseded register item will be automatically marked with @reg:statusSuperseded@.
 
@@ -218,12 +231,14 @@ h3. Deletion
 It is also possible to delete an internal entity or the register item:
 
 | Operation | Target | Result |
-| DELETE |  @http://registry/{register}/{item}@ | 204 if successful
+| DELETE |  @http://registry/{register}/{entity}@ | 204 if successful
 404 if the register doesn't exist |
 | DELETE |  @http://registry/{register}/_{item}@ | 204 if successful
 404 if the register doesn't exist |
 
-Deleting an item does not remove it but sets its status to @reg:statusNotValid@ which results it being _hidden_ and will not appear in normal register listings or entity searches.
+Deleting an entity or register item does not remove it but sets its status to @reg:statusNotValid@ which results it being _hidden_ and will not appear in normal register listings or entity searches.
+
+The registry should enforce lifecycle constraints on status update (e.g. status can no longer be amended once it has been set to @reg:statusInvalid@).
 
 h2(#management). Register management
 
@@ -243,7 +258,7 @@ Just as with registration of items the URI in the POSTed register definition may
 | Relative URI | @<subreg>@ | Treat as a notation value for new register, accept if not already used. |
 | Empty relative URI | @<>@ | Allocate a new notation value |
 
-The act of creating a new register will automatically add a @reg:subregister@ link to the principle register.
+The act of creating a new register will automatically add a @reg:subregister@ link to the principal register.
 
 Note that there are no restrictions on the register to which a sub-register is added. In particular, it is legitimate (though potentially confusing) for a register to contain a mix of simple entities and sub-registers. The register manager may use validation queries to limit this freedom.
 
@@ -255,13 +270,15 @@ h3. Update register metadata
 412 if request includes If-match and the etags don't match |
 | PATCH |  @http://registry/{register}?non-member-properties@ | Partial modified register definition in RDF | As for PUT but only properties included in the PATCH payload will be changed. |
 
+Note that if the @?non-member-properties@ query parameter is omitted, the request shall be rejected; the intent is to indicate that only the 'non-member properties' may be updated using the PUT or PATCH; membership is amended through other mechanisms.
+
 h3. Delete a register
 
 | Operation | Target | Result |
 | DELETE |  @http://registry/{register}@ | 204 if successful
 404 if the register doesn't exist |
 
-Deleting a register does not remove it but sets its status to retired.
+Deleting a register does not remove it but sets its status to @reg:statusInvalid@.
 
 h2(#search). Search and discovery
 
@@ -452,4 +469,3 @@ h4. Validation
 | POST |  @http://registry/{register}?validate@ | List of entry URIs to validate, one per line. | 204 if validation was successful
 404 if the register doesn't exist
 400 if one or more entries fail to validate |
-
