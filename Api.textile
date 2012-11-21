@@ -31,7 +31,7 @@ The basic operation for reading a register is:
 
 | Operation | Target | Result |
 | GET |  @http://registry/{register}@ | 404 if no such register
-200 with RDF describing the register along with its visible members (those in state @reg:statusVisible@) |
+200 with RDF describing the register along with its visible members (those in state @reg:statusAccepted@) |
 
 [[API Example: register read]]
 
@@ -41,7 +41,7 @@ The internal representation of the registry state is complicated by several fact
 * The status of an entry in a register is represented by a metadata record (@reg:RegisterItem@). For simplicity the default view of a register omits these metadata records and just shows registered entities themselves, linked directly from the register via an inferred membership property. The membership property used for a register may be declared using @ldp:membershipPredicate@ or it will default to @rdfs:member@. 
 * Each of the @reg:Register@ and @reg:RegisterItem@ resources is versioned using a pattern of hub (@version:VersionedThing@) and version (@version:Version@) resources described in [[Principles and concepts#wiki-history]]. The default response merges the hub resource with the latest version and omits the versioning representation.
 * Multiple verisons of each entity description may be held by the repository. The @reg:EntityReference@ value of the item's @reg:definition@ indicates the correct description associated with a given version of the item. Internally the registry service normally uses named graphs (or an equivalent) to separate the different description versions. Though some implementations may allow registered entities to themselves be explicitly versioned by adding them to the versionedTypes register. In either case the default register view unpacks the entity reference and simply shows the most recent version of the entity.
-* Items with a status code of @reg:statusHidden@ (or rather one of its narrower status codes @reg:statusProposed@ or @reg:statusNotvalid@) are not yet members of the container and do not appear in default view.
+* Items with a status code of @reg:statusNotAccepted@ (or rather one of its narrower status codes @reg:statusSubmitted@ or @reg:statusInvalid@) are not yet members of the container and do not appear in default view.
 
 There are a number of resources associated with a register that can be used to vary the view retrieved:
 
@@ -134,7 +134,7 @@ A special case of bulk registration is supported to enable easy publication of o
 
 In that case the supplied root resource will be registered as both its submitted type as a @reg:Register@, each member resource will then be registered in the new sub-register. 
 
-The set of recognised  _bulk collection types_ can be found from the @/system/BulkCollectionTypes@ register. Some registry implementations MAY also allow registry users to add new types to that system register.
+The set of recognised  _bulk collection types_ can be found from the @/system/bulkCollectionTypes@ register. Some registry implementations MAY also allow registry users to add new types to that system register.
 
 h2(#retrieval). Item retrieval
 
@@ -209,7 +209,7 @@ The most common time that a register item needs to be modified is to update its 
 
 The @{status}@ should be the @skos:prefLabel@ of the corresponding @reg:Status@ resource.
 
-In addition to updating the status setting the registry will also update any relevant date stamps. Setting the status from @reg:statusProposed@ to any @reg:statusValid@ status will set @dct:dateAccepted@.
+In addition to updating the status setting the registry will also update any relevant date stamps. Setting the status from @reg:statusSubmitted@ to any @reg:statusValid@ status will set @dct:dateAccepted@.
 
 *Note:* There is one additional status update behaviour supported. If a register item is updated to say that it supersedes an existing item (@reg:predecessor@) the superseded register item will be automatically marked with @reg:statusSuperseded@.
 
@@ -223,7 +223,7 @@ It is also possible to delete an internal entity or the register item:
 | DELETE |  @http://registry/{register}/_{item}@ | 204 if successful
 404 if the register doesn't exist |
 
-Deleting an item does not remove it but sets its status to @reg:statusNotValid@ which results it being _hidden_ and will not appear in normal register listings or entity searches.
+Deleting an item does not remove it but sets its status to @reg:statusInvalid@ which results it being hidden ( _notAccepted_ ) and will not appear in normal register listings or entity searches.
 
 h2(#management). Register management
 
@@ -261,7 +261,7 @@ h3. Delete a register
 | DELETE |  @http://registry/{register}@ | 204 if successful
 404 if the register doesn't exist |
 
-Deleting a register does not remove it but sets its status to retired.
+Deleting a register does not remove it but sets its status to _invalid_ .
 
 h2(#search). Search and discovery
 
@@ -353,7 +353,7 @@ h4. Register read
 
 | Operation | Target | Result |
 | GET |  @http://registry/{register}@ | 404 if no such register
-200 with RDF describing the register along with its visible members (those in state @reg:statusVisible@) |
+200 with RDF describing the register along with its visible members (those in state @reg:statusAccepted@) |
 | GET |  @http://registry/{register}?non-member-properties@ | Just the metadata for the register itself, no listing of members  "[example]":https://github.com/der/ukl-registry-poc/wiki/Api-example%3A-register-read#wiki-metadata |
 | GET |  @http://registry/{register}?firstPage@ 
 @http://registry/{register}?_page=0@ | The register metadata and just a page of entries, following the LDPC paging protocol,  "[example]":https://github.com/der/ukl-registry-poc/wiki/Api-example%3A-register-read#wiki-paging |

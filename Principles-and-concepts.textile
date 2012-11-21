@@ -80,31 +80,32 @@ A registered item has an associated status within the register. This status is n
 
 The status codes are arranged in a hierarchy which reflects how groups of codes are treated. They are represented as SKOS concepts in a @reg:StatusScheme@ using @skos:broader@ links to represent the hierarchy.
 
-bc.    reg:statusHidden
-        reg:statusProposed	
-        reg:statusNotValid	
-    reg:statusVisible
-        reg:statusValid	
+bc.     reg:statusNotAccepted     - corresponds to ISO 19135:2005 'notValid'
+        reg:statusSubmitted       - corresponds to ISO 19135:(draft) 'submitted'
+        reg:statusInvalid         - corresponds to ISO 19135:(draft) 'invalid'
+    reg:statusAccepted
+        reg:statusValid	          - corresponds to ISO 19135:2005 'valid'
             reg:statusExperimental   
+            reg:statusStable
         reg:statusDeprecated	
-            reg:statusSuperseded	
-            reg:statusRetired
+            reg:statusSuperseded  - corresponds to ISO 19135:2005 'superseded'
+            reg:statusRetired     - corresponds to ISO 19135:2005 'retired'
 
-At the top level status codes are arranged in two groups _hidden_ and _visible_. Items with a code which is a specialization of _hidden_ will not be included in the normal listing of the register members. They are either entries which have been submitted but not yet approved ( _proposed_ ) or have been deemed flawed ( _not valid_ ).
+At the top level status codes are arranged in two groups _notAccepted_ and _accepted_. 
 
-The visible items either have a code of _valid_ (meaning they are suitable for use) or _deprecated_ (meaning they should not be used for new applications though they may still be employed by existing applications).  Only _valid_ entries are used in response to a validation request.
+Items with a code which is a specialisation of _notAccepted_ will not be included in the normal listing of the register members. They are either entries which have been submitted but not yet approved ( _submitted_ ) or have been deemed flawed ( _invalid_ ).
+
+Items with a code which is a specialisation of _acccepted_ are visible in the normal listing of register members. The visible items either have a code of _valid_ (meaning they are suitable for use) or _deprecated_ (meaning they should not be used for new applications though they may still be employed by existing applications).  Only _valid_ entries are used in response to a validation request.
 
 An item may become deprecated in one of two ways. It may be simply withdrawn ( _retired_ ) or it may be replaced by an alternative ( _superseded_ ). In the case of a superseded item it is possible to discover the item that succeeded it (via @^ reg:predecessor@).
 
-A _valid_ item may also be marked as _experimental_ to communicate the intention that the item is being trialed and might be withdrawn or replaced. 
+A _valid_ item may also be marked as _experimental_ to communicate the intention that the item is being trialed and might be withdrawn or replaced. Conversely a _valid_ item may optionally be marked as _stable_ indicating that no change is currently anticipated.
 
-*TODO:* _Discuss whether a @reg:statusStable@ as a sibling to @reg:statusExperimental@ would be useful. I originally put it in and then felt that simply using @reg:statusValid@ for this is more in keeping with ISO 19135._
+In the normal lifecycle a new entry in a register is given status _submitted_ and thus is not shown in the list of register members. Once the entry is approved it becomes _valid_ and normally remains in the list of register members permanently. If the entry is later deprecated (either by being withdrawn from use or being superseded) then it remains visible but is not used for validation.
 
-In the normal lifecycle a new entry in a register is given status _proposed_ and thus is not shown in the list of register members. Once the entry is approved it becomes _valid_ and normally remains in the list of register members permanently. If the entry is later deprecated (either by being withdrawn from use or being superseded) then it remains visible but is not used for validation.
+Sometimes an entry is deemed too flawed to approve, or is approved and then a serious problem is discovered, and the item should be removed from the list of members - not even appearing as retired. This process is termed _invalidation_ and is supported by the _invalid_ status code. The DELETE API call sets this status.
 
-Sometimes an entry is deemed too flawed to approve, or is approved and then a serious problem is discovered, and the item should be removed from the list of members - not even appearing as retired. This is supported by the _not valid_ status code. The DELETE API call sets this status.
-
-The status code hierarchy means that an item with a narrow code can be inferred to also have the corresponding set of broader codes. For example a _retired_ item is also _deprecated_ and _visible_. The registry service implementation may choose whether to materialize these inferred codes in the internal data store or perform the inference at query time.
+The status code hierarchy means that an item with a narrow code can be inferred to also have the corresponding set of broader codes. For example a _retired_ item is also _deprecated_ and _accepted_. The registry service implementation may choose whether to materialize these inferred codes in the internal data store or perform the inference at query time.
 
 h2(#history). History and versioning
 
@@ -132,7 +133,7 @@ Each resource whose history trail is to be explicitly maintained is an instance 
 
 !images/diagram-versioning.png!
 
-Properties of a versioned thing that are essential to its nature (e.g. its type) are termed *rigid* and the version vocabulary provides a @version:rigidProperty@ annotation to declare the rigid properties of a class of versioned things. The rigid properties may be stored on the base @version:VersionedThing@ since they don't change.
+Properties of a versioned thing that are essential to its nature (e.g. its type) are termed *rigid* and the version vocabulary provides a @version:rigidProperty@ annotation to declare the rigid properties of a class of versioned things. The rigid properties MAY be stored on the base @version:VersionedThing@ since they don't change. All the properties of a particular version, including the rigid properties are materialized on each @version:Version@ instance.
 
 We refer to types which are maintained using this versioning model as *Versioned types*. An instance of the registry service includes an explicit register (@/system/versionedTypes@) which enumerates the versioned types for the service instance. By default @reg:Register@ and @ref:RegisterItem@ are versioned types.
 
@@ -173,15 +174,31 @@ For details of these operations see [[API]].
 
 Given the flexibility of the URI structure a registry service can be regarded as a general purpose publication platform for distributed publication of RDF resources - optimized for high governance, modest volume, publication.
 
+h3. Base URI
+
+It is possible for the logical base URI of a registry service to differ from the physical DNS domain at which it is hosted.
+
+The _logical base URI_ is the URI used when new RDF resources representing registers, register items and managed entities are created. These URIs are used in the internal RDF storage of the registry and are returned in any RDF API responses.
+
+This can different from the physical DNS domain at which the registry service is operating in at least two situations:
+* A staging version of a registry service may be deployed to allow evaluation and testing before being released for use at the real DNS domain.
+* A registry owner may wish to delegate some part(s) of the registry namespace to another party to run on their behalf via the "delegation mechanism":#delegation but they may still wish those resources (registers, register items and managed entities) to appear within their root namespace. 
+
+A registry implementation SHOULD support a mechanism to define the logical base URI for a given service deployment. HTML views of each registry resource should take this into account so that the HTML links in such views target the physical deployment URL of the service.
+
+For example, consider a situation where the UK Location programme ran a registry rooted at @http://location.data.gov.uk@ and but wanted to delegate @http://location.data.gov.uk/id/eaew@ to be stored and managed on a separate registry service run by the Environment Agency. In that case the Environment Agency would run a registry service whose logical base URI was @http://location.data.gov.uk@ but whose physical location might be @http://registry.environment-agency.gov.uk@ (all these URIs are purely examples). In that way the register @http://location.data.gov.uk/id/eaew@ can delegate to @http://registry.environment-agency.gov.uk/id/eaew@ and all of the resources within that part of the location namespace would resolve correctly.
+
+In the rest of the design documentation we simply use the notation @http://registry@ to stand in for both the logical base URI and the assumed deployment URL.
+
 h2(#containers). Containers and bulk publication
 
-*Note:* _This is section is not yet discussed or approved._
+*Note:* _This is section is under discussion and subject to change._
 
 A register is simply a collection of entities (both in the sense of being a void data set and of being a LDP collection).
 
 For some applications it is useful to also declare the register as being an instance of other collection types such as a @skos:Collection@ or @skos:ConceptScheme@. The @ldp:membershipPredicate@ can be used to declare the appropriate relation between the register and the registered entity (@skos:member@, @skos:hasTopConcept@), or @reg:inverseMembershipPredicate@ can be used to declare a relation in the other direction (@rdfs:isDefinedBy@, @skos:inSchme@). In this way the registry service can be used to create and manage such collection types.
 
-To further facilitate this usage the registry service also supports bulk registration of instances of such collections. For example it is possible to upload an entire SKOS Collection to a register, creating a sub-register corresponding to the Collection and entries within that sub-register for each Concept in the collection. This enables convenient publication of collections using the "slash URI" pattern, including ontologies. The set of collection types which are supported for bulk upload is defined by the registry service through the @/system/BulkCollectionTypes@ register. The supported types must be listed in that register. It is service-dependent whether new types can added to the bulk-collection-types register.
+To further facilitate this usage the registry service also supports bulk registration of instances of such collections. For example it is possible to upload an entire SKOS Collection to a register, creating a sub-register corresponding to the Collection and entries within that sub-register for each Concept in the collection. This enables convenient publication of collections using the "slash URI" pattern, including ontologies. The set of collection types which are supported for bulk upload is defined by the registry service through the @/system/bulkCollectionTypes@ register. The supported types must be listed in that register. It is service-dependent whether new types can added to the bulk-collection-types register.
 
 h2(#validation). Validation
 
@@ -194,13 +211,15 @@ When an entity is submitted to a register there are two stages to the process of
 Firstly a technical validation process is run at the point of submission. This checks that:
 
 * the submission is syntactically valid;
-* the entity has at least one value for each the mandatory properties @rdf:type@ and @rdfs:label@ (in the case of @rdfs:label@ there must be a value within an operating language of the register);
-* if the submission is a referenced entity which falls within the namespace of the registry (but outside that of the target register) then it must already exist (external reference entities are not required to resolve at time of submission);
+* the entity has at least one value for each the mandatory properties @rdf:type@ and @rdfs:label@ (in the case of @rdfs:label@ there must be a value within an operating language of the register) and any declared rigid properties;
+* if the submission is a _internal_ referenced entity which falls within the namespace of the registry (but outside that of the target register) then it must already exist, in that case the registry will fetch the mandatory properties from the existing registration so these need not be explicitly included in the submission payload;
 * if the register declares one or more SPARQL ASK validation queries (@reg:validationQuery@) then all of those queries, when applied to the submitted graph, must return true.
 
 All customization of the technical validation is done through declaration of validation queries.
 
-If a submission passes technical validation a @reg:RegisterItem@ record will be created (with state @statusProposed@) and linked to the register. 
+Note that we do not require external reference entities to resolve at time of submission and do not automatically fetch any properties of them.
+
+If a submission passes technical validation a @reg:RegisterItem@ record will be created (with state @statusSubmitted@) and linked to the register. 
 
 At that point a register-specific approval process will be triggered. This may be a manual vetting process, including appeal options, or it may be automated or a mix of the two. For example, a further technical validation process might be run as an asynchronous background process before triggering a final human approval. The registry provides a means to declare the governance policies (@reg:governancePolicy@) but the mechanics of this approval process are outside the scope of the registry service itself.
 
@@ -212,7 +231,6 @@ The other notion of _validation_ supported by the registry service is the abilit
 
 h2(#delegation). Delegation
 
-*Note:* _This is section is not yet discussed or approved._
 
 In a Linked Data setting then a key function of the registry is to provide effective management of a shared URI namespace. In both public sector and enterprise use of Linked Data there is a requirement for multiple organizations to be able to publish reference information into a common namespace. To avoid the registry becoming a scaling bottleneck, especially for update, then it must be possible for multiple organizations to serve their own parts of the shared namespace and not force all information to be physically stored in a centralised registry implementation.
 
@@ -246,7 +264,7 @@ h3. Registry federation
 
 This is enabled by registering an entity of type @reg:FederatedRegister@.
 
-For requests to any resource within and below the federated register then this mode acts precisely the same as namespace forwarding, using a 307 code to perform the forwarding.
+For requests to any resource within and below the federated register then this mode acts precisely the same as namespace forwarding.
 
 The key difference in this case is that the delegation target is assumed and required to support the full registry API. Search requests to parent registers of the federated register will trigger the search query to also be sent to the delegation target register and the results will be aggregated into the local search results.
 
@@ -254,7 +272,7 @@ h3. Delegated register
 
 The purpose of this delegation mode is to enable other organizations to maintain _and serve_ the list of contents of a register.
 
-This is enabled by registering an entity of type @reg:DelegatedRegister@ with a @reg:delgationTarget@ which gives the SPARQL endpoint for the service which will supply the item and membership information. This is a subtype of @reg:Register@ and all normal register properties apply. In addition the delegated register specifies a partial triple pattern which can be used to enumerate the members of the register (@reg:enumerationSubject@, @reg:enumerationPredicate@, @reg:enumerationObject@).
+This is enabled by registering an entity of type @reg:DelegatedRegister@ with a @reg:delegationTarget@ which gives the SPARQL endpoint for the service which will supply the item and membership information. This is a subtype of @reg:Register@ and all normal register properties apply. In addition the delegated register specifies a partial triple pattern which can be used to enumerate the members of the register (@reg:enumerationSubject@, @reg:enumerationPredicate@, @reg:enumerationObject@).
 
 For example, suppose we have a register @http://location.data.gov.uk/id@ in which we register:
 
@@ -297,4 +315,4 @@ bc.  DESCRIBE <http://location.data.gov.uk/id/bathingWaters/ukl1234> .
 
 to  @<http://environment.data.gov.uk/sparql/bwq/query>@ and return the resulting RDF graph to the requester.
 
-*Note:* only GET requests are supported by this delegation mode. The register contents are being maintained by the delegation target and cannot be modified by PUT, PATCH or POST requests to the registry.
+*Note:* such a delegated register merely acts as a container of registered entities and does not support the full register API. It does not support update of the container contents (whether via PUT, PATCH, POST or DELETE) and provides neither versioning information (@_view=with_version@) nor metadata (@_view=with_metadata@). It only supports register reading (plain GET) and the Linked Data Platform read behaviours (@?non-member-properties@, @?firstPage@). The register metadata itself, as opposed to the register contents, can be updated using PUT or PATCH to @?non-member-properties@).
