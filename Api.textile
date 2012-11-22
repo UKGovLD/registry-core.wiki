@@ -207,7 +207,8 @@ A number of validation checks on the PUT/PATCH request must be made before the c
 * If the item is in a @reg:statusAccepted@ state then the entity URI (path @reg:definition / reg:entity@) must match the registered entity URI, a change of the URI of an external referenced entity is permitted while the item is in @reg:statusSubmitted@. Once an external referenced entity has been accepted then changing its URI is not permitted, a new item would have to be registered for the new entity and marked as superseding the old item.
 * If the item is in a @reg:statusAccepted@ state then the all rigid values of the register item  (@reg:notation@, @reg:register@, @reg:itemClass@ and @reg:predecessor@) and the @rdf:type@ of the entity must match those already registered. While the item is in @reg:statusSubmitted@ such properties are still mutable.
 * Properties of the @reg:RegisterItem@ that are maintained by the registry (@reg:dateSubmitted@ and @reg:definition@) cannot be changed. A _compound payload_ containing both a register item and an entity definition may use a blank-node for the @reg:EntityReference@ and the registry service will allocate an appropriate URI itself.
-* An validation queries declared on the register must pass. The registry service must simulate the any PATCH operation and create an RDF graph containing the proposed final state of the register item and registered entity and then run the validation query on that simulated state.
+* The @rdf:type@ of the entity must match the @reg:containedItemClass@ specification(s) in the register (if any).
+* Any validation queries declared on the register must pass. The registry service must simulate the any PATCH operation and create an RDF graph containing the proposed final state of the register item and registered entity and then run the validation query on that simulated state.
 
 h3. Status update
 
