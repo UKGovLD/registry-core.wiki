@@ -6,47 +6,47 @@ The diagram below shows the high level functional blocks needed for a registry s
 
 h2. Component descriptions
 
-* "Dispatcher":#Dispatcher
-* "Request processor":#Request
-* "Auth":#Auth
-* "Registry interface":#Registry
-* "RDF store":#RDF
-* "Text index":#Text
-* "Federation manager":#Federation
-* "Renderer":#Renderer
-* "Access UI":#Access
-* "Admin UI":#Admin
+* "Dispatcher":#dispatcher
+* "Request processor":#request
+* "Auth":#auth
+* "Registry interface":#registry
+* "RDF store":#rdf
+* "Text index":#text
+* "Federation manager":#federation
+* "Renderer":#renderer
+* "Access UI":#access
+* "Admin UI":#admin
 
-h3(#Dispatcher). Dispatcher
+h3(#dispatcher). Dispatcher
 
-h3(#Request). Request processor
+h3(#request). Request processor
 
-h3(#Auth). Auth
+h3(#auth). Auth
 
-h3(#Registry). Registry interface
+h3(#registry). Registry interface
 
-h3(#RDF). RDF store
+h3(#rdf). RDF store
 
-h3(#Text). Text index
+h3(#text). Text index
 
-h3(#Federation). Federation manager
+h3(#federation). Federation manager
 
-h3(#Renderer). Renderer
+h3(#renderer). Renderer
 
-h3(#Access). Access UI
+h3(#access). Access UI
 
-h3(#Admin). Admin UI
+h3(#admin). Admin UI
 
 h2. Component requirement status
 
 | Component | Proof of Concept | Deployment |
-| Dispatcher | Required, non scalable | Scalable forwarding |
-| Request processor | Required | Required |
-| Auth | No | Required |
-| Registry interface | Partial, some operations may be stubbed out | Full |
-| RDF store | Required | Required |
-| Text index | Local index | Index external registers |
-| Federation manager | Stub | Full |
-| Renderer | Required | Required |
-| Access UI | Demonstration level | Full |
-| Admin UI | No | Required |
+| *Dispatcher* | Required, non scalable | Scalable forwarding |
+| *Request processor* | Required | Required |
+| *Auth* | No | Required |
+| *Registry interface* | Partial, some operations may be stubbed out | Full |
+| *RDF store* | Required | Required |
+| *Text index* | Local index | Index external registers |
+| *Federation manager* | Stub | Full |
+| *Renderer* | Required | Required |
+| *Access UI* | Demonstration level | Full |
+| *Admin UI* | No | Required |
