@@ -16,6 +16,8 @@ h4. Notes on registry APIs
 * [[ISO19135 protocols]]
 * [[Linked Data Platform]]
 
-h2. Other
+h2. Work in progress
 
 * [[Memos to selves]]
+* [[Conceptual architecture]]
+
