@@ -68,6 +68,39 @@ There are some situations (using a register as a specific container type, see "B
 
 A register is also a "void":http://www.w3.org/TR/void/ Dataset, enabling void-aware clients discover information on the register and contents.
 
+h3. Mapping to ISO 19135:2005 'Geographic information - Procedures for item registration'
+
+The information model derives in part from "ISO 19135:2005 'Geographic information - Procedures for item registration":http://www.iso.org/iso/home/store/catalogue_tc/catalogue_detail.htm?csnumber=32553. The table below indicates how the classes and properties map to ISO 19135:2005.
+
+h4. "reg:Register":http://purl.org/linked-data/registry#Register
+
+@reg:Register@ maps to the class RE_Register (from ISO 19135:2005).
+
+| *property* | *ISO 19135 attribute or association role* | *Notes* |
+| @rdfs:label@ | RE_Register/name | As @rdfs:subPropertyOf@ @rdfs:label@, both @skos:prefLabel@ and @skos:altLabel@ are permissible |
+| @dct:description@ | RE_Register/contentSummary | |
+| @reg:owner@ | RE_Register/owner | The register is maintained on behalf of the @reg:owner@ |
+| @reg:manager@ | RE_Register/manager |  |
+| @reg:containedItemClass@ | RE_Register/containedItemClass | Forms part of the register specification indicating the permissible types of content  |
+| @reg:operatingLanguage@ | RE_Register/operatingLanguage | Minor change from ISO 19135:2005 - indicates the preferred / mandatory language for entries in the register |
+| @dct:modified@ | RE_Register/dateOfLastChange | |
+
+h4. "reg:RegisterItem":http://purl.org/linked-data/registry#RegisterItem
+
+@reg:RegisterItem@ maps to the class RE_RegisterItem (from ISO 19135:2005).
+
+| *property* | *ISO 19135 attribute or association role* | *Notes* |
+| @reg:notation@ | RE_RegisterItem/itemIdentifier | Identifier for the registered entity within the scope of this register. In contrast to RE_RegisterItem/itemIdentifier the identifier allocation scheme is not constrained to sequential allocation of integer values |
+| @rdfs:label@ | RE_RegisterItem/name | As @rdfs:subPropertyOf@ @rdfs:label@, both @skos:prefLabel@ and
+@skos:altLabel@ are permissible |
+| @dct:description@ | RE_RegisterItem/description | |
+| @reg:register@ | RE_RegisterItem/register | Reference to the associated @reg:Register@ instance |
+| @reg:status@ | RE_RegisterItem/status | |
+| @reg:dateAccepted@ | RE_RegisterItem/dateAccepted |  |
+| @reg:itemClass@ | RE_RegisterItem/itemClass | |
+| @reg:definition@ | RE_RegisterItem/definition | As @reg:definition@ enables one to reference the authoritative definition of an entity using an HTTP URI, the Lineage and Source associations from RE_RegisterItem are no longer required |
+| @reg:predecessor@ | RE_RegisterItem/predecessor | |
+
 h2(#entities). Referenced and Managed entities
 
 As well as maintaining registers of entities the registry service provides a repository function where it stores descriptions of entities itself.
