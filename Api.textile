@@ -174,9 +174,11 @@ Functions such as searching for back-links (e.g. which resources refer to a give
 
 h2(#update). Item and entity update
 
-As described in [[Principles and concepts#wiki-history]] it is possible to change a registered entity in non-essential ways. This is supported by using PUT or PATCH to update registered entities. Managed entities may be updated directly or via the associated register item, whilst referenced entities may only be updated via the register item. 
+As described in [[Principles and concepts#wiki-history]] it is possible to change a registered entity in non-essential ways. This is supported by using PUT or PATCH to update registered entities. 
 
 Similarly it is possible up change the metadata in a register item through PUT and PATCH to the item.
+
+Managed entities may be updated directly or via the associated register item, whilst referenced entities may only be updated via the register item. 
 
 | Operation | Target | Payload | Result |
 | PUT |  @http://registry/{register}/{entity}@ | Modified entity definition in RDF | 204 if successful
