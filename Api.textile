@@ -129,17 +129,37 @@ h3. Batch registration
 
 The advanced usage also permits bulk registration of items by including multiple @reg:RegisterItem@ instances, and multiple entities, within a single POST call. In that case the returned @Content-Location@ header will be to the register itself. This mode does not support automatic allocation of URIs since the root resource would then be ambiguous.
 
-A special case of bulk registration is supported to enable easy publication of ontologies or complete SKOS collections and concept schemes. This will be triggered if:
-* the payload contains a root resource of one of a set of _bulk collection types_, and
-* the payload contains a set of associated member resources linked to the root via an associated membership (or inverse membership) predicate, and
-* the root resource URI an immediate child of the register, and
-* the member resource URIs are all immediate children of the root resource.
+A special case of bulk registration is supported to enable easy publication of collections such as ontologies or complete SKOS collections and concept schemes. This supported through two additional register resources:
 
-In that case the supplied root resource will be registered as both its submitted type as a @reg:Register@, each member resource will then be registered in the new sub-register. 
+| Operation | Target | Payload | Result |
+| POST | @http://registry/{register}?batch-referenced@ | An RDF description of a collection with initial members | 204 if successful in creating a sub-register for the collection with some initial members
+400 if the request is not valid
+404 if the target register does not exist |
+| POST | @http://registry/{register}?batch-managed@ | As above | As above |
 
-The set of recognised  _bulk collection types_ can be found from the @/system/bulkCollectionTypes@ register. Some registry implementations MAY also allow registry users to add new types to that system register.
+In each case the payload is a RDF description of an instance of a collection type which has been registered in the @/system/bulkCollectionTypes@ register, plus a set of members of that collection (member resources). The @ldp:membershipPredicate@ or @reg:inverseMembershipPredicate@ declared in the bulk collection types registration is used to locate the intended members of the collection within the payload. If those predicates are also given in the payload then they override the registered default.
 
-*Note:* _Additional validation shall be applied to the payload of a batch registration request to ensure that it provides a self-consistent container and set of members. If the payload describes any entities that are not included in this self-consistent set then the request shall be rejected (response code: HTTP 400 Bad request)._
+The two resources differ in how validation of member resources is treated. The shared payload validation requirements are:
+* The payload must contain one and only one instance of a registered bulk collection types, the _collection_ resource.
+* The root resource URI must be a valid immediate child of the target register (whether specified as an absolute or relative URI).
+* The payload must be an internally consistent collection description, all non-blank resources in the payload other than the collection itself must be either members of the collection.
+
+In the case of a @batch-referenced@ request then any internal references will be checked to verify they exist and the mandatory properties of those internal references will be fetched to form the content of the referenced entity definition.
+
+In the case of a @batch-managed@ request then each member resource must have a URI which is an immediate child of the root resource (whether relative or absolute) and must have the mandatory properties for registration (@rdf:type@ and @rdfs:label@).
+
+In both cases, if the payload is valid, the collection resource is registered as an entity within the register and is itself marked as being a register, thus creating a new sub-register @http://registry/{register}/{collection-root}@. A register item is created within that sub-register for each declared initial member of the collection, each will thus have an item URI @http://registry/{register}/{collection-root}/_{item-i}@. In the case of a batch-managed request then each member resource will have URI @http://registry/{register}/{collection-root}/{entity-i}@.
+
+The @reg:owner@ of the created sub-register will be the first found of:
+* a @reg:owner@ property on the collection resources,
+* a @dct:publisher@ property on the collection resource,
+* the user submitting the request.
+
+In both cases an optional status={status} parameter may be used to set the initial status of the member resources within the collection sub-register.
+
+The batch-managed operation is particular useful for registering a complete ontology or a complete SKOS collection or concept scheme while making the terms within those collections visible and maintainable through the normal registry API.
+
+The batch-referenced operation is useful when the terms already exist, e.g. in a separate register in the repository and the need is to simply create a new maintained collection of a subset of those terms.
 
 h2(#retrieval). Item and entity retrieval
 
