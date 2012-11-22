@@ -136,7 +136,9 @@ Items with a code which is a specialisation of _notAccepted_ will not be include
 
 Items with a code which is a specialisation of _acccepted_ are visible in the normal listing of register members. The visible items either have a code of _valid_ (meaning they are suitable for use) or _deprecated_ (meaning they should not be used for new applications though they may still be employed by existing applications).  Only _valid_ entries are used in response to a validation request.
 
-An item may become deprecated in one of two ways. It may be simply withdrawn ( _retired_ ) or it may be replaced by an alternative ( _superseded_ ). In the case of a superseded item it is possible to discover the item that succeeded it (via @^ reg:predecessor@).
+An item may become deprecated in one of two ways. It may be simply withdrawn ( _retired_ ) or it may be replaced by an alternative ( _superseded_ ). In the case of a superseded item it is possible to discover the item that succeeded it (via @reg:predecessor@).
+
+Note that as @reg:predecessor@ is considered to be a _rigid property_, it can only be set or modified whilst the item is submitted and awaiting approval ( _submitted_ ).
 
 A _valid_ item may also be marked as _experimental_ to communicate the intention that the item is being trialed and might be withdrawn or replaced. Conversely a _valid_ item may optionally be marked as _stable_ indicating that no change is currently anticipated.
 
