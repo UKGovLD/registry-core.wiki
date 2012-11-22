@@ -1,5 +1,52 @@
 h2. Overview
 
-The diagram below shows the high level functional blocks needed for a registry service implementation. This is not a formal component architecture in that there is no requirement for the internal component structure to be divided into precisely these function blocks. The only formal component interfaces are the external interfaces defined in the [[Api]] specification which in turn reference open standard specifications, particularly SPARQL 1.1.
+The diagram below shows the high level functional blocks needed for a registry service implementation. This is not a formal component architecture in that there is no requirement for the internal component structure to be divided into precisely these blocks. The only formal component interfaces are the external interfaces defined in the [[Api]] specification which in turn reference open standard specifications, particularly SPARQL 1.1.
 
 !images/diagram-conceptual-arch.png!
+
+h2. Component descriptions
+
+* "Dispatcher":#Dispatcher
+* "Request processor":#Request
+* "Auth":#Auth
+* "Registry interface":#Registry
+* "RDF store":#RDF
+* "Text index":#Text
+* "Federation manager":#Federation
+* "Renderer":#Renderer
+* "Access UI":#Access
+* "Admin UI":#Admin
+
+h3(#Dispatcher). Dispatcher
+
+h3(#Request). Request processor
+
+h3(#Auth). Auth
+
+h3(#Registry). Registry interface
+
+h3(#RDF). RDF store
+
+h3(#Text). Text index
+
+h3(#Federation). Federation manager
+
+h3(#Renderer). Renderer
+
+h3(#Access). Access UI
+
+h3(#Admin). Admin UI
+
+h2. Component requirement status
+
+| Component | Proof of Concept | Deployment |
+| Dispatcher | Required, non scalable | Scalable forwarding |
+| Request processor | Required | Required |
+| Auth | No | Required |
+| Registry interface | Partial, some operations may be stubbed out | Full |
+| RDF store | Required | Required |
+| Text index | Local index | Index external registers |
+| Federation manager | Stub | Full |
+| Renderer | Required | Required |
+| Access UI | Demonstration level | Full |
+| Admin UI | No | Required |
