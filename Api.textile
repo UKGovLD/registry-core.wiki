@@ -139,6 +139,8 @@ In that case the supplied root resource will be registered as both its submitted
 
 The set of recognised  _bulk collection types_ can be found from the @/system/bulkCollectionTypes@ register. Some registry implementations MAY also allow registry users to add new types to that system register.
 
+*Note:* _Additional validation shall be applied to the payload of a batch registration request to ensure that it provides a self-consistent container and set of members. If the payload describes any entities that are not included in this self-consistent set then the request shall be rejected (response code: HTTP 400 Bad request)._
+
 h2(#retrieval). Item and entity retrieval
 
 Each entity within the registry's namespace acts as a Linked Data resource and resolves to return an RDF graph including a description of the entity. 
