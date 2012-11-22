@@ -3,7 +3,7 @@ h2. Table of contents
 * "API approach":#approach
 * "Register access":#regaccess
 * "Registration":#registration
-* "Item retrieval":#retrieval
+* "Item and entity retrieval":#retrieval
 * "Item and entity update":#update
 * "Register management":#management
 * "Search and discovery":#search
