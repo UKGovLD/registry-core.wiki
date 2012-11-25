@@ -249,8 +249,6 @@ In the rest of the design documentation we simply use the notation @http://regis
 
 h2(#containers). Containers and bulk publication
 
-*Note:* _This is section is under discussion and subject to change._
-
 A register is simply a collection of entities (both in the sense of being a void data set and of being a LDP collection).
 
 For some applications it is useful to also declare the register as being an instance of other collection types such as a @skos:Collection@ or @skos:ConceptScheme@. The @ldp:membershipPredicate@ can be used to declare the appropriate relation between the register and the registered entity (@skos:member@, @skos:hasTopConcept@), or @reg:inverseMembershipPredicate@ can be used to declare a relation in the other direction (@rdfs:isDefinedBy@, @skos:inSchme@). In this way the registry service can be used to create and manage such collection types.

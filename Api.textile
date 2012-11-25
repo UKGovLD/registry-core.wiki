@@ -77,11 +77,11 @@ If the payload is _simple_:
 * if the entity description is given using a relative URI @<{entity}>@ then the URI used for the entity will be @http://registry/{register}/{entity}@  and the notation will be @{entity}@
 * if the entity description is given using an empty relative URI @<>@ then a notation will be auto-assigned and  the URI used for the entity will be @http://registry/{register}/{notation}@
 
-If the payload is not _simple_, i.e. it supplies both a register item and an associated entity description, then the entity URI is given explicitly in the payload and the notation will be determined as follows:
+If the payload is not _simple_, i.e. it supplies both a register item and an associated entity description, then the entity URI is given explicitly in the payload (or is a blank node, see below) and the notation will be determined as follows:
 * if the item URI is absolute and not an immediate child of the register then reject with code 400
 * if the item URI is absolute and within the register namespace then the notation will be found by stripping an initial "_" character from the last segment of the URI path (if there is no "_" reject with code 400)
 * if the item URI is a relative URI @<_{item}>@ then the notation will be @{item}@
-* if the item URI is an empty relative URI @<>@ then a notation will be auto-assigned
+* if the item URI is an empty relative URI @<>@ then a notation will be auto-assigned unless it is explicitly provided a @reg:notation@ value on the register item
 
 In all cases if an item already exists in the register with the same notation the request will be rejected with code 403.
 
@@ -90,6 +90,10 @@ The URI of the new register item will be @http://registry/{register}/_{notation}
 It is up to the registry implementation what algorithms for auto-allocation are used. It is admissible to employ an algorithm where the notation is a number and the register allocates the next unused number. However, an approach based on generation of UUIDs or a hash of the supplied information is also admissible and may be appropriate for registry implementations designed to support distributed update.
 
 [[API Example: registration]]
+
+h3. Reservation of register items
+
+In some settings organizations which to be able to _reserve_ entries in a register with specific item identities (notations) before the final entity itself is specified. This is supported by permitting the entity resource in a compound (non-simple) registration to be a blank node. Since the entity URI and properties may be amended which a item is still _notAccepted_ then the entity corresponding to a reserved item can be recorded later by means of an update call.
 
 h3. Automatic properties
 
@@ -124,8 +128,6 @@ The registry service will validate the submitted entity and reject the request w
 All customization of the technical validation is done through declaration of validation queries.
 
 h3. Batch registration
-
-*Note:* _This is section is under discussion and subject to change._
 
 The advanced usage also permits bulk registration of items by including multiple @reg:RegisterItem@ instances, and multiple entities, within a single POST call. In that case the returned @Content-Location@ header will be to the register itself. This mode does not support automatic allocation of URIs since the root resource would then be ambiguous.
 
@@ -244,6 +246,8 @@ The @{status}@ should be the @skos:prefLabel@ of the corresponding @reg:Status@ 
 Note that setting the status may result in the change of state in the associated register:
 * specifying status as @reg:statusAccepted@ or sub-statuses thereof (e.g. if the entity is accepted by the register manager) will assert that the entity is an accepted member of the register; whilst
 * specifying status as @reg:statusInvalid@ will _invalidate_ an entry in the register (e.g. if the entity is deemed to have a substantive error) - effectively _removes_ the entity from the register (e.g. the entity is no longer considered to be a member of the register).
+
+Setting the status to  @reg:statusAccepted@ will trigger an additional verification test to ensure that the entity itself has a valid URI and is not a blank-node. This is to prevent reserved items being prompted to accepted status before the intended entity has been submitted.
 
 Specifying the status as @reg:statusInvalid@ has the same effect as a DELETE request for the associated entity.
 
