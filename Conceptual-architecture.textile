@@ -20,7 +20,7 @@ h2. Component descriptions
 
 h2(#dispatcher). Dispatcher
 
-All requests to the registry service are made over http(s) connections which are initially received by the dispatcher.
+All requests to the registry service are made over HTTP(S) connections which are initially received by the dispatcher.
 
 The dispatcher has the following responsibilities:
 
@@ -39,11 +39,11 @@ In the example functional partitioning shown in this conceptual architecture the
 h2(#request). Request processor
 
 The request processor takes all registry API requests passed by the dispatcher and determines if they are authorised to proceed. This involves:
-* converting the request payload to an normalised internal representation
+* converting the request payload to an normalised internal RDF representation
 * identifying the action requested and action target
 * authenticating the requesting user
 * testing if the user is authorised for the requested action on the target resource
-* logging the request and authorisation outcome in an audit trail log
+* logging the request and authorisation outcome in an audit log trail
 
 If the action is authorised it is passed to an appropriate internal registry interface supplied by the registry core.
 
@@ -61,10 +61,7 @@ In some registry service settings the roles and the users assigned to those role
 
 h2(#audit). Audit trail
 
-The audit trail is responsible for recording all
- requests at the level of registry actions and the associated authorised user. 
-
-This supplements, not replaces, the dispatcher's web server logs. The audit trail provides for more convenient application level trace back which can help with both service maintenance and verification. 
+The audit trail records all requests at the level of registry actions and the associated authorised user. This supplements, not replaces, the dispatcher's web server logs. The audit trail provides for more convenient application level trace back which can help with both service maintenance and verification. 
 
 It is up to the service operator to define the level of audit logging required for a particular implementation. This may range from no such logging required though to a complete journal-ed record sufficient to enable the entire registry state to be replicated in the event of complete storage and storage backup failure.
 
@@ -77,50 +74,50 @@ We describe its operation in terms of serveral sub-modules:
 h4. Update logic
 
 The bulk of the defined registry API provides a set of ways in the registry state can be updated. Specifically:
-* Registration of new entities within a register.
-* Creation of new sub-registers.
-* Updating the description of a registered entity (whether the canonical description of a managed entity or the registered partial description of a referenced entity).
-* Updating the metadata describing a registered entity (register item).
-* Changing the status of a register item, a special case of the previous item.
-* Deletion of registers and registered items (equivalent to changing the status to _invalid_).
+* registration of new entities within a register
+* creation of new sub-registers
+* pdating the description of a registered entity (whether the canonical description of a managed entity or the registered partial description of a referenced entity)
+* updating the metadata describing a registered entity (register item)
+* changing the status of a register item, a special case of the previous item
+* deletion of registers and registered items (equivalent to changing the status to _invalid_)
 
 The update logic provides implementations of each of these specific actions.
 
 In all cases a set of action-specific validation steps is run before the action is permitted. The validation module provides common facilities reused by the separate action functions.
 
-If the action is validated the logic for each action involves updating one or more of a register, a register item and an entity reference resource. In each case there are API specific rules to determine the new desired state including merging of current and submitted state, default-override rules and automated properties. There are specified in the [[Api]] design.
+If the action is validated the logic for each action involves updating one or more resources (register, a register item or an entity reference). In each case there are API-specific rules to determine the new desired state including merging of current and submitted state, default-override rules and automated properties. There are specified in the [[Api]] design.
 
 h4. Validation
 
 The validation module provides checking of an update payload before permitting the operation to proceed. This includes:
 
-* Testing URI conformance, that the payload URIs match the target resource.
-* Life cycle enforcement so that life cycle transitions are restricted to the transitions described in the "life cycle state diagram":https://github.com/der/ukl-registry-poc/wiki/Principles-and-concepts#wiki-lifecycle and that immutability of properties is enforced for accepted items.
-* Per-register enforcement of validation rules using the declared @reg:validationQuery@ query rules.
+* testing URI conformance, that the payload URIs match the target resource
+* life cycle enforcement so that life cycle transitions are restricted to the transitions described in the "life cycle state diagram":https://github.com/der/ukl-registry-poc/wiki/Principles-and-concepts#wiki-lifecycle and that immutability of properties is enforced for accepted items
+* per-register enforcement of validation rules specified via the @reg:validationQuery@ register property
 
 h4. Version management
 
-Any successful update to the register state results in the creation of a new version of a register, register item or both. The "versioning model":https://github.com/der/ukl-registry-poc/wiki/Principles-and-concepts#wiki-history provides details of the history of versioned resources is to be represented in RDF. The version management module is responsible for implementing this versioning model including management of named graphs.
+Any successful update to the register state results in the creation of a new version of a register, register item or both. The "versioning model":https://github.com/der/ukl-registry-poc/wiki/Principles-and-concepts#wiki-history provides details of this version history of resources is to be represented in RDF. The version management module is responsible for implementing this versioning model including management of the associated named graphs.
 
 h4. Search and retrieval
 
-The registry API provides for both retrieval of individual resources. It also supports search operations which traverse a register subtree testing for registration of a particular entity ("entity retrieval":https://github.com/der/ukl-registry-poc/wiki/Api#wiki-retrieval), of a set of entities ("validation":https://github.com/der/ukl-registry-poc/wiki/Api#wiki-validation) or of all entities matching a set search criteria ("search query":https://github.com/der/ukl-registry-poc/wiki/Api#wiki-search).
+The registry API provides for retrieval of individual resources. It also supports search operations which traverse a register subtree testing for registration of a particular entity ("entity retrieval":https://github.com/der/ukl-registry-poc/wiki/Api#wiki-retrieval), of a set of entities ("validation":https://github.com/der/ukl-registry-poc/wiki/Api#wiki-validation) or of all entities matching a set of search criteria ("search query":https://github.com/der/ukl-registry-poc/wiki/Api#wiki-search).
 
 The _search_ module translates such implicit and explicit search requests into either a SPARQL query (routed to the RDF store) or a free text query (routed to the text index) or a mix of the two.
 
 If the register tree contains one or more federated registers then the search interface must pass the search query on to those federated registry services via the federation manager. Similarly if the register tree contains one or more delegated registers then the search must be converted to a SPARQL query over the delegated SPARQL endpoint, again via the federation manager.
 
-The cost of filtering the search to the target register hierarchy may be non-trivial. An implementation may use to implement some interval coding scheme for register containment and is permitted to record such information as part of the RDF representation of registers.
+The cost of filtering the search to the target register hierarchy may be non-trivial. An implementation may implement some interval coding scheme for register containment and is permitted to record such information as part of the RDF representation of registers.
 
 h4. View generation
 
-Both the individual retrieval and the search APIs support a range of different view modifiers as discussed in the [[Api]] (paging, non-member-properties of registers, with-metadata and with-version views). The _view generation _ module implements these modifiers - retrieving the correct version of each entity in the response, retrieving the associated register item if required and merging of version/verioned-thing views.
+Both the individual retrieval and the search APIs support a range of different view modifiers as discussed in the [[Api]] (paging, non-member-properties, with-metadata and with-version views). The _view generation_ module implements these modifiers - retrieving the correct version of each entity in the response, retrieving the associated register item if required and merging version/verioned-thing views.
 
 h2(#renderer). Renderer
 
-This module takes the response RDF descriptions and renders it according to the client request accept headers.
+This module takes the response RDF and renders it according to the client request accept headers.
 
-In the simple case of an RDF format (@application/rdf+xml@, @text/turtle@ and optionally @application/ld+json@) then this rendering is straightforward.
+In the simple case (@application/rdf+xml@, @text/turtle@ and optionally @application/ld+json@) then this rendering is straightforward serialization of the response RDF into the requested RDF syntax.
 
 For @text/html@ then the registry service is required to provide human readable web pages which make it possible for a user to navigate the registry via a browser. The precise format an structure of these pages is at the discretion of the registry service implementation. However, implementations are likely to provide a means (style sheets, rendering templates) to allow a given instance to tune the look & feel of the service.
 
@@ -132,13 +129,15 @@ The "versioning model":https://github.com/der/ukl-registry-poc/wiki/Principles-a
 
 Direct access to the RDF store is provided via a SPARQL 1.1 compliant "query":https://github.com/der/ukl-registry-poc/wiki/Api#wiki-search endpoint.
 
-A particular registry service implementation is free to architect this facility in different ways. The RDF store could be an embedded part of the registry service implementation which could directly expose a SPARQL 1.1 query facility, or the store could be run as a separate service and using SPARQL 1.1 update and query for all communication between the registry core module and the store.  Similarly the endpoint exposed to registry users may be a replicated instance of the operational store for performance and/or security reasons.
+A particular registry service implementation is free to architect this facility in different ways. The RDF store could be an embedded part of the registry service implementation which could directly expose a SPARQL 1.1 query facility. Alternative the store could be run as a separate service, possibly replicated. If the store itself is separated then it may use the standard SPARQL 1.1 Update protocol for routing compiled updates to the store as we as using SPARQL 1.1 Query for all retrievals.
+
+Note that the SPARQL endpoint exposed to registry users MAY be a replicated instance of the operational store for performance and/or security reasons. 
 
 h2(#text). Text index
 
-The registry search implementation requires support for free text search.
+The registry search specification requires support for free text search.
 
-While this a common feature of many RDF store implementations it is not a formal part of the SPARQL specification and so is shown as a separate component of conceptual architecture. An particular registry service implementation is implement this is a integral part of the main RDF store, as a separated but embedded text search index or as a separate distributed text search service.
+While this a common feature of many RDF store implementations it is not a formal part of the SPARQL specification and so is shown as a separate component of the conceptual architecture. An particular registry service may implement this is a integral part of the main RDF store, as a separated but embedded text search index or as a separate distributed text search service.
 
 h2(#federation). Federation manager
 
@@ -146,7 +145,7 @@ The _federation manager_ is responsible for handling requests to both federated 
 
 The federation manager MAY provide caching of search requests, including a common framework for cache timeout, to enable a balance between adequate performance of federated queries and latency of update propagation. Registry service implementations may choose different trade-offs here.
 
-The federation manager MAY actively harvest resources from federated and delegated registers for local indexing, in particular local free-text indexing. A full framework for active change notification is out of scope for the current specification so similar time-to-life considerations apply here as for reactive caching.
+The federation manager MAY actively harvest resources from federated and delegated registers for local indexing, in particular local free-text indexing. A full framework for active change notification is out of scope for the current specification so similar time-to-live considerations apply here as for reactive caching.
 
 h2(#access). Access UI
 
@@ -163,13 +162,13 @@ This would typically comprise:
 * a navigation facility to allow navigation from an entry to its containing register and from a register down to contained items and up to containing registers
 * a navigation facility to follow links to previous versions of items.
 
-All such access user interfaces SHOULD be implemented as separate services which internally call the same registry web service API as other client implementations.
+All such access user interfaces SHOULD be implemented as separate services which internally call the same registry web service API as any other client implementations.
 
 h2(#admin). Admin UI
 
-The process and workflow management for submission, review and approval of registry entries is outside the scope of the registry service. The registry service simply provides the technical API through which the results of the process can be recorded and definitively checked. The registry service MAY provide a web forms interface for management of registry entries or may delegate the interface to custom client implementations which access the registry service via the specified API.
+The process and workflow management for submission, review and approval of registry entries is outside the scope of the registry service. The registry service simply provides the technical API through which the results of the process can be recorded and accessed. The registry service MAY provide a web forms interface for management of register entries or may delegate the interface to custom client implementations which access the registry service via the specified API.
 
-In additional the register management a registry service should provide some facility for administration of the service itself including:
+In additional to any register management facilities a registry service should provide some facility for administration of the service itself including:
 * administration of access and authorisation (users, user credentials, user roles)
 * administration of the service itself (backups, rendering templates, cache management etc)
 
@@ -187,4 +186,4 @@ h2. Component phasing
 | *Federation manager* | Stub | Full |
 | *Renderer* | Required | Required |
 | *Access UI* | Demonstration level | Full |
-| *Admin UI* | No | Required |
+| *Admin UI* | No | As appropriate |
