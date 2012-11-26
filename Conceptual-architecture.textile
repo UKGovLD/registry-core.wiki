@@ -76,7 +76,7 @@ h4. Update logic
 The bulk of the defined registry API provides a set of ways in the registry state can be updated. Specifically:
 * registration of new entities within a register
 * creation of new sub-registers
-* pdating the description of a registered entity (whether the canonical description of a managed entity or the registered partial description of a referenced entity)
+* updating the description of a registered entity (whether the canonical description of a managed entity or the registered partial description of a referenced entity)
 * updating the metadata describing a registered entity (register item)
 * changing the status of a register item, a special case of the previous item
 * deletion of registers and registered items (equivalent to changing the status to _invalid_)
