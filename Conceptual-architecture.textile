@@ -121,6 +121,10 @@ In the simple case (@application/rdf+xml@, @text/turtle@ and optionally @applica
 
 For @text/html@ then the registry service is required to provide human readable web pages which make it possible for a user to navigate the registry via a browser. The precise format an structure of these pages is at the discretion of the registry service implementation. However, implementations are likely to provide a means (style sheets, rendering templates) to allow a given instance to tune the look & feel of the service.
 
+The logical base URI of a registry service may differ from the physical DNS domain at which it is hosted (e.g. to support a staging version of a registry service to allow evaluation and testing, or delegation of some part(s) of the registry namespace to another party).
+
+HTML views of each registry resource shall enable navigation within the physical deployment domain; HTML links in such views target the physical deployment URL of the service.
+
 h2(#rdf). RDF store
 
 The registry state is maintained in an RDF store. 
