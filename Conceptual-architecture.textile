@@ -18,7 +18,7 @@ h2. Component descriptions
 * "Access UI":#access
 * "Admin UI":#admin
 
-h3(#dispatcher). Dispatcher
+h2(#dispatcher). Dispatcher
 
 All requests to the registry service are made over http(s) connections which are initially received by the dispatcher.
 
@@ -36,7 +36,7 @@ The dispatcher has the following responsibilities:
 
 In the example functional partitioning shown in this conceptual architecture then there are two dispatch targets the _request processor_ which handles all registry specific APIs requests and the _RDF Store_ to which raw SPARQL queries are routed. 
 
-h3(#request). Request processor
+h2(#request). Request processor
 
 The request processor takes all registry API requests passed by the dispatcher and determines if they are authorised to proceed. This involves:
 * converting the request payload to an normalised internal representation
@@ -49,7 +49,7 @@ If the action is authorised it is passed to an appropriate internal registry int
 
 The registry service is required to support a range of MIME types in which the RDF request payload can be supplied. The mandatory types are @application/rdf+xml@ and @text/turtle@. Optionally @application/ld+json@ may be supported. The request processor is responsible for converting these request syntaxes into an internal RDF form for supply to the registry core.
 
-h3(#auth). Auth
+h2(#auth). Auth
 
 The auth module provides the authentication and authorisation services used by the request processor.
 
@@ -59,7 +59,7 @@ The authorisation process should support a role-based access control mechanism w
 
 In some registry service settings the roles and the users assigned to those roles may be publicly accessible in which case the role and role-user bindings MAY be held in the registry data store and/or may be accessible as configuration registers under the @/service@ reserved namespace. 
 
-h3(#audit). Audit trail
+h2(#audit). Audit trail
 
 The audit trail is responsible for recording all
  requests at the level of registry actions and the associated authorised user. 
@@ -68,7 +68,7 @@ This supplements, not replaces, the dispatcher's web server logs. The audit trai
 
 It is up to the service operator to define the level of audit logging required for a particular implementation. This may range from no such logging required though to a complete journal-ed record sufficient to enable the entire registry state to be replicated in the event of complete storage and storage backup failure.
 
-h3(#registry). Registry core
+h2(#registry). Registry core
 
 This module provides all of the "business logic" to implement the registry API actions as a set of transformations of the RDF representations held in the RDF store.
 
@@ -116,7 +116,7 @@ h4. View generation
 
 Both the individual retrieval and the search APIs support a range of different view modifiers as discussed in the [[Api]] (paging, non-member-properties of registers, with-metadata and with-version views). The _view generation _ module implements these modifiers - retrieving the correct version of each entity in the response, retrieving the associated register item if required and merging of version/verioned-thing views.
 
-h3(#renderer). Renderer
+h2(#renderer). Renderer
 
 This module takes the response RDF descriptions and renders it according to the client request accept headers.
 
@@ -124,7 +124,7 @@ In the simple case of an RDF format (@application/rdf+xml@, @text/turtle@ and op
 
 For @text/html@ then the registry service is required to provide human readable web pages which make it possible for a user to navigate the registry via a browser. The precise format an structure of these pages is at the discretion of the registry service implementation. However, implementations are likely to provide a means (style sheets, rendering templates) to allow a given instance to tune the look & feel of the service.
 
-h3(#rdf). RDF store
+h2(#rdf). RDF store
 
 The registry state is maintained in an RDF store. 
 
@@ -134,13 +134,13 @@ Direct access to the RDF store is provided via a SPARQL 1.1 compliant "query":ht
 
 A particular registry service implementation is free to architect this facility in different ways. The RDF store could be an embedded part of the registry service implementation which could directly expose a SPARQL 1.1 query facility, or the store could be run as a separate service and using SPARQL 1.1 update and query for all communication between the registry core module and the store.  Similarly the endpoint exposed to registry users may be a replicated instance of the operational store for performance and/or security reasons.
 
-h3(#text). Text index
+h2(#text). Text index
 
 The registry search implementation requires support for free text search.
 
 While this a common feature of many RDF store implementations it is not a formal part of the SPARQL specification and so is shown as a separate component of conceptual architecture. An particular registry service implementation is implement this is a integral part of the main RDF store, as a separated but embedded text search index or as a separate distributed text search service.
 
-h3(#federation). Federation manager
+h2(#federation). Federation manager
 
 The _federation manager_ is responsible for handling requests to both federated and delegated registers.
 
@@ -148,7 +148,7 @@ The federation manager MAY provide caching of search requests, including a commo
 
 The federation manager MAY actively harvest resources from federated and delegated registers for local indexing, in particular local free-text indexing. A full framework for active change notification is out of scope for the current specification so similar time-to-life considerations apply here as for reactive caching.
 
-h3(#access). Access UI
+h2(#access). Access UI
 
 The registry operation is specified in terms of a web service API so that a diversity of clients can access and update a given registry service.
 
@@ -165,7 +165,7 @@ This would typically comprise:
 
 All such access user interfaces SHOULD be implemented as separate services which internally call the same registry web service API as other client implementations.
 
-h3(#admin). Admin UI
+h2(#admin). Admin UI
 
 The process and workflow management for submission, review and approval of registry entries is outside the scope of the registry service. The registry service simply provides the technical API through which the results of the process can be recorded and definitively checked. The registry service MAY provide a web forms interface for management of registry entries or may delegate the interface to custom client implementations which access the registry service via the specified API.
 
