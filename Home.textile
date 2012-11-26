@@ -7,6 +7,7 @@ These pages describing the principles, design and api for the registry service. 
 * [[Principles and Concepts]]
 * Registry vocabulary "[doc]":http://www.epimorphics.com/public/vocabulary/Registry.html "[diagram]":https://github.com/der/ukl-registry-poc/wiki/images/registry-diagram.png "[src]":https://github.com/der/ukl-registry-poc/blob/master/src/main/vocabs/registry.ttl
 * [[API]]
+* [[Conceptual architecture]]
 
 h2. Background
 
@@ -19,5 +20,4 @@ h4. Notes on registry APIs
 h2. Work in progress
 
 * [[Memos to selves]]
-* [[Conceptual architecture]]
 
