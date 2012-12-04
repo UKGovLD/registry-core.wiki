@@ -1,10 +1,15 @@
-h2. Overview
+* "Overview":#overview
+* "Component descriptions":#components
+* "Scaling considerations":#scaling
+* "Component phasing":#phasing
+
+h2(#overview). Overview
 
 The diagram below shows the high level functional blocks needed for a registry service implementation. This is not a formal component architecture. There are many ways that the registry service could be structured internally. The only formal component interfaces are the external interfaces defined in the [[Api]] specification which in turn reference open standard specifications, particularly SPARQL 1.1. The example functional breakdown shown here is meant to be illustrative, in order to understand the functionality that must be delivered, rather than prescriptive.
 
 !images/diagram-conceptual-arch.png!
 
-h2. Component descriptions
+h2(#components). Component descriptions
 
 * "Dispatcher":#dispatcher
 * "Request processor":#request
@@ -178,7 +183,8 @@ In additional to any register management facilities a registry service should pr
 
 The precise scope and nature of this administration interface is at the discretion of the service implementations.
 
-h2. Component phasing
+h2(#scaling). Scaling considerations
+h2(#phasing). Component phasing
 
 | *Component* | *Proof of Concept* | *Deployment* |
 | *Dispatcher* | Required, non scalable | Scalable forwarding |
