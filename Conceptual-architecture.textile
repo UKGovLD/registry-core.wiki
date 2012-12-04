@@ -185,13 +185,13 @@ The precise scope and nature of this administration interface is at the discreti
 
 h2(#scaling). Scaling considerations
 
-As noted in the overview, this conceptual architecture is intended to show the functional components required and implementers may choose a variety of approaches to implementing the specified API. Here we point out some of the considerations that implementers may need to take into account.
+As noted in the overview, this conceptual architecture is intended to show the functional components required. Implementers may choose a variety of different approaches to deliver the specified API. Here we point out some of the considerations that implementers may need to take into account.
 
 h3. Volume scaling
 
-The primary envisioning usage for a registry service is the registration of data sources, reference identifiers, code lists and so forth. In such applications the sheer number of items to be managed is likely to be modest.
+The primary envisioned usage for a registry service is the registration of data sources, reference identifiers, code lists and so forth. In such applications the sheer number of items to be managed is likely to be modest.
 
-The API design is suited to a simple implementation strategy based on an underlying triple store, as illustrated in this conceptual architecture. Assuming O(5) versions of each registered item and O(40) triples per registered item version then registries up to around 5 million registered items can be supported on a single server instance running open source triple stores. 
+The API design is suited to a simple implementation strategy based on an underlying RDF "triple" store, as illustrated in this conceptual architecture. Assuming O(5) versions of each registered item and O(40) triples per registered item version then registries up to around 5 million registered items can be supported on a single server instance running open source triple stores. 
 
 The registry service design provides for various forms of delegation so that substantially more entities may be accessible through the registry namespace than are physically stored in the registry service itself.
 
@@ -204,7 +204,7 @@ For higher volumes of registered items then a number of alternative implementati
 
 h3. Request scaling - forwarding
 
-A key part of the registry service design is the support for namespace forwarding and register federation (see "delegation":https://github.com/der/ukl-registry-poc/wiki/Principles-and-concepts#wiki-delegation). The conceptual design supports through use the dispatcher. The dispatcher should be designed to support high throughput of forward requests and so should not perform live queries to the Registry RDF store as part of normal forwarding. Instead, the register core should compile any registrations of @reg:NamespaceForward@ or @reg:FederatedRegister@ into a set of proxy forward rules for the dispatcher to act on. 
+A key part of the registry service design is the support for namespace forwarding and register federation (see "delegation":https://github.com/der/ukl-registry-poc/wiki/Principles-and-concepts#wiki-delegation). The conceptual design supports this through use of the dispatcher. The dispatcher should be designed to support high throughput of forward requests and so should not perform live queries to the registry RDF store as part of normal forwarding. Instead, the register core should compile any registrations of @reg:NamespaceForward@ or @reg:FederatedRegister@ into a set of proxy forward rules for the dispatcher to act on. 
 
 Implementers may reuse industry standard scalable proxy implementations as components within a dispatcher design so long as they are able to dynamically update the proxy configuration from the registry core logic.
 
@@ -220,13 +220,13 @@ The registry RDF store may be implemented as a replicated service to enable high
 
 The formatted API response may be cached using standard HTTP cache implementations (typically as part of the dispatcher).
 
-Implementers may also consider caching at the RDF store interface, for example by maintaining precomputed RDF views of each entity in a high performance key-value store.
+Implementers may also consider caching at the RDF store interface, for example by maintaining precomputed RDF views of each entity in a high performance cache.
 
 h3. Request scaling - update
 
-Registration of new entities or updating the status of an item entails non trivial logic in the registry core together with a number of SPARQL queries, which result in a SPARQL Update to the registry status.
+Registration of new entities or updating the status of an item entails non-trivial logic in the registry core together with a number of SPARQL queries, which result in a SPARQL Update to the registry status.
 
-For normal patterns of registry use very high volumes of update requests are unlikely so a normal three tier architecture is likely to be sufficiently. The business logic (registry core) may be horizontally replicated if necessary to handle update through put. The database (registry RDF store) implementation should be chosen to handle the the anticipated update rates. 
+For normal patterns of registry use very high volumes of update requests are unlikely so a normal three tier architecture is likely to be sufficient. The business logic (registry core) may be horizontally replicated if necessary to handle update throughput. The database (registry RDF store) implementation should be chosen to handle the the anticipated update rates. 
 
 For extreme cases then a non-RDF storage solution may be considered.
 
@@ -235,6 +235,8 @@ h3. SPARQL support
 A registry service MAY omit the SPARQL endpoint from the Search and Discovery API in the interests of scaling.
 
 In the absence of a SPARQL endpoint point then other implementations of the underlying storage solution, including high performance key-value stores are possible.
+
+Furthermore the SPARQL endpoint is a possible source of very high cost requests which may impact other users. As noted earlier an implementation which does provide a SPARQL endpoint MAY do so via a separate store replica which isolates registry operation from such access requests. This will entail some latency between successful change of registry state and visibility of the change through the SPARQL endpoint. 
 
 h2(#phasing). Component phasing
 
