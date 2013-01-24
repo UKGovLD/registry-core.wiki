@@ -1,4 +1,6 @@
-Welcome to the ukl-registry-poc wiki.
+h2. UKGovLD Registry
+
+Welcome. This wiki describes the design and proof-of-concept implementation of a Linked Data Registry service.
 
 h2. Design notes
 
