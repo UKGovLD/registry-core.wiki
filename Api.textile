@@ -183,9 +183,9 @@ In addition it is possible to request an entity description, including an extern
 | GET |  @http://registry/{register}?entity={uri}&status={status}@ |  200 if the entity is known to this register sub-tree and has a status @skos:prefLabel '{status}'@, returned payload gives the entity description 
 404 if the entity is not found or does not have that status code |
 
-The @_view=version@ and @_view=with_metadata@ view modifiers are supported.
+The @_view=with_metadata@ view modifier is supported.
 
-Note that as an entity may be a member of multiple registers, searching for a specific entity with the @_view=version@ or @_view=with_metadata@ view modifiers specified may return multiple register items; one for each register that the entity is a member of.
+Note that as an entity may be a member of multiple registers, searching for a specific entity with the @_view=with_metadata@ view modifiers specified may return multiple register items; one for each register that the entity is a member of.
 
 The register may contain federated registers in which case the entity search will also be passed to the federated registry and the results of that search will be included in the final result payload. Federated search can be suppressed by adding the query parameter @federated=false@.
 
@@ -404,9 +404,8 @@ h4. Register read
 @http://registry/{register}?_page=0@ | The register metadata and just a page of entries, following the LDPC paging protocol,  "[example]":https://github.com/der/ukl-registry-poc/wiki/Api-example%3A-register-read#wiki-paging |
 | GET | @http://registry/{register}?status={status}@ | Register description, listing all members whose status has @skos:prefLabel '{status}'@ and sub-statuses thereof (e.g. a request for @reg:statusValid@ will return entities with status @reg:statusValid@, @reg:statusStable@ and @reg:statusExperimental@) |
 | GET |  @http://registry/{register}?_view=with_metadata@ | Includes the explicit @reg:RegisterItem@ instances showing the status of each entry  "[example]":https://github.com/der/ukl-registry-poc/wiki/Api-example%3A-register-read#wiki-withmetadata |
-| GET |  @http://registry/reg/{register}?_view=version@ | Shows the explicit hub/version resources. |
-| GET |  @http://registry/reg/{register}?_view=version,with_metadata@ | Shows both the explicit hub/version resources and the explicit register item instances.  "[example]":https://github.com/der/ukl-registry-poc/wiki/Api-example%3A-register-read#wiki-version |
 | GET |  @http://registry/{register}:{version}@ | Return a particular version of the register. |
+| GET |  @http://registry/_{register}&_view=version_list@ | Return the RegisterItem describing the register, together with a list of versions of that item. For each version the time interval over which it was valid is included. |
 | GET |  @http://registry/{register}?_versionAt={dateTime}@ | Return the version of the register that was in effect at the given xsd:dateTime; shows the explicit hub/version resources |
 
 h4. Registration
@@ -434,6 +433,7 @@ h4. Item and entity retrieval
 | GET | @http://registry/{register}/_{item}@ | Returns both the register item (with versioning hidden) and the corresponding entity. |
 | GET | @http://registry/{register}/_{item}:{version}@ | Returns a specified version of the register item along with the corresponding entity referenced in that version of the register item. |
 | GET | @http://registry/{register}/_{item}?_view=version@ | Returns the RegisterItem with versioning information included and the entity. |
+| GET | @http://registry/{register}/_{item}?_view=version_list@ | Returns the RegisterItem together with information on each known version of the item. Each version includes the interval over which it was valid, which version (if any) it replaced and whether it is the current version of the item. |
 | GET |  @http://registry/{register}?entity={uri}@ | 200 if the entity is known to this register sub-tree and visible, returned payload gives the entity description 
 404 if the entity is not found or not visible |
 | GET |  @http://registry/{register}?entity={uri}&status={status}@ |  200 if the entity is known to this register sub-tree and has a status @skos:prefLabel '{status}'@, returned payload gives the entity description 
