@@ -211,9 +211,9 @@ The same Content Types should be supported for PUT and POST entity bodies.
 
 As a convenience for examining data from a web browser it is possible request a particular format in any get request by using the parameter:
 
-   * `&_format=rdf`  for application/rdf+xml 
-   * `&_format=ttl`   for text/turtle
-   * `&_format=jsonld`  application/ld+json
+   * @&_format=rdf@  for application/rdf+xml 
+   * @&_format=ttl@   for text/turtle
+   * @&_format=jsonld@  application/ld+json
 
 h2(#update). Item and entity update
 
