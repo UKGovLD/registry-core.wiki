@@ -51,9 +51,8 @@ There are a number of resources associated with a register that can be used to v
 @http://registry/{register}?_page=0@ | The register metadata and just a page of entries, following the LDPC paging protocol,  "[example]":https://github.com/der/ukl-registry-poc/wiki/Api-example%3A-register-read#wiki-paging |
 | GET | @http://registry/{register}?status={status}@ | Register description, listing all members whose status has @skos:prefLabel '{status}'@ and sub-statuses thereof (e.g. a request for @reg:statusValid@ will return entities with status @reg:statusValid@, @reg:statusStable@ and @reg:statusExperimental@) |
 | GET |  @http://registry/{register}?_view=with_metadata@ | Includes the explicit @reg:RegisterItem@ instances showing the status of each entry  "[example]":https://github.com/der/ukl-registry-poc/wiki/Api-example%3A-register-read#wiki-withmetadata |
-| GET |  @http://registry/reg/{register}?_view=version@ | Shows the explicit hub/version resources. |
-| GET |  @http://registry/reg/{register}?_view=version,with_metadata@ | Shows both the explicit hub/version resources and the explicit register item instances.  "[example]":https://github.com/der/ukl-registry-poc/wiki/Api-example%3A-register-read#wiki-version |
 | GET |  @http://registry/{register}:{version}@ | Return a particular version of the register. |
+| GET |  @http://registry/_{register}&_view=version_list@ | Return the RegisterItem describing the register, together with a list of versions of that item. For each version the time interval over which it was valid is included. |
 | GET |  @http://registry/{register}?_versionAt={dateTime}@ | Return the version of the register that was in effect at the given xsd:dateTime; shows the explicit hub/version resources |
 
 h2(#registration). Registration
@@ -172,7 +171,7 @@ Each entity within the registry's namespace acts as a Linked Data resource and r
 | GET | @http://registry/{register}/{entity}?_view=with_metadata@ | Return the entity plus the @reg:RegisterItem@ describing it. |
 | GET | @http://registry/{register}/_{item}@ | Returns both the register item (with versioning hidden) and the corresponding entity. |
 | GET | @http://registry/{register}/_{item}:{version}@ | Returns a specified version of the register item along with the corresponding entity referenced in that version of the register item. |
-| GET | @http://registry/{register}/_{item}?_view=version@ | Returns the RegisterItem with versioning information included and the entity. |
+| GET | @http://registry/{register}/_{item}?_view=version_list@ | Returns the RegisterItem together with information on each known version of the item. Each version includes the interval over which it was valid, which version (if any) it replaced and whether it is the current version of the item. |
 
 In each case if the item does not exist a 404 status code will be returned.
 
