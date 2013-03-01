@@ -171,7 +171,7 @@ Each entity within the registry's namespace acts as a Linked Data resource and r
 | GET | @http://registry/{register}/{entity}?_view=with_metadata@ | Return the entity plus the @reg:RegisterItem@ describing it. |
 | GET | @http://registry/{register}/_{item}@ | Returns both the register item (with versioning hidden) and the corresponding entity. |
 | GET | @http://registry/{register}/_{item}:{version}@ | Returns a specified version of the register item along with the corresponding entity referenced in that version of the register item. |
-| GET | @http://registry/{register}/_{item}?_view=version_list@ | Returns the RegisterItem together with information on each known version of the item. Each version includes the interval over which it was valid, which version (if any) it replaced and whether it is the current version of the item. |
+| GET | @http://registry/{register}/_{item}?_view=version_list@ | Returns the RegisterItem together with information on each known version of the item. Each version includes the interval over which it was valid, which version (if any) it replaced and whether it is the current version of the item. [[API Example: version_list]] |
 
 In each case if the item does not exist a 404 status code will be returned.
 
