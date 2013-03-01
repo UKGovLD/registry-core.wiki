@@ -4,6 +4,7 @@ h2. Table of contents
 * "Register access":#regaccess
 * "Registration":#registration
 * "Item and entity retrieval":#retrieval
+* "Content negotiation":#conneg
 * "Item and entity update":#update
 * "Register management":#management
 * "Search and discovery":#search
@@ -49,7 +50,7 @@ There are a number of resources associated with a register that can be used to v
 | GET |  @http://registry/{register}?non-member-properties@ | Just the metadata for the register itself, no listing of members  "[example]":https://github.com/der/ukl-registry-poc/wiki/Api-example%3A-register-read#wiki-metadata |
 | GET |  @http://registry/{register}?firstPage@ 
 @http://registry/{register}?_page=0@ | The register metadata and just a page of entries, following the LDPC paging protocol,  "[example]":https://github.com/der/ukl-registry-poc/wiki/Api-example%3A-register-read#wiki-paging |
-| GET | @http://registry/{register}?status={status}@ | Register description, listing all members whose status has @skos:prefLabel '{status}'@ and sub-statuses thereof (e.g. a request for @reg:statusValid@ will return entities with status @reg:statusValid@, @reg:statusStable@ and @reg:statusExperimental@) |
+| GET | @http://registry/{register}?status={status}@ | Register description, listing all members whose status has @skos:prefLabel '{status}'@ and sub-statuses thereof (e.g. a request for @reg:statusValid@ will return entities with status @reg:statusValid@, @reg:statusStable@ and @reg:statusExperimental@). The pseudo status "any" may be used as a wildcard to return all items, whatever their status. |
 | GET |  @http://registry/{register}?_view=with_metadata@ | Includes the explicit @reg:RegisterItem@ instances showing the status of each entry  "[example]":https://github.com/der/ukl-registry-poc/wiki/Api-example%3A-register-read#wiki-withmetadata |
 | GET |  @http://registry/{register}:{version}@ | Return a particular version of the register. |
 | GET |  @http://registry/_{register}&_view=version_list@ | Return the RegisterItem describing the register, together with a list of versions of that item. For each version the time interval over which it was valid is included. |
@@ -133,10 +134,10 @@ The advanced usage also permits bulk registration of items by including multiple
 A special case of bulk registration is supported to enable easy publication of collections such as ontologies or complete SKOS collections and concept schemes. This is supported through two additional register resources:
 
 | Operation | Target | Payload | Result |
-| POST | @http://registry/{register}?batch-referenced@ | An RDF description of a collection with initial members | 204 if successful in creating a sub-register for the collection with some initial members
+| POST | @http://registry/{register}?batch-referenced[&status=state]@ | An RDF description of a collection with initial members | 201 if successful in creating a sub-register for the collection with some initial members
 400 if the request is not valid
 404 if the target register does not exist |
-| POST | @http://registry/{register}?batch-managed@ | As above | As above |
+| POST | @http://registry/{register}?batch-managed[&status=state]@ | As above | As above |
 
 In each case the payload is an RDF description of an instance of a collection type which has been registered in the @/system/bulkCollectionTypes@ register, plus a set of members of that collection (member resources). The @ldp:membershipPredicate@ or @reg:inverseMembershipPredicate@ declared in the bulk collection types registration is used to locate the intended members of the collection within the payload. If those predicates are also given in the payload then they override the registered default.
 
@@ -180,7 +181,7 @@ In addition it is possible to request an entity description, including an extern
 | Operation | Target | Result |
 | GET |  @http://registry/{register}?entity={uri}@ | 200 if the entity is known to this register sub-tree and visible, returned payload gives the entity description 
 404 if the entity is not found or not visible |
-| GET |  @http://registry/{register}?entity={uri}&status={status}@ |  200 if the entity is known to this register sub-tree and has a status @skos:prefLabel '{status}'@, returned payload gives the entity description 
+| GET |  @http://registry/{register}?entity={uri}&status={status}@ |  200 if the entity is known to this register sub-tree and has a status @skos:prefLabel '{status}'@, returned payload gives the entity description.  The pseudo status "any" may be used as a wildcard to return all items, whatever their status.
 404 if the entity is not found or does not have that status code |
 
 The @_view=with_metadata@ view modifier is supported.
@@ -192,6 +193,27 @@ The register may contain federated registers in which case the entity search wil
 Functions such as searching for back-links (e.g. which resources refer to a given entity), aggregation of back-links for a given entity and ping-back (e.g. notify an owner each time an entity is proposed as a member of a register enabling the tracking of usage) are noted as useful additions to the registry capability but are considered outside the scope of this proof of concept.
 
 *Implementation note:* The implied search over sub-registers is potentially expensive, an interval (?) coding scheme may be needed to for high performance sub-tree testing.
+
+h2(#conneg). Content negotiation
+
+All GET requests normal http content negotiation to select the RDF representation to return.
+
+Implementations must support at least mime types:
+
+   * text/turtle
+   * application/rdf+xml
+
+Implementations may in addition support:
+
+   * application/ld+json
+
+The same Content Types should be supported for PUT and POST entity bodies.
+
+As a convenience for examining data from a web browser it is possible request a particular format in any get request by using the parameter:
+
+   * `&_format=rdf`  for application/rdf+xml 
+   * `&_format=ttl`   for text/turtle
+   * `&_format=jsonld`  application/ld+json
 
 h2(#update). Item and entity update
 
@@ -239,6 +261,7 @@ The most common time that a register item needs to be modified is to update its 
 | POST |  @http://registry/{register}/_{item}?update&status={status}@ | Empty | 204 if successful
 404 if the item doesn't exist
 401 if the user is not authorized to add entries to this register |
+| POST |  @http://registry/register}?update&status={status}@ | Empty | Updates the status of each Register item contained in the register. Return codes as above. |
 
 The @{status}@ should be the @skos:prefLabel@ of the corresponding @reg:Status@ resource.
 
@@ -252,7 +275,9 @@ Specifying the status as @reg:statusInvalid@ has the same effect as a DELETE req
 
 In addition to updating the status setting the registry will also update any relevant date stamps. Setting the status from @reg:statusSubmitted@ to any @reg:statusValid@ status will set @dct:dateAccepted@.
 
-The registry should enforce lifecycle constraints on status update (e.g. a status cannot be updated from @reg:statusSuperseded@ to @reg:statusValid@).
+The registry should enforce lifecycle constraints on status update (e.g. a status cannot be updated from @reg:statusSuperseded@ to @reg:statusValid@). When setting the status of an entire register then items which cannot be updated will be skipped.
+
+There will be occasions when a status is set erroneously and it will be necessary to reset the status despite the lifecycle constraints. This is support through the use of an additional @&force@ parameter which is accessible only to suitably authorized administrator.
 
 *Note:* There is one additional status update behaviour supported. If a register item is updated to say that it supersedes an existing item (@reg:predecessor@) the superseded register item will be automatically marked with @reg:statusSuperseded@.
 
@@ -342,6 +367,9 @@ The fetch operation @http://registry/{register}?entity={uri}@ supports testing t
 | POST |  @http://registry/{register}?validate@ | List of entry URIs to validate, one per line. | 204 if validation was successful for all supplied URIs
 404 if the register doesn't exist
 400 if one or more entries fail to validate |
+| POST |  @http://registry/{register}?validate={uri1}&validate={uri2}&...@ | Empty body, URIs to validate are given by the query parameters. | 204 if validation was successful for all supplied URIs
+404 if the register doesn't exist
+400 if one or more entries fail to validate |
 
 h2(#tagging). Advanced: tagging registers
 
@@ -402,7 +430,7 @@ h4. Register read
 | GET |  @http://registry/{register}?non-member-properties@ | Just the metadata for the register itself, no listing of members  "[example]":https://github.com/der/ukl-registry-poc/wiki/Api-example%3A-register-read#wiki-metadata |
 | GET |  @http://registry/{register}?firstPage@ 
 @http://registry/{register}?_page=0@ | The register metadata and just a page of entries, following the LDPC paging protocol,  "[example]":https://github.com/der/ukl-registry-poc/wiki/Api-example%3A-register-read#wiki-paging |
-| GET | @http://registry/{register}?status={status}@ | Register description, listing all members whose status has @skos:prefLabel '{status}'@ and sub-statuses thereof (e.g. a request for @reg:statusValid@ will return entities with status @reg:statusValid@, @reg:statusStable@ and @reg:statusExperimental@) |
+| GET | @http://registry/{register}?status={status}@ | Register description, listing all members whose status has @skos:prefLabel '{status}'@ and sub-statuses thereof (e.g. a request for @reg:statusValid@ will return entities with status @reg:statusValid@, @reg:statusStable@ and @reg:statusExperimental@). The pseudo status "any" may be used as a wildcard to return all items, whatever their status. |
 | GET |  @http://registry/{register}?_view=with_metadata@ | Includes the explicit @reg:RegisterItem@ instances showing the status of each entry  "[example]":https://github.com/der/ukl-registry-poc/wiki/Api-example%3A-register-read#wiki-withmetadata |
 | GET |  @http://registry/{register}:{version}@ | Return a particular version of the register. |
 | GET |  @http://registry/_{register}&_view=version_list@ | Return the RegisterItem describing the register, together with a list of versions of that item. For each version the time interval over which it was valid is included. |
@@ -420,10 +448,10 @@ h4. Registration
 h4. Batch registration
 
 | Operation | Target | Payload | Result |
-| POST | @http://registry/{register}?batch-referenced@ | An RDF description of a collection with initial members | 204 if successful in creating a sub-register for the collection with some initial members
+| POST | @http://registry/{register}?batch-referenced[&status=state]@ | An RDF description of a collection with initial members | 201 if successful in creating a sub-register for the collection with some initial members
 400 if the request is not valid
 404 if the target register does not exist |
-| POST | @http://registry/{register}?batch-managed@ | As above | As above |
+| POST | @http://registry/{register}?batch-managed[&status=state]@ | As above | As above |
 
 h4. Item and entity retrieval
 
@@ -436,7 +464,7 @@ h4. Item and entity retrieval
 | GET | @http://registry/{register}/_{item}?_view=version_list@ | Returns the RegisterItem together with information on each known version of the item. Each version includes the interval over which it was valid, which version (if any) it replaced and whether it is the current version of the item. |
 | GET |  @http://registry/{register}?entity={uri}@ | 200 if the entity is known to this register sub-tree and visible, returned payload gives the entity description 
 404 if the entity is not found or not visible |
-| GET |  @http://registry/{register}?entity={uri}&status={status}@ |  200 if the entity is known to this register sub-tree and has a status @skos:prefLabel '{status}'@, returned payload gives the entity description 
+| GET |  @http://registry/{register}?entity={uri}&status={status}@ |  200 if the entity is known to this register sub-tree and has a status @skos:prefLabel '{status}'@, returned payload gives the entity description.  The pseudo status "any" may be used as a wildcard to return all items, whatever their status.
 404 if the entity is not found or does not have that status code |
 
 h4. Item and entity update
@@ -463,6 +491,7 @@ h4. Status update
 | POST |  @http://registry/{register}/_{item}?update&status={status}@ | Empty | 204 if successful
 404 if the item doesn't exist
 401 if the user is not authorized to add entries to this register |
+| POST |  @http://registry/register}?update&status={status}@ | Empty | Updates the status of each Register item contained in the register. Return codes as above. |
 
 h4. Item delete
 
@@ -498,5 +527,8 @@ h4. Validation
 
 | Operation | Target | Payload | Result |
 | POST |  @http://registry/{register}?validate@ | List of entry URIs to validate, one per line. | 204 if validation was successful
+404 if the register doesn't exist
+400 if one or more entries fail to validate |
+| POST |  @http://registry/{register}?validate={uri1}&validate={uri2}&...@ | Empty body, URIs to validate are given by the query parameters. | 204 if validation was successful for all supplied URIs
 404 if the register doesn't exist
 400 if one or more entries fail to validate |
