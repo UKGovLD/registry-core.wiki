@@ -307,7 +307,7 @@ bc. <ext> a reg:NamespaceForward;
     reg:delegationTarget <http://extregistry/root/base> ;
     reg:forwardingCode 307 .
 
-Then a request to @http://registry1/register/ext/foo/bar@ will be forwarded to @http://extregistry/root/base/foo/bar@ by returning an http 307 response with @Content-Location: http://extregistry/root/base/foo/bar@.
+Then a request to @http://registry1/register/ext/foo/bar@ will be forwarded to @http://extregistry/root/base/foo/bar@ by returning an http 307 response with @Location: http://extregistry/root/base/foo/bar@.
 
 The default forwarding code in the absence of an explicit setting is 307.
 
