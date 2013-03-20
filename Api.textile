@@ -83,6 +83,8 @@ If the payload is not _simple_, i.e. it supplies both a register item and an ass
 * if the item URI is a relative URI @<_{item}>@ then the notation will be @{item}@
 * if the item URI is an empty relative URI @<>@ then a notation will be auto-assigned unless it is explicitly provided a @reg:notation@ value on the register item
 
+Note that these rules apply in sequence so that if a payload provides both a non-empty item URI and an explicit @reg:notation@ then the notation value derived from the item URI will be used and will override the supplied notation value.
+
 In all cases if an item already exists in the register with the same notation the request will be rejected with code 403.
 
 The URI of the new register item will be @http://registry/{register}/_{notation}@, which will be returned in the @Content-Location@ header of the http response.
