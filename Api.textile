@@ -87,7 +87,7 @@ Note that these rules apply in sequence so that if a payload provides both a non
 
 In all cases if an item already exists in the register with the same notation the request will be rejected with code 403.
 
-The URI of the new register item will be @http://registry/{register}/_{notation}@, which will be returned in the @Content-Location@ header of the http response.
+The URI of the new register item will be @http://registry/{register}/_{notation}@, which will be returned in the @Location@ header of the http response.
 
 It is up to the registry implementation what algorithms for auto-allocation are used. It is admissible to employ an algorithm where the notation is a number and the register allocates the next unused number. However, an approach based on generation of UUIDs or a hash of the supplied information is also admissible and may be appropriate for registry implementations designed to support distributed update.
 
