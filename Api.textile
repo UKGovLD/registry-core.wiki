@@ -53,7 +53,7 @@ There are a number of resources associated with a register that can be used to v
 | GET | @http://registry/{register}?status={status}@ | Register description, listing all members whose status has @skos:prefLabel '{status}'@ and sub-statuses thereof (e.g. a request for @reg:statusValid@ will return entities with status @reg:statusValid@, @reg:statusStable@ and @reg:statusExperimental@). The pseudo status "any" may be used as a wildcard to return all items, whatever their status. |
 | GET |  @http://registry/{register}?_view=with_metadata@ | Includes the explicit @reg:RegisterItem@ instances showing the status of each entry  "[example]":https://github.com/der/ukl-registry-poc/wiki/Api-example%3A-register-read#wiki-withmetadata |
 | GET |  @http://registry/{register}:{version}@ | Return a particular version of the register. |
-| GET |  @http://registry/_{register}&_view=version_list@ | Return the RegisterItem describing the register, together with a list of versions of that item. For each version the time interval over which it was valid is included. |
+| GET |  @http://registry/_{register}?_view=version_list@ | Return the RegisterItem describing the register, together with a list of versions of that item. For each version the time interval over which it was valid is included. |
 | GET |  @http://registry/{register}?_versionAt={dateTime}@ | Return the version of the register that was in effect at the given xsd:dateTime; shows the explicit hub/version resources |
 
 h2(#registration). Registration
