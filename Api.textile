@@ -125,7 +125,7 @@ The registry service will validate the submitted entity and reject the request w
 * The submission must be syntactically valid.
 * The entity must have at least one value for each the mandatory properties @rdf:type@ and @rdfs:label@ (in the case of @rdfs:label@ there must be a value within an operating language of the register).
 * If the submission is a referenced entity which falls within the namespace of the registry (but outside that of the target register) then it must already exist (external referenced entities are not required to resolve at time of submission).
-* If the register declares one or more SPARQL ASK validation queries (@reg:validationQuery@) then all of those queries, when applied to the submitted graph, must return true.
+* If the register declares one or more SPARQL ASK validation queries (@reg:validationQuery@) then all of those queries, when applied to the submitted graph, must return false.
 
 All customization of the technical validation is done through declaration of validation queries.
 
