@@ -43,4 +43,4 @@ RegisterItems and entities may be labelled and described using text in different
 
 The registry UI will choose which language version to show for any given label or text based on the Accept-Language header in the request (which for a browser is typically set as part of defining the user's locale).
 
-Note that when generating multilingual content for registration then care must be take with character set encodings. In particular the `text/turtle` format specifies text should be encoded using utf-8. If manually editing data files then ensure then your editor is set to use utf-8 encoding.
+Note that when generating multilingual content for registration then care must be take with character set encodings. In particular the @text/turtle@ format specifies text should be encoded using utf-8. If manually editing data files then ensure then your editor is set to use utf-8 encoding.
