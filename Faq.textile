@@ -3,6 +3,7 @@ A collection of usage notes and question/answers that might be helpful for futur
    * "What's the motivation for the registry?":#motivation
    * "Deprecation of terms referenced from multiple registers":#deprecation
    * "Consequences of proxying":#proxy
+   * "Multilingual content":#multilingual
 
 h2(#motivation). What's the motivation for the registry?
 
@@ -35,3 +36,11 @@ Using a DelegatedRegister or a NamespaceForward with code 200 should be done wit
 Among points to watch out for are:
    * If proxy-style forwarding to an Elda service then the registry address will act like a staging site and  the page URLs will be rewritten to point to the registry address. See "Issue 22":https://github.com/der/ukl-registry-poc/issues/22
    * If proxy-style forwarding to pages which embedded services limited by an API key then the API may break. For example LDA endpoints often embed OpenSpaces map services which use an API key tied to the referrer. Either the API key needs to be suitable for use from the registry namespace or a redirect rather than proxy mode should be used.
+
+h2(#multilingual). Multilingual content
+
+RegisterItems and entities may be labelled and described using text in different languages using standard RDF support for language-tagged literals.
+
+The registry UI will choose which language version to show for any given label or text based on the Accept-Language header in the request (which for a browser is typically set as part of defining the user's locale).
+
+Note that when generating multilingual content for registration then care must be take with character set encodings. In particular the `text/turtle` format specifies text should be encoded using utf-8. If manually editing data files then ensure then your editor is set to use utf-8 encoding.
