@@ -121,6 +121,7 @@ The status codes are arranged in a hierarchy which reflects how groups of codes 
 
 bc.     reg:statusNotAccepted         - corresponds to ISO 19135:2005 'notValid'
         reg:statusSubmitted       - corresponds to ISO 19135:(draft) 'submitted'
+        reg:statusReserved        - flags a reserved entry, same semantics as statusSubmitted
         reg:statusInvalid         - corresponds to ISO 19135:(draft) 'invalid'
     reg:statusAccepted
         reg:statusValid	          - corresponds to ISO 19135:2005 'valid'
@@ -151,6 +152,8 @@ The status code hierarchy means that an item with a narrow code can be inferred 
 The life cycle of item status transitions is show in the state diagram below.
 
 !images/register_item_status_lifecycle.png!
+
+The _reserved_ status is treated as outside the lifecycle. A notation code may be reserved by registering a blank item with status _reserved_. When the code is to be used the reserved entry is updated with a real entity definition with status _submitted_ which initiates the above lifecycle.
 
 h2(#history). History and versioning
 
