@@ -32,11 +32,17 @@ h2. Roles
 
 We propose to group these permissions into three roles.
 
-| Role name | Applies to | Permissions |
+|_.Role name |_.Applies to |_.Permissions |
 | Administrator | Whole registry | All permissions |
-| Register manager | A specific register and its contained subtree | Register, Update, Status update, Grant item maintainer and register manager |
-| Item maintainer | A single non-register item | Update, Grant item maintainer |
-| Guest | Specific register | Register, Update, Status update |
+| Register manager | A specific register and its contained subtree | Register
+Update
+Status update
+Grant item maintainer and register manager |
+| Item maintainer | A single non-register item | Update
+Grant item maintainer |
+| Guest | Specific register | Register
+Update
+Status update |
 
 h2. Role/location bindings
 
