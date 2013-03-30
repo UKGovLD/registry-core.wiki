@@ -97,11 +97,9 @@ h3. Reservation of register items
 
 In some settings organizations wish to be able to _reserve_ entries in a register with specific item identities (notations) before the final entity itself is specified. This is supported by use of the @reg:statusReserved@ status flag. To reserve an entry register an item with this status and an entity definition comprising a blank node with the minimal mandatory properties.  For example:
 
-bc.    <_six>  a       reg:RegisterItem ;
+bc.    <_six>  a  reg:RegisterItem ;
       dct:description "Reserved for future use"@en ;
-      reg:definition
-              [ reg:entity [a skos:Concept; rdfs:label "reserved"]
-          ] ;
+      reg:definition [  reg:entity [a skos:Concept; rdfs:label "reserved"]  ] ;
       reg:status reg:statusReserved;
       .
 
