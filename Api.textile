@@ -95,7 +95,17 @@ It is up to the registry implementation what algorithms for auto-allocation are 
 
 h3. Reservation of register items
 
-In some settings organizations wish to be able to _reserve_ entries in a register with specific item identities (notations) before the final entity itself is specified. This is supported by permitting the entity resource in a compound (non-simple) registration to be a blank node. Since the entity URI and properties may be amended while a item is still _notAccepted_ then the entity corresponding to a reserved item can be recorded later by means of an update call.
+In some settings organizations wish to be able to _reserve_ entries in a register with specific item identities (notations) before the final entity itself is specified. This is supported by use of the @reg:statusReserved@ status flag. To reserve an entry register an item with this status and an entity definition comprising a blank node with the minimal mandatory properties.  For example:
+
+bc.    <_six>  a       reg:RegisterItem ;
+      dct:description "Reserved for future use"@en ;
+      reg:definition
+              [ reg:entity [a skos:Concept; rdfs:label "reserved"]
+          ] ;
+      reg:status reg:statusReserved;
+      .
+
+Since the entity URI and properties may be amended while a item is still _notAccepted_ then the entity corresponding to a reserved item can be added later by means of an update call.
 
 h3. Automatic properties
 
