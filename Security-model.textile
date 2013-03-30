@@ -12,10 +12,10 @@ h2. Permissions
 
 The set of actions for which permissions can be granted or denied are:
 
-   * Register an item in a register
-   * Update an item
-   * Change the status of an item within life-cycle constraints
-   * Force a status change outside the life-cycle
+   * *Register* an item in a register
+   * *Update* an item
+   * *Status update* of an item within life-cycle constraints
+   * *Force* a status change outside the life-cycle
    * Grant administrator role
    * Grant register manager role
    * Grant item maintainer role
@@ -32,13 +32,11 @@ h2. Roles
 
 We propose to group these permissions into three roles.
 
-;Adminstrator
-: todo
-;Register manager
-: todo
-;Item maintainer
-: todo
-
+| Role name | Applies to | Permissions |
+| Administrator | Whole registry | All permissions |
+| Register manager | A specific register and its contained subtree | Register, Update, Status update, Grant item maintainer and register manager |
+| Item maintainer | A single non-register item | Update, Grant item maintainer |
+| Guest | Specific register | Register, Update, Status update |
 
 h2. Role/location bindings
 
