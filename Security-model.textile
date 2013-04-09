@@ -1,12 +1,10 @@
-This is an outline of the planned security model. It is subject to change as the implementation evolves.
-
 h2. Authentication and identity
 
-Authentication of users will be performed using "OpenID Authentication 2.0":http://openid.net/developers/specs/ . This is intended to be compatible with likely future government authentication schemes, enables access to widespread existing authentication services such as Google and enables us to provide authentication in the Registry with having to store credentials or personal information locally thus reducing the burden of operating a registry service.
+Authentication of users is performed using "OpenID Authentication 2.0":http://openid.net/developers/specs/ . This is intended to be compatible with likely future government authentication schemes, enables access to widespread existing authentication services such as Google and enables us to provide authentication in the Registry without having to store credentials or personal information locally thus reducing the burden of operating a registry service.
 
-The internal identifier for a user will be the identity URI provided by the OpenID authority. For example, authentication via a generic Google account yields an identity URI of the form "https://www.google.com/accounts/o8/id?id=AItOawnQBYnsRksvzmoKfzHW3NX5_EVBQ7DkbhI":https://www.google.com/accounts/o8/id?id=AItOawnQBYnsRksvzmoKfzHW3NX5_EVBQ7DkbhI whereas authentication using an individuals Google profile yields a URI which resolves to the users profile page such as "https://profiles.google.com/114719444327647609228":https://profiles.google.com/114719444327647609228 .
+The internal identifier for a user will be the identity URI provided by the OpenID authority. For example, authentication via a generic Google account yields an identity URI of the form "https://www.google.com/accounts/o8/id?id=AItOawnQBYnsRksvzmoKfzHW3NX5_EVBQ7DkbhI":https://www.google.com/accounts/o8/id?id=AItOawnQBYnsRksvzmoKfzHW3NX5_EVBQ7DkbhI whereas authentication using an individual's Google profile yields a URI which resolves to the users profile page such as "https://profiles.google.com/114719444327647609228":https://profiles.google.com/114719444327647609228 .
 
-When an administrator needs to associate a role with a user we need a human readable alias. For the proof of concept we will use a human readable name for user obtained from the OpenID provider using "OpenID Attribute Exchange 1.0":http://openid.net/specs/openid-attribute-exchange-1_0.html . The precise set of name attributes available varies by provider. The proof of concept will assume attributes compatible with the "Google OpenID":https://developers.google.com/accounts/docs/OpenID attribute schema, viz. @firstname@ and @lastname@.
+When an administrator needs to associate a role with a user we need a human readable alias. For the proof of concept we will use a human readable name for the user obtained from the OpenID provider using "OpenID Attribute Exchange 1.0":http://openid.net/specs/openid-attribute-exchange-1_0.html . The precise set of name attributes available varies by provider. The proof of concept will assume attributes compatible with the "Google OpenID":https://developers.google.com/accounts/docs/OpenID attribute schema, viz. @firstname@ and @lastname@.
 
 When assigning roles is up to the granter to satisfy themselves that the identity to which they are granting role privileges corresponds to the intended real world person. For an OpenID provider which provides public access to profile information (e.g. individual Google + profile pages) this may be easy. For other providers (e.g. general Google account) then a manager may need to take additional steps. Such identity verification is out of scope of the proof of concept.
 
@@ -14,49 +12,61 @@ h2. Permissions
 
 The set of actions for which permissions can be granted or denied are:
 
-   * *Register* an item in a register
-   * *Update* an item
-   * *Status update* of an item within life-cycle constraints
-   * *Force* a status change outside the life-cycle
-   * Grant administrator role
-   * Grant register manager role
-   * Grant item maintainer role
+   * @Register@ an item in a register
+   * @Update@ an item or register metadata
+   * @StatusUpdate@ of an item within life-cycle constraints
+   * @Force@ a status change outside the life-cycle
+   * @Grant@ manager rights on a register, maintainer rights on an item
+   * @GrantAdmin@ grant full administrator role
 
-All read actions are assumed to be uniformly available. No login is required to read any part of the registry. So a separate read permission is not currently proposed.
+All except the last permission are qualified by a location. Permissions inherit down the location tree. Thus for example:
 
-Delete is not currently a separate permission because it just corresponds to a status change.
+    Register,Update:/reg
+
+allows the corresponding user to both Register and Update an /reg and any sub-register or item under /reg.
+
+All read actions are assumed to be uniformly available. No login is required to read any part of the registry. So a separate read permission is not needed.
+
+Delete is not a separate permission because it just corresponds to a status change.
 
 This permission set could be further subdivided in the future. For example, one might conceivably want to grant permission to register a simple item but not a sub-register. Or one might want to grant different permissions over different status transitions. However, for the proof of concept we have no use cases for such finer grain permissions.
 
 Note that a single API action might require multiple permissions. An API call can both register/update an item and can change its status either explicitly (in the request parameters) or implicitly (by including a @reg:status@ value on a @reg:ResisterItem@ in the payload).
 
-There will one pseudo identifier _guest_ corresponding to any access. This can used to grant 
 h2. Roles
 
 We propose to group these permissions into four roles.
 
 |_.Role name |_.Applies to |_.Permissions |
-| Administrator | Whole registry | All permissions |
-| Register manager | A specific register and its contained subtree | Register
+| Manager | A specific register and its contained subtree | Register
 Update
-Status update
-Grant item maintainer and register manager |
-| Item maintainer | A single non-register item | Update
-Grant item maintainer |
-| Experimenter | Specific register | Register
+StatusUpdate
+Grant |
+| Maintainer | A single non-register item | Update
+Grant |
+| Authorized | Specific register | Register
 Update
-Status update |
+StatusUpdate |
+| administrator | Whole registry | All permissions |
 
-The first three roles are intended to be the primary operating roles. The _experimenter_ role is designed allow relatively free access to granted to register sub-trees to allow experimentation with basic registry operation.
+The first two roles are intended to be the primary operating roles. The UI allows administration permissions (Manager or Maintainer) for a given location to be assigned to a known user. This is done via the administer tab on the item view. The tab will only be visible to authenticated users who have @Grant@ permission at that location.
 
-h2. Role/location bindings
-
-The administrator roles are global to a given Registry instance.
-
-The other roles are associated with a location in the register tree, either a Register or an individual item. Each role binding also applies to all items below the binding point in the tree. Thus an individual granted Register Manager role for the root register would have manager privileges for every register and item within the entire registry.
-
-A separate binding store is used to hold the master information which associates a location (corresponding to a RegisterItem) to set of identity x role pairs. This master binding information can be reflected into the registry metadata through use of @reg:manager@ for registers, and through a extension property for item maintainer (e.g. @reg:maintainer@). However, the registry triple store is not the master security store so that compromise of the store doesn't itself result in the ability to grant new privileges. 
+The @Authorized@ role is provided to allow open experimentation with designated areas of a registry. The registry provides an built in anonymous user (pseudo openid: @http://localhost/anon@). A manager can make a register or item open for such experimental using the "Add any" control on the "Administer" tab. This will assign the group of permissions corresponding to @Authorized@ to all registered users. This means can any user can register with the registry an immediately register, update or update the status of any item with such an open area.
 
 h2. Non-browser access
 
-API operations, other than read, will in general require an authenticated session. Custom tools can be provided for this but it is still possible to use generic command line tools. An operator would need to authenticate an OpenID session using either the registry itself or a custom tool. This would result in a session cookie which can be provided to @curl@ or other command line tools. 
+API operations, other than read, require an authenticated session. 
+
+This is problematic since OpenID requires the sign-on to take place within a browser interacting directly with the registry service. This is not possible using external tools such as @curl@ or custom UIs.
+
+We solve this by allowing an authenticated user to generate an API token, with a finite time to live, which can be used to establish an API session. This essentially generates a secure random password (which is stored salted and hashed in the credentials database) which the user can use to open an authenticated session.
+
+Two API endpoints are provided for this @/system/security/apilogin@ and @/system/security/logout@.
+
+A @POST@ to @/system/security/apilogin@ with form parameters @userid@ (set to the OpenID URI for the user) and @password@ (set to the generated password) with establish an authenticated session. The user can then use any API tool which records and transmits the session cookie. 
+
+For example:
+
+    curl -i -b cookie-jar -c cookie-jar --data "userid=https://profiles.google.com/114719444327647609228&password=307cd20902a138b90f47cfe6c6ca707c" http://ukgovld-registry.dnsalias.net/system/security/apilogin
+    curl -i  -b cookie-jar -c cookie-jar -H "Content-Type: text/turtle" -X POST --data "@test/blue.ttl" http://ukgovld-registry.dnsalias.net/def/colours
+Sessions time out after 60 minutes. The password credentials can be set to have more or less minutes to live than the sessions themselves.
