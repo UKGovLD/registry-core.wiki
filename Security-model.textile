@@ -68,5 +68,6 @@ A @POST@ to @/system/security/apilogin@ with form parameters @userid@ (set to th
 For example:
 
 bc.    curl -i -b cookie-jar -c cookie-jar --data "userid=https://profiles.google.com/114719444327647609228&password=307cd20902a138b90f47cfe6c6ca707c" http://ukgovld-registry.dnsalias.net/system/security/apilogin
-    curl -i  -b cookie-jar -c cookie-jar -H "Content-Type: text/turtle" -X POST --data "@test/blue.ttl" http://ukgovld-registry.dnsalias.net/def/colours
+   curl -i  -b cookie-jar -c cookie-jar -H "Content-Type: text/turtle" -X POST --data "@test/blue.ttl" http://ukgovld-registry.dnsalias.net/def/colours
+
 Sessions time out after 60 minutes. The password credentials can be set to have more or less minutes to live than the sessions themselves.
