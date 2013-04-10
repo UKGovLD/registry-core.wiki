@@ -72,4 +72,4 @@ bc.    curl -i -b cookie-jar -c cookie-jar --data "userid=https://profiles.googl
    ...
    curl -i -b cookie-jar -c cookie-jar http://ukgovld-registry.dnsalias.net/system/security/logout
 
-Sessions time out after 60 minutes. The password credentials can be set to have more or less minutes to live than the sessions themselves.
+Sessions time out after 30 minutes. The password credentials can be set to have more or less minutes to live than the sessions themselves.
