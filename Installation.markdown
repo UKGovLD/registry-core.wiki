@@ -1,9 +1,9 @@
 ## Contents
 
-   * [Prerequisites](#Prerequisites)
-   * [Prepare an EC2 instance](#Prepare-an-EC2-instance)
-   * [Download and install distribution](#Download-and-install-distribution)
-   * [Configure installation](#Configure-installation)
+   * [Prerequisites](#prerequisites)
+   * [Prepare an EC2 instance](#prepare-an-ec2-instance)
+   * [Download and install distribution](#download-and-install-distribution)
+   * [Configure installation](#configure-installation)
 
 ## Prerequisites
 
