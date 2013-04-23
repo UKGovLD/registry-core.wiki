@@ -1,5 +1,6 @@
 ## Contents
 
+   * <a href="#prerequisites>Prerequisites</a>
    * [Prerequisites](#prerequisites)
    * [Prepare an EC2 instance](#prepare-an-ec2-instance)
    * [Download and install distribution](#download-and-install-distribution)
@@ -138,4 +139,3 @@ to match the configured base URI for the registry instance. It is also possible 
 When the registry application starts up, if there is no RDF store then once the above root register has been created additional initial registers are loaded from the area `/var/local/registry/boot`. Each directory in the boot area corresponds to a register and should contain a `metadata.ttl` defining it. It may also contain sub-directories for sub-registers and other `*.ttl` files defining initial contents.
 
 The installation process will have created an initial set of bootstrap registers to define the system register hierarchy, do not change these unless you are sure you know what you are doing!
-
