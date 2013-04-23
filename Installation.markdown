@@ -1,11 +1,9 @@
 ## Contents
 
-   * <a href="#prerequisites">Prerequisites</a>
-   * [Prerequisites](#prerequisites)
-   * [Prepare an EC2 instance](#prepare-an-ec2-instance)
-   * [Download and install distribution](#download-and-install-distribution)
+   * [Prerequisites](Installation#prerequisites)
+   * [Prepare an EC2 instance](Installation#prepare-an-ec2-instance)
+   * [Download and install distribution](Installation#download-and-install-distribution)
    * [Configure installation](Installation#configure-installation)
-   * <a href="Installation#configure-installation">Configure installation</a>
 
 ## Prerequisites
 
