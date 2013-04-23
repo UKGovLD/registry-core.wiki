@@ -1,12 +1,12 @@
 ## Contents
 
-   * [Directory layout](#Directory-layout)
-   * [Security configuration](#Security-configuration)
-   * [Bootstrap registers](#Bootstrap-registers)
-   * [Base URI](#Base-URI)
-   * [UI templates](#UI-templates)
-   * [UI styling](#UI-styling)
-   * [General configuration](#General-configuration)
+   * [Directory layout](Configuration#Directory-layout)
+   * [Security configuration](Configuration#Security-configuration)
+   * [Bootstrap registers](Configuration#Bootstrap-registers)
+   * [Base URI](Configuration#Base-URI)
+   * [UI templates](Configuration#UI-templates)
+   * [UI styling](Configuration#UI-styling)
+   * [General configuration](Configuration#General-configuration)
 
 ## Directory layout
 
@@ -37,7 +37,7 @@ Directory or file | Purpose
 
 ## Security configuration
 
-Once the registry is running all security information is held in the database in the `userser` directory. Configuration of user permissions is then done through the user interface.
+Once the registry is running all security information is held in the database in the `userstore` directory. Configuration of user permissions is then done through the user interface.
 
 If no `userstore` database exists then it will be initialized by loading the initial user information from `config\user.ini`. If no such configuration file exists then a null one will be created.
 
@@ -47,13 +47,13 @@ The file comprises a set of declarations, one per line (lines beginning with `#`
 
 User registration entries start with the `user` keyword and take the form:
 
-```
+```text
 user  openid  "name"
 ```
 
 For example:
 
-```
+```text
 user https://profiles.google.com/1147194443288764760228 "Alice"
 ```
 
@@ -61,19 +61,19 @@ An OpenID profile for anyone with a Google account can be obtained from their pr
 
 There is a built in anonymous user with pseudo OpenID of `http://localhost/anon`. It is convenient to declare that user in the initialization file as well, so as to bind a visible name to that id. For example:
 
-```
+```text
 user http://localhost/anon "Any authenticated"
 ```
 
 The second type of declaration line is used to grant permissions to a user. These take the form:
 
-```
+```text
 openid permission
 ```
 
 For example:
 
-```
+```text
 https://myopenid      Update:/register/item
 https://myotheropenid GrantAdmin
 ```
@@ -85,4 +85,3 @@ In particular the `GrantAdmin` permission makes the user an *administrator*.
 ## UI templates
 ## UI styling
 ## General configuration
-
