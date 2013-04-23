@@ -22,9 +22,19 @@ Detailed instructions for EC2 allocation are out of scope for this guide. Key po
     * For m1.large  - amzn-ami-pv-2012.09.1.x86_64-ebs (ami-3c5f5748)	
     * For m1.medium - amzn-ami-pv-2013.03.0.x86_64-ebs (ami-44939930)
 
-h2(#ebsprepare). Optionally
+h2(#ebsprepare). Optionally configure an EBS store for holding registry contents
 
-# Optionally configure an EBS store for holding registry contents.
+The registry implementation places all of the stored data and indexes in a single place in the file system, outside of the web application itself (`/var/local/registry`). Installers may wish to host this area on a Elastic Block Store to simplify backup and migration to other instances.
+
+If this is required then allocate an EBS volume and attach it to the EC2 instance. If this volume is attached at `/dev/xvdf` then prepare it with something like:
+
+bc.    sudo mkfs.ext4 /dev/xvdf
+    sudo mkdir /mnt/ebs1
+    echo '/dev/xvdf   /mnt/ebs1   ext4    noatime,nodiratime        0   0' | sudo tee -a /etc/fstab
+    sudo mount /mnt/ebs1
+    sudo mkdir /mnt/ebs1/registry
+    sudo ln -s /mnt/ebs1/registry /var/local
+
 # Download distribution package.
 # Run installation script from distribution package.
 # Configure security and any bootstrap content.
