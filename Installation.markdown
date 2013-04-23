@@ -4,7 +4,8 @@
    * [Prerequisites](#prerequisites)
    * [Prepare an EC2 instance](#prepare-an-ec2-instance)
    * [Download and install distribution](#download-and-install-distribution)
-   * [Configure installation](#configure-installation)
+   * [Configure installation](Installation#configure-installation)
+   * <a href="Installation#configure-installation">Configure installation</a>
 
 ## Prerequisites
 
