@@ -47,7 +47,7 @@ The registry distribution is provided via an S3 download and contains both the a
 ```
 curl -O http://ukgovld-registry.s3.amazonaws.com/distribution/ukl-registry-0.0.1-SNAPSHOT-dist.tar.gz
 tar xzvf ukl-registry-0.0.1-SNAPSHOT-dist.tar.gz 
-cd ukl-registry-0.0.1-SNAPSHOT-dist.tar.gz/install
+cd ukl-registry-0.0.1-SNAPSHOT/install
 ```
 
 To install the registry implementation, along with the dependent software run:
@@ -58,8 +58,8 @@ sudo ./prepare.sh
 
 This script is only directly suitable for use on the above AMI configurations. Other Linux systems may differ on where packages are installed and it should be reviewed before use on any other platform. The script:
 
-   * Installs nginx, configures log ration for it and adjusts its configuration to include dynamically generated configuration files from `/var/local/registry`.
-   * Installs java 1.7 and configures it to be the default java for use.
+   * Installs nginx, configures log rotation for it and adjusts its configuration to include dynamically generated configuration files from `/var/local/registry`.
+   * Installs java 1.7 and configures it to be the default java.
    * Installs Apache Tomcat 7.
    * Ensures the `/var/local/registry` area is owned by the tomcat user and creates an empty `/var/local/registry/ui` directory ready for bootstrapping.
    * Adds sudo permissions to enable both tomcat and ec2-user users to run a script which will dynamically reconfigure a running nginx instance.
@@ -102,7 +102,7 @@ The last step being an optional check to verify the registry is restarting corre
 
 ### Configure an adminstrator
 
-If there is no security database present the the registry will build one, initializing it from the file `/var/local/registry/config/user.ini`. The installation process will have created initial version of this file with comments lines describing the file format. To add an adminstrator then you need to add a minimum of two lines to this file, one to register the user and one to grant them suitable permissions. For example:
+If there is no security database present the the registry will build one, initializing it from the file `/var/local/registry/config/user.ini`. The installation process will have created an initial version of this file with comment lines describing the file format. To add an adminstrator then you need to add a minimum of two lines to this file, one to register the user and one to grant them suitable permissions. For example:
 
 ```
 user https://profiles.google.com/1147194443288764760228 "Alice"
@@ -111,7 +111,7 @@ user http://localhost/anon "Any authenticated"
 https://profiles.google.com/1147194443288764760228 GrantAdmin
 ```
 
-An OpenID profile for anyone with a Google can be obtained from their profile or Google-plus home page and copying the long number from there into the above URL pattern.
+An OpenID profile for anyone with a Google account can be obtained from their profile or Google-plus home page and copying the long number from there into the above URL pattern.
 
 Note that the declaration of the anonymous user was created by the installation process and should be left in place.
 
