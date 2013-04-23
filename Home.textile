@@ -13,6 +13,14 @@ These pages describing the principles, design and api for the registry service. 
 * [[Security model]]
 * [[FAQ]]
 
+h2. Deployment and operation notes
+
+A proof-of-concept implementation of the linked data registry is provided in this github repository. The following links provide some guides to installing and operating the POC release.
+
+* [[Installation]]
+* [[Configuration]]
+* [[Operation]]
+
 h2. Background
 
 h4. Notes on registry APIs
