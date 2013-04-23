@@ -82,7 +82,7 @@ In particular the `GrantAdmin` permission makes the user an *administrator*.
 
 Thus a minimal `user.ini` configuration looks something like:
 
-```
+```text
 user https://profiles.google.com/1147194443288764760228 "Alice"
 user http://localhost/anon "Any authenticated"
 https://profiles.google.com/1147194443288764760228 GrantAdmin
