@@ -1,6 +1,6 @@
-## Contents
+Notes on common administration tasks for an installed registry instance. See [Installation](Installation) for how to install an instance and perform the initial configuration.
 
-Notes on common administration tasks for an installed registry instance. See [Installation] for how to install an instance and perform the initial configuration.
+## Contents
 
    * [Starting the registry service](Operation#starting-the-registry-service)
    * [Stopping the registry service](Operation#stopping-the-registry-service)
