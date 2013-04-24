@@ -126,7 +126,7 @@ Secondly, the initial bootstrap RDF for the root register must be consistent wit
 
 ## General configuration
 
-The registry software is configured through a single file `config/services.conf`. This file uses the Java <a href="http://docs.oracle.com/javase/7/docs/api/java/util/Properties.html#load(java.io.Reader)">Properties</a> format. The file is used to configure a series of software components which together make up the registry. It is possible to provide alternative implementations of some of these components and configure them through this file. The configuration is a series of blocks, one for each component, which of the form:
+The registry software is configured through a single file `config/services.conf`. This file uses the Java <a href="http://docs.oracle.com/javase/7/docs/api/java/util/Properties.html#load(java.io.Reader)">Properties</a> format. The file is used to configure a series of software components which together make up the registry. It is possible to provide alternative implementations of some of these components and configure them through this file. The configuration is a series of blocks, one for each component, which take the form:
 
 ```text
 component       = qualified.name.of.class
@@ -137,9 +137,9 @@ component.propN = valueN
 
 In most cases the name of the component is arbitrary, when one component depends on another an explicit parameter setting is used to give the name of the dependent component to use.
 
-The parameter string `${webapp}` and be used in configuration values will be expanded with the location of the running registry application.
+The parameter string `${webapp}` and be used in configuration values and will be expanded with the location of the running registry application.
 
-In normal use very few of these parameters should be need customization so will only summarize the key ones.
+In normal use very few of these parameters should need customization, so  we will only summarize the key ones.
 
 ### registry
 
@@ -195,17 +195,17 @@ Component used to manage forwarding/proxy configurations. This will handle redir
 Key property | Meaning
 -------------|--------
 proxyConfDir | Directory where nginx proxy scripts will be written.
-proxyRestrartScript | Shell script which will be used to cause nginx to reconsult the configuration scripts.
+proxyRestartScript | Shell script which will be used to cause nginx to reconsult the configuration scripts.
 
 ## Logging
 
 Logging of accesses to the registry is done by the nginx front end proxy. See the [nginx configuration documentation](http://wiki.nginx.org/Configuration).
 
-In addition all requests that reach the registry itself will be logged. For requests from authenticated users the user name and their OpenID will be included for other requests the originating IP address is (should be, when that's fixed!) recorded. This log will also include messages from internal software components. The registry logging is configured by log4j.properties within the registry application itself. Current this will log to file (`log/registry.log`) and to standard output (which means it will be captured by the velocity logging).
+In addition all requests that reach the registry itself will be logged. For requests from authenticated users the user name and their OpenID will be included, for other requests the originating IP address is (should be, when that's fixed!) recorded. This log will also include messages from internal software components. The registry logging is configured by `log4j.properties` within the registry application itself. Currently this will log to file (`log/registry.log`) and to standard output (which means it will be captured by the velocity logging).
 
 ## UI templates
 
-The html styling for an registry pages requested in `text/html` format is handling by the velocity templating system. The builtin registry UI is implemented using these templates. The templates are all stored in the `templates/` directory within the operating area. As usual, if this area does not exist at registry start up time then one will created containing the default templates.
+The html styling for an registry pages requested in `text/html` format is handling by the velocity templating system. The builtin registry UI is implemented using these templates. The templates are all stored in the `templates/` directory within the operating area. As usual, if this area does not exist at registry start up time then one will be created containing the default templates.
 
 The key templates for customization are:
 
@@ -217,9 +217,10 @@ Template | Use
 `footer.vm` | Included in all top level templates to provide the running foot, load all required javascript libraries and close the HTML page.
 `root.vm` | Called by the main.vm to render the home page of the registry (root register).
 
-In addition the calls to `main.vm` from the registry itself, requests to the `/ui` area of the registry are handled specially. They can either directly invoke a UI template or are served as files to provide the style sheets, images and javascript libraries needed for the UI.
+In addition to the calls of `main.vm` from the registry itself, requests to the `/ui` area of the registry are handled specially. They can either directly invoke a UI template or are served as files to provide the style sheets, images and javascript libraries needed for the UI.
 
 Request URI | Action
+---|---
 `/ui/template` | If a template called `template.vm` exists then it will be used to render the response, examples include `about.vm` and `login.vm`.
 `/ui/*` | All other requests fall through to the underlying Tomcat engine, which in turn serves these files from the `ui/` directory in the operating area. 
 
