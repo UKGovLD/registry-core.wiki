@@ -22,7 +22,7 @@ or
 sudo service tomcat7 restart
 ```
 
-To see the start of log messages to check for any issues use:
+Look at the start-up log messages to check for any issues:
 
 ```text
 sudo tail -f /var/log/tomcat7/catalina.out
