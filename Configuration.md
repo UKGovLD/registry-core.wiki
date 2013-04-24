@@ -224,5 +224,5 @@ Request URI | Action
 `/ui/template` | If a template called `template.vm` exists then it will be used to render the response, examples include `about.vm` and `login.vm`.
 `/ui/*` | All other requests fall through to the underlying Tomcat engine, which in turn serves these files from the `ui/` directory in the operating area. 
 
-Configuring the document base from which Tomcat will serve the plain UI files is currently done by setting an alias in a `META-INF/context.xml` file in the web app itself. The configuration of aliases is Tomcat specific so that switching to a different application server would require some modifications to the web app.
+Configuring the document base from which Tomcat will serve the plain UI files is currently done by setting an alias in a `META-INF/context.xml` file in the web app itself. The configuration of aliases is Tomcat specific so that switching to a different application server would require some minor modifications to the web app.
 
