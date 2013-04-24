@@ -126,7 +126,7 @@ Secondly, the initial bootstrap RDF for the root register must be consistent wit
 
 ## General configuration
 
-The registry software is configured through a single file `config/services.conf`. This file uses the Java a href="http://docs.oracle.com/javase/7/docs/api/java/util/Properties.html#load(java.io.Reader)">Properties</a> format. The file is used to configure a series of software components which together make up the registry. It is possible to provide alternative implementations of some of these components and configure them through this file. The configuration is a series of blocks, one for each component, which of the form:
+The registry software is configured through a single file `config/services.conf`. This file uses the Java <a href="http://docs.oracle.com/javase/7/docs/api/java/util/Properties.html#load(java.io.Reader)">Properties</a> format. The file is used to configure a series of software components which together make up the registry. It is possible to provide alternative implementations of some of these components and configure them through this file. The configuration is a series of blocks, one for each component, which of the form:
 
 ```text
 component       = qualified.name.of.class
