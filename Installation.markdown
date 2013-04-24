@@ -25,13 +25,13 @@ Detailed instructions for EC2 allocation are out of scope for this guide. Key po
     * For m1.large  - amzn-ami-pv-2012.09.1.x86_64-ebs (ami-3c5f5748)	
     * For m1.medium - amzn-ami-pv-2013.03.0.x86_64-ebs (ami-44939930)
 
-## Optionally configure an EBS store for holding registry contents
+### Optionally configure an EBS store for holding registry contents
 
 The registry implementation places all of the stored data and indexes in a single place in the file system, outside of the web application itself (`/var/local/registry`). Installers may wish to host this area on a Elastic Block Store to simplify backup and migration to other instances.
 
 If this is required then allocate an EBS volume and attach it to the EC2 instance. If this volume is attached at `/dev/xvdf` then prepare it with something like:
 
-```shell
+```text
 sudo mkfs.ext4 /dev/xvdf
 sudo mkdir /mnt/ebs1
 echo '/dev/xvdf   /mnt/ebs1   ext4    noatime,nodiratime        0   0' | sudo tee -a /etc/fstab
@@ -44,7 +44,7 @@ sudo ln -s /mnt/ebs1/registry /var/local
 
 The registry distribution is provided via an S3 download and contains both the application war file and a configuration script to initialize a new EC2 instance. To download and unpack it use:
 
-```
+```text
 curl -O http://ukgovld-registry.s3.amazonaws.com/distribution/ukl-registry-0.0.1-SNAPSHOT-dist.tar.gz
 tar xzvf ukl-registry-0.0.1-SNAPSHOT-dist.tar.gz 
 cd ukl-registry-0.0.1-SNAPSHOT/install
@@ -52,7 +52,7 @@ cd ukl-registry-0.0.1-SNAPSHOT/install
 
 To install the registry implementation, along with the dependent software run:
 
-```
+```text
 sudo ./prepare.sh
 ```
 
@@ -67,7 +67,7 @@ This script is only directly suitable for use on the above AMI configurations. O
 
 Once the installation script completes, if successful, the process of tomcat unpacking the registry web app and it bootstraping the registry root file area can be watched using:
 
-```
+```text
 sudo tail -f /var/log/tomcat7/catalina.out
 ```
 
@@ -85,15 +85,15 @@ The most likely configuration tasks after initial installation are:
 
 The safest way to do this is:
 
-```
+```text
 sudo service tomcat7 stop
 cd /var/local/registry/
 sudo rm -rf store index userstore
-
 ```
+
 Modify the configuration files as discussed below then:
 
-```
+```text
 sudo service tomcat7 start
 sudo tail -f /var/log/tomcat7/catalina.out
 ```
@@ -104,7 +104,7 @@ The last step being an optional check to verify the registry is restarting corre
 
 If there is no security database present the the registry will build one, initializing it from the file `/var/local/registry/config/user.ini`. The installation process will have created an initial version of this file with comment lines describing the file format. To add an adminstrator then you need to add a minimum of two lines to this file, one to register the user and one to grant them suitable permissions. For example:
 
-```
+```text
 user https://profiles.google.com/1147194443288764760228 "Alice"
 user http://localhost/anon "Any authenticated"
 
@@ -121,13 +121,13 @@ This must be set in two places.
 
 The software configuration is set in the file `/var/local/registry/config/services.conf`. Change the following line to give a suitable base URI:
 
-```
+```text
 registry.baseURI     = http://ukgovld-registry.dnsalias.net/
 ```
 
 In addition when a registry instance starts up with no data then an initial root register must be created. This is done by loading the file  `/var/local/registry/config/root-register.ttl`. The minimum change is to edit the line:
 
-```
+```text
 @base <http://ukgovld-registry.dnsalias.net/> .
 ```
 
