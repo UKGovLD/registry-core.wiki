@@ -46,6 +46,12 @@ To force it to reconsult the configuration information use:
 /var/local/registry/proxy-conf.sh
 ```
 
+The service can be completely restarted using:
+
+```text
+sudo service nginx restart
+```
+
 This is also useful if a general software update has updated the nginx software but not restarted the running instance.
 
 ## Updating the registry software
