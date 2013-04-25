@@ -226,3 +226,15 @@ Request URI | Action
 
 Configuring the document base from which Tomcat will serve the plain UI files is currently done by setting an alias in a `META-INF/context.xml` file in the web app itself. The configuration of aliases is Tomcat specific so that switching to a different application server would require some minor modifications to the web app.
 
+### Template bindings
+
+When a velocity template is invoked the following environment variables will be bound
+
+Variable | Bound to | Instance of
+---|---|---
+$uri | The relative path of the resource being requested | String
+$registry | The Registry object, access configuration info and invoke API operations from here | com.epimorphics.registry.core.Registry
+$subject | The security subject, can test if the user is authenticated and check permissions | org.apache.shiro.subject.Subject
+$requestor | Name of the person making the current request | String
+$request | The incoming HTTP request | javax.servlet.http.HttpServletRequest
+$language | The language code for the user's locale | String
