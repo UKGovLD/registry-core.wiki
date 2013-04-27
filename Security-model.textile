@@ -89,7 +89,7 @@ The details of the security API are implementation dependent. The API provided b
 | POST @/system/security/ungrant@ | Remove all permissions that a user has over the given uri | @user@ user's OpenID <br /> @path@ the uri to which to grant access | Redirect to uri |
 | POST @/system/security/createpassword@ | Generate an authenticated password for API access | @minstolive@ lifetime for the password | Rendered text/html display of the generated credentials |
 | GET @/system/security/listadmins@ | List all users with administrator permissions | | Rendered text/html list of amins |
-| POST @/system/security/setrole@ | Set or remove administrator permissions for a user | @id@ the OpenID of the user <br /> @role@ The role to grant, "administrator" or "" | | Redirect to @/ui/admin@ |
+| POST @/system/security/setrole@ | Set or remove administrator permissions for a user | @id@ the OpenID of the user <br /> @role@ The role to grant, "administrator" or "" | Redirect to @/ui/admin@ |
 
 
 Parameters are passed to these calls as a form parameters in a POST body of type @application/x-www-form-urlencoded@.
