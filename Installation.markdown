@@ -73,6 +73,8 @@ sudo tail -f /var/log/tomcat7/catalina.out
 
 When the web app is running then visit the machine from a web browser to confirm that an empty registry instance has been created.
 
+Finally verify that the installation has correctly set execute permissions on the file `/var/local/registry/proxy-conf.sh`. If this file is not installed and executable then the proxy configurations will fail.
+
 ## Configure installation
 
 For full information on how the running registry application is structured and how to configure it see [[Configuration]].
