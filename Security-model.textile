@@ -73,3 +73,26 @@ bc.    curl -i -b cookie-jar -c cookie-jar --data "userid=https://profiles.googl
    curl -i -b cookie-jar -c cookie-jar http://ukgovld-registry.dnsalias.net/system/security/logout
 
 Sessions time out after 30 minutes. The password credentials can be set to have more or less minutes to live than the sessions themselves.
+
+h2. Security API
+
+The details of the security API are implementation dependent. The API provided by the POC implementation is summarized below. 
+
+|_.API |_.Purpose |_.Parameters |_.Return|
+| POST @/system/security/login@ | Login via a registered OpenID | @provider@ the OpenID provider to use <br /> @return@ the URL within the registry to return to after login | Redirects to the return URL |
+| POST @/system/security/register@ | Register an OpenID and login with it | @provider@ the OpenID provider to use <br /> @return@ the URL within the registry to return to after login | Redirects to the return URL |
+| POST @/system/security/logout@ | Logout of the current authenticated session | | Redirects to / |
+| POST @/system/security/apilogin@ | Login using a generated password. | @userid@ the OpenID of the user <br /> @password@ the authentication password. | 200 |
+| GET @/system/security/username@ | Return the name of the current authenticated user. Used for testing. | | User name as text/plain |
+| GET @/system/security/listusers@ | List users to whom you could grant permissions | @query@ partial user name to filter possible users <br /> @uri@ the uri to which to grant access <br /> @grant@ the permissions to be granted | Rendered text/html listing users |
+| POST @/system/security/grant@ | Grant permissions to a user | @user@ user's OpenID <br /> @path@ the uri to which to grant access <br /> @grant@ the permissions to be granted | Redirect to uri |
+| POST @/system/security/ungrant@ | Remove all permissions that a user has over the given uri | @user@ user's OpenID <br /> @path@ the uri to which to grant access | Redirect to uri |
+| POST @/system/security/createpassword@ | Generate an authenticated password for API access | @minstolive@ lifetime for the password | Rendered text/html display of the generated credentials |
+| GET @/system/security/listadmins@ | List all users with administrator permissions | | Rendered text/html list of amins |
+| POST @/system/security/setrole@ | Set or remove administrator permissions for a user | @id@ the OpenID of the user <br /> @role@ | The role to grant, "administrator" or "" |
+
+
+Parameters are passed to these calls as a form parameters in a POST body of type @application/x-www-form-urlencoded@.
+
+
+
