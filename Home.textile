@@ -11,6 +11,7 @@ These pages describing the principles, design and api for the registry service. 
 * [[API]]
 * [[Conceptual architecture]]
 * [[Security model]]
+* [[Extensions]]
 * [[FAQ]]
 
 h2. Deployment and operation notes
