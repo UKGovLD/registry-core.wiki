@@ -4,6 +4,7 @@ These notes cover additional features that are not yet part of the API specifica
 
    * [Graph registration](Extensions#graph-registration)
    * [Graph annotation](Extensions#graph-annotation)
+   * [Dataset Registration](Extensions#dataset-registration)
 
 ## Graph registration
 
@@ -34,3 +35,15 @@ The annotation request stores the RDF payload as in a graph whose name matches t
 </register/_item> a reg:RegisterItem;
     eg:annotationGraph </register/_item?annotation=graphname> .
 ```
+
+## Dataset registration
+
+The VoID description of an (external) dataset can be registered just like any other reference entity.
+
+The registry provides additional experimental support for browsing of datasets.
+
+1. A top level data set search page provides faceted browsing of all registered `void:Dataset` instances, breaking entries down by type (`reg:itemClass`) and category (`reg:category`). In principle additional filtering by spatial coverage or other metadata could be included.
+1. When viewing a `void:Dataset` a special default _view_ is provided which highlights the key VoID metadata and shows links to sub sets and incoming/outgoing link sets.
+1. From the view of a `void:Dataset`, or a result on the dataset search page, a graphical browse option is provided. This allows a graph of data set interconnections to be incrementally created from a starting data set. Each data set displayed graph provides buttons to show incoming or outgoing links, to remove the data set from the graph view or to jump back to the normal registry view of the dataset. _TODO screenshot_
+
+The latter two facilities depend on description of link sets associated with the void description to also be registered. This can be done using the above annotation facility. The data set registration itself should be an entity corresponding to the `void:Dataset` resource itself. Then a fuller void description including associated resources such as `void:Linkset`s can recorded as an annotation graph of name `void`. In order to support directionality of link sets (which is not part of void itself) an addition property of `void:Linkset` is recognized - `reg:sourceDataset` - which indicates which of the `void:target` data sets acts as the subject of the linking predicate.
