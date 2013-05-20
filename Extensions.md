@@ -4,6 +4,7 @@ These notes cover additional features that are not yet part of the API specifica
 
    * [Graph registration](Extensions#graph-registration)
    * [Graph annotation](Extensions#graph-annotation)
+   * [Typed templates](Extensions#typed-templates)
    * [Dataset Registration](Extensions#dataset-registration)
 
 ## Graph registration
@@ -35,6 +36,28 @@ The annotation request stores the RDF payload as in a graph whose name matches t
 </register/_item> a reg:RegisterItem;
     eg:annotationGraph </register/_item?annotation=graphname> .
 ```
+## Typed templates
+
+By default when a registered item is viewed the default tab shows the RDF properties of the entity as a table of property/value pairs. Other tabs show the item metadata and the history of changes to the item.
+
+To support customizable views of particular entity types, such as VoID data sets (see below) an experimental system of _typed templates_ is provided.
+
+A new system register `/system/typed-templates` holds the list of registered templates. Each registered template provides a description of a single template comprising an RDF type which can trigger it, the name of a Velocity template which will perform the rendering and a priority. For example:
+
+```text
+@prefix ui:   <http://purl.org/linked-data/registry-ui#> .
+
+<concept-scheme> a ui:Template;
+    rdfs:label "concept scheme template";
+    ui:template "concept-scheme-render.vm";
+    ui:templatePriority 50;
+    ui:type skos:ConceptScheme;
+    .
+```
+
+Items often have several different types, which may mean that multiple typed templates can match. The matching template with the highest priority number will be used.
+
+The template itself cannot be dynamically uploaded the registry remotely, for security and stability reasons. A registry instance can configure the file system area in which templates are stored and can provide separate facilities for dynamically adding template files to this area if such facility is desired.
 
 ## Dataset registration
 
@@ -42,8 +65,10 @@ The VoID description of an (external) dataset can be registered just like any ot
 
 The registry provides additional experimental support for browsing of datasets.
 
-1. A top level data set search page provides faceted browsing of all registered `void:Dataset` instances, breaking entries down by type (`reg:itemClass`) and category (`reg:category`). In principle additional filtering by spatial coverage or other metadata could be included.
+1. A top level data set search page provides faceted browsing of all registered `void:Dataset` instances, breaking entries down by type (`reg:itemClass`) and category (`reg:category`). In principle additional filtering by spatial coverage or other metadata could be developed.
 1. When viewing a `void:Dataset` a special default _view_ is provided which highlights the key VoID metadata and shows links to sub sets and incoming/outgoing link sets.
-1. From the view of a `void:Dataset`, or a result on the dataset search page, a graphical browse option is provided. This allows a graph of data set interconnections to be incrementally created from a starting data set. Each data set displayed graph provides buttons to show incoming or outgoing links, to remove the data set from the graph view or to jump back to the normal registry view of the dataset. _TODO screenshot_
+1. From the view of a `void:Dataset`, or a result on the dataset search page, a graphical browse option is provided. This allows a graph of data set interconnections to be incrementally created from a starting data set. Each data set displayed graph provides buttons to show incoming or outgoing links, to remove the data set from the graph view or to jump back to the normal registry view of the dataset. 
+
+_TODO screenshot_
 
 The latter two facilities depend on description of link sets associated with the void description to also be registered. This can be done using the above annotation facility. The data set registration itself should be an entity corresponding to the `void:Dataset` resource itself. Then a fuller void description including associated resources such as `void:Linkset`s can recorded as an annotation graph of name `void`. In order to support directionality of link sets (which is not part of void itself) an addition property of `void:Linkset` is recognized - `reg:sourceDataset` - which indicates which of the `void:target` data sets acts as the subject of the linking predicate.
