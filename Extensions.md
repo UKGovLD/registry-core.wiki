@@ -67,7 +67,7 @@ The registry provides additional experimental support for browsing of datasets.
 
 1. A top level data set search page provides faceted browsing of all registered `void:Dataset` instances, breaking entries down by type (`reg:itemClass`) and category (`reg:category`). In principle additional filtering by spatial coverage or other metadata could be developed.
 1. When viewing a `void:Dataset` a special default _view_ is provided which highlights the key VoID metadata and shows links to sub sets and incoming/outgoing link sets.
-1. From the view of a `void:Dataset`, or a result on the dataset search page, a graphical browse option is provided. This allows a graph of data set interconnections to be incrementally created from a starting data set. Each data set displayed graph provides buttons to show incoming or outgoing links, to remove the data set from the graph view or to jump back to the normal registry view of the dataset. 
+1. From the view of a `void:Dataset`, or a result on the dataset search page, a graphical browse option is provided. This allows a graph of data set interconnections to be incrementally created from a starting data set. Each data set displayed on the graph visualization provides buttons to show incoming or outgoing links, to remove the data set from the graph view or to jump back to the normal registry view of the dataset. 
 
 ![Screen shot of explorer](https://github.com/der/ukl-registry-poc/wiki/images/ds-explore.png)
 
