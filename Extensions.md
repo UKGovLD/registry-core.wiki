@@ -21,7 +21,7 @@ If the item correspond to the entity URI does not exist then this is treated as 
 
 ## Graph annotation
 
-A related but distinct situation occurs when we wish to annotate an item which some complex derived metadata which cannot be treated as simple properties of the item. An example is the results of a deep analysis of a registered dataset.
+A related but distinct situation occurs when we wish to annotate an item with some complex derived metadata which cannot be treated as simple properties of the item. An example is the results of a deep analysis of a registered dataset.
 
 This is supported though the ability to annotate a registered item with a graph of data.
 
