@@ -34,7 +34,7 @@ The annotation request stores the RDF payload as in a graph whose name matches t
 
 ```text
 </register/_item> a reg:RegisterItem;
-    eg:annotationGraph </register/_item?annotation=graphname> .
+    reg:annotationGraph </register/_item?annotation=graphname> .
 ```
 ## Typed templates
 
