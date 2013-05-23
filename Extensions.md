@@ -72,3 +72,13 @@ The registry provides additional experimental support for browsing of datasets.
 ![Screen shot of explorer](https://github.com/der/ukl-registry-poc/wiki/images/ds-explore.png)
 
 The latter two facilities depend on description of link sets associated with the void description to also be registered. This can be done using the above annotation facility. The data set registration itself should be an entity corresponding to the `void:Dataset` resource itself. Then a fuller void description including associated resources such as `void:Linkset`s can recorded as an annotation graph of name `void`. In order to support directionality of link sets (which is not part of void itself) an addition property of `void:Linkset` is recognized - `reg:sourceDataset` - which indicates which of the `void:target` data sets acts as the subject of the linking predicate.
+
+## Messaging and notification
+
+The conceptual design of the UKGovLD Registry includes the idea that a change may trigger some external agent to analyse the registry contents in the context of the change (e.g. identifying new linksets when a dataset is registered and adding the appropriate annotations, or maintaining SKOS broader or narrower relationships between Concepts etc.). Alternatively, changes may be captured and replayed in read-only mirror copies of the register within a distributed deployment.
+
+To meet this requirement, an internal messaging service has been implemented.
+
+Any command which involves a change of state (Register, Update, StatusUpdate, Annotate) notifies the message service. It passes the details of the command (the target URI, operation done, including for the registration command the RDF payload). These are packaged up into a Message object, a copy of which is broadcast to all registered listeners.
+
+The messaging service is currently an internal layer so a message and listener are both java classes and only code in the same VM (indeed same classloader) that can be a listener. Future plans are to plug in a relay service which can then relay a serialized version of the command message to an external publish/subscribe messaging service. Message protocols such as [STOMP](http://en.wikipedia.org/wiki/Streaming_Text_Oriented_Messaging_Protocol) [1] (which are defined "on the wire" and has a very broad range of clients) appear to be good options, although Atom type feeds are also under consideration.
