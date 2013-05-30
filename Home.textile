@@ -2,6 +2,8 @@ h2. UKGovLD Registry
 
 Welcome. This wiki describes the design and proof-of-concept implementation of a Linked Data Registry service.
 
+This work is run under the auspices of the "UKGovLD":http://data.gov.uk/linked-data/UKGovLD delivery team.
+
 h2. Design notes
 
 These pages describing the principles, design and api for the registry service. They are not, yet, structured as formal specification documents. All embedded RDF examples are given using "Turtle":http://www.w3.org/TR/turtle/ syntax.
@@ -33,4 +35,3 @@ h4. Notes on registry APIs
 h2. Work in progress
 
 * [[Memos to selves]]
-
