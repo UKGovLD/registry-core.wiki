@@ -2,7 +2,7 @@ h2. UKGovLD Registry
 
 Welcome. This wiki describes the design and proof-of-concept implementation of a Linked Data Registry service.
 
-This work is run under the auspices of the "UKGovLD":http://data.gov.uk/linked-data/UKGovLD delivery team.
+This work is run under the auspices of the "UKGovLD":http://data.gov.uk/linked-data/UKGovLD delivery team. See also [[Project Governance]].
 
 h2. Design notes
 
