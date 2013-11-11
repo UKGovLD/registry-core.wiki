@@ -16,7 +16,7 @@ Runtime information such as the internal triple store and record of uploaded fil
 
 Logging information is in `/var/log`. Most logging information recorded as part of the web app container and so appears in `/var/log/tomcat7/catalina.out`. There is a separate log file for the velocity template engine which appears in `/var/log/ldregistry-velocity.log`.
 
-Note that this is a change from the proof-of-concept implementation which use `/var/local/registry` for everything which does not follow linux file system layout conventions. Arguably the configuation information should be accessible in `/etc/ldregistry`, a deployment could use symbolic links to achive this. The use if `ldregistry` rather than `registry` is a prefix is to disambiguate against other registry-like software.
+Note that this is a change from the proof-of-concept implementation which used `/var/local/registry` for everything. That does not follow linux file system layout conventions. Arguably the configuation information should be accessible in `/etc/ldregistry`, a deployment could use symbolic links to achive this. The use of `ldregistry` rather than `registry` is a prefix is to disambiguate against other registry-like software.
 
 When a registry instance first starts up then each area of the configuration directory will be initialized if it does not exist. The only exception to this is that, for technical reasons with the Tomcat context definition, an empty `ui/` directory should exist for successful start-up.
 
@@ -30,12 +30,12 @@ Directory or file | Purpose
 `config/root-register.ttl` | RDF file describing the root register, used during bootstrapping only. 
 `config/services.conf` | Configuration parameters for the software, defines the set of service components that make up the registry and provides configuration parameters for them.
 `config/user.ini` | Initialization for the security database, provides OpenIDs and grant information for initial users. Not consulted once the userstore database exists.
-`index/` | Lucene free text index for the registry content.
 `proxy-conf.sh` | Script used to trigger the nginx proxy to reconsult configuration information, should be set to be sudo executable by the tomcat user.
 `templates/` | Set of templates defining the built in UI, written in Apache Velocity.
 `ui/` | Resources (CSS, image and javascript files) which should be served from the /ui path of the registry URL.
 
 The default layout of `/var/opt/ldregistry` is summarized below:
+
 Directory or file | Purpose
 ----|------|----
 `index/` | Lucene free text index for the registry content.
