@@ -25,4 +25,3 @@ For details on the design of the registry including the web API and the security
    * move to FHS compliant file layout
    * move deployment, UI and bootstrap to per-deployment repositories
    * refactor StoreAPI to simplfy and enable reuse of separate functions (e.g. versioning)
-
