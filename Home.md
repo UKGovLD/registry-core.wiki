@@ -12,16 +12,22 @@ For details on the design of the registry including the web API and the security
 
 ## Deployment and operation
 
-**N.B.** The directory layout and deployment machinery is under revision. The following links are out of date and will be updated when the changes have settled:
+**N.B.** The directory layout and deployment machinery is under revision. The following links may be out of date and will be updated when the changes have settled:
 
+   * [[Build]]
    * [[Installation]]
    * [[Configuration]]
    * [[Operation]]
 
 ## Changes
 
+### Completed
+   * move to FHS compliant file layout
+
 ### Planned
 
-   * move to FHS compliant file layout
    * move deployment, UI and bootstrap to per-deployment repositories
    * refactor StoreAPI to simplfy and enable reuse of separate functions (e.g. versioning)
+   * improved base UI
+   * additional backup and replay support
+   * ? notifications and message bus
