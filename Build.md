@@ -1,6 +1,6 @@
 ##  Building
 
-The implementation is build using Maven:
+The implementation is built using Maven:
 
     mvn clean package
 
