@@ -23,11 +23,10 @@ For details on the design of the registry including the web API and the security
 
 ### Completed
    * move to FHS compliant file layout
+   * move deployment, UI and bootstrap to per-deployment repositories
 
 ### Planned
-
-   * move deployment, UI and bootstrap to per-deployment repositories
-   * refactor StoreAPI to simplfy and enable reuse of separate functions (e.g. versioning)
+   * refactor StoreAPI to simplify and enable reuse of separate functions (e.g. versioning)
    * improved base UI
    * additional backup and replay support
    * ? notifications and message bus
