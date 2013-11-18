@@ -31,3 +31,4 @@ For details on the design of the registry including the web API and the security
    * improved base UI
    * additional backup and replay support
    * ? notifications and message bus
+   * improved edit forms (required/optional marker, guidance for forward code, drop downs, add human readable prop ...)
