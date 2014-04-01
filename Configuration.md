@@ -162,6 +162,7 @@ log | Area used for recording registration/update payloads.
 bootSpec | A sequence of possible locations for the bootstrap root register, tried in order.
 systemBoot | The location of the boot areas for loading system and other registers.
 store, forwarder, userStore | References to the other required components
+backupDir | Directory where snapshot backups of the repository dataset will be saved
 
 ### velocity
 
