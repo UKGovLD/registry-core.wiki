@@ -63,16 +63,26 @@ user  openid  "name"
 For example:
 
 ```text
-user https://profiles.google.com/1147194443288764760228 "Alice"
+user https://me.yahoo.com/a/rb93y8N72dK9HoXHwgNqBKlikg-- "Alice"
 ```
 
-An OpenID profile for anyone with a Google account can be obtained from their profile or Google-plus home page and copying the long number from there into the above URL pattern. A general Google login generates an OpenID which depends on the requesting web site as well as the user. To determine the ID in that case start the bootstrap registry, register the target user and note the resulting OpenID, then shutdown the registry and modify the initialization file accordingly.
+Each OpenID provider has a different means of obtaining a user-specific OpenID. For example Yahoo! allows creation of an OpenID through http://openid.yahoo.com/ from which a user can determine (or create) an OpenID identity. For a list of OpenID providers and advice on delegation see http://subfictional.com/2014/07/03/some-openid-providers/
+
+A variant on this declaration is to specify a password for the user as a final entry on the user line:
+
+```text
+user dave@epimorphics.cm "Dave" foobar
+```
+
+In this case the user identity can be any sufficiently unique string, such as an email address, and need not be an OpenID URL (though it can be).
 
 There is a built in anonymous user with pseudo OpenID of `http://localhost/anon`. It is convenient to declare that user in the initialization file as well, so as to bind a visible name to that id. For example:
 
 ```text
 user http://localhost/anon "Any authenticated"
 ```
+
+
 
 The second type of declaration line is used to grant permissions to a user. These take the form:
 
@@ -92,7 +102,7 @@ In particular the `GrantAdmin` permission makes the user an *administrator*.
 Thus a minimal `user.ini` configuration looks something like:
 
 ```text
-user https://profiles.google.com/1147194443288764760228 "Alice"
+user https://profiles.google.com/1147194443288764760228 "Alice" changeme
 user http://localhost/anon "Any authenticated"
 https://profiles.google.com/1147194443288764760228 GrantAdmin
 ```
