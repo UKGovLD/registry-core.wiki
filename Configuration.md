@@ -115,6 +115,8 @@ To use OpenID Connect the registry instance must be configured with ID credentia
     ldregistry.client-secret = 
     ldregistry.usehttps = true
 
+The `usehttps` field forces redirection to https for requests after successful authentication and back to https after logout when https is not being used by default for all requests.
+
 Obtaining client credentials is provider specific.
 
 To use Google OAuth and identities provided by Google Plus then the steps are:
