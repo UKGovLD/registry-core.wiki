@@ -1,19 +1,19 @@
 h2. Authentication and identity
 
-Authentication of users can be performed through a normal userid/password validation or through the use of "OpenID Authentication 2.0":http://openid.net/developers/specs/ . 
+Authentication of users can be performed through a normal userid/password validation or through the use of "OpenID Connect":http://openid.net/connect/ (which layers on top of OAuth 2.0).
 
-In the original POC implementation only OpenID was supported. This was intended to be compatible with likely future government authentication schemes and enable us to provide authentication in the Registry without having to store credentials or personal information locally. However, since that original decision no government OpenID provider has emerged and many public OpenID providers have withdrawn their service, including Google.
+Prior support for "OpenID Authentication 2.0":http://openid.net/developers/specs/ is still present in the database but use of it is deprecated due to the most OpenID providers removing support for it.
 
-In the current solution the user information stored by the registry comprises:
+The user information stored by the registry comprises:
 * user id which can be an OpenID or another identifier such as an email address
 * user display name or nickname
 * password credentials
 
-If the user identifier is an OpenID identifier then the user can login either using OpenID or using an associated password. In other cases the password is required. The password is also required for API use.
+If the user identifier is an OpenID identifier then the user can login either using OpenID Connect or using an associated password. In other cases the password is required. The password is also required for API use.
 
-In the case where OpenID is used then the internal identifier for a user is the identity URI provided by the OpenID authority. For example, authentication via a generic Google account yields an identity URI of the form "https://www.google.com/accounts/o8/id?id=AItOawnQBYnsRksvzmoKfzHW3NX5_EVBQ7DkbhI":https://www.google.com/accounts/o8/id?id=AItOawnQBYnsRksvzmoKfzHW3NX5_EVBQ7DkbhI whereas authentication using an individual's Google profile yields a URI which resolves to the users profile page such as "https://profiles.google.com/114719444327647609228":https://profiles.google.com/114719444327647609228 .
+In the case where OpenID is used then the internal identifier for a user is the identity URI provided by the OpenID authority. For example, authentication via a generic Google+ account yields an identity of the form "https://plus.google.com/114719444327647609228":https://plus.google.com/114719444327647609228.
 
-In the case of OpenID then the user name is obtained from the OpenID provider using "OpenID Attribute Exchange 1.0":http://openid.net/specs/openid-attribute-exchange-1_0.html . The precise set of name attributes available varies by provider.
+In the case of OpenID Connect then the user name is obtained from the OpenID provider.
 
 When assigning roles it is up to the granter to satisfy themselves that the identity to which they are granting role privileges corresponds to the intended real world person. 
 
@@ -102,8 +102,3 @@ The details of the security API are implementation dependent. The API provided b
 
 Parameters are passed to these calls as a form parameters in a POST body of type @application/x-www-form-urlencoded@.
 
-h2. Migration
-
-Migrating an existing registry installation which only supports OpenID to the current code base which uses passwords should be automatic. There is no change in the format of the database holding the user credentials and the existing OpenID identities should continue to work if they are working now.
-
-As a precaution we recommend creating a temporary API key for the administrator with a long time to live. That key can then be used as a password in the migrated system. So long as one administrator can login then they can reset credentials for other users if necessary.

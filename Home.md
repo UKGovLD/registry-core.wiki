@@ -20,22 +20,7 @@ These pages describe the principles, design and api for the registry service. Th
 
 ## Deployment and operation
 
-**N.B.** The directory layout and deployment machinery is under revision. The following links may be out of date and will be updated when the changes have settled:
-
    * [[Build]]
    * [[Installation]]
    * [[Configuration]]
    * [[Operation]]
-
-## Changes
-
-### Completed
-   * move to FHS compliant file layout
-   * move deployment, UI and bootstrap to per-deployment repositories
-
-### Planned
-   * refactor StoreAPI to simplify and enable reuse of separate functions (e.g. versioning)
-   * improved base UI
-   * additional backup and replay support
-   * ? notifications and message bus
-   * improved edit forms (required/optional marker, guidance for forward code, drop downs, add human readable prop ...)
