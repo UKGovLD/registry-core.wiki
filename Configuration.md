@@ -119,7 +119,7 @@ Obtaining client credentials is provider specific.
 
 To use Google OAuth and identities provided by Google Plus then the steps are:
 
-1. Open "https://console.developers.google.com":https://console.developers.google.com
+1. Open [https://console.developers.google.com]
 2. Create a "project" 
 3. Select `APIs and Auth` and enable the "Google+" API.
 4. Configure the "consent screen", which determines what users will be told about the registry application when grant permission to use their identity
