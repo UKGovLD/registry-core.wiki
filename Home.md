@@ -1,8 +1,8 @@
 # Registry core
 
-Welcome. This repository is the primary base for UKGovLD registry pilot implementations.
+Welcome. This repository is the primary base for UKGovLD registry implementations.
 
-It is a manual fork of the proof of concept implementation, ukl-registry-poc. 
+This work is based upon an earlier proof of concept which can be found in ukl-registry-poc. 
 
 This work is run under the auspices of the [UKGovLD](http://data.gov.uk/linked-data/UKGovLD) delivery team. See also [[Project Governance]].
 
