@@ -24,3 +24,7 @@ These pages describe the principles, design and api for the registry service. Th
    * [[Installation]]
    * [[Configuration]]
    * [[Operation]]
+
+## Support
+
+The forum for discussion and support of this software is: https://groups.google.com/forum/#!forum/ukgovld-software
