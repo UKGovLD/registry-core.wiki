@@ -30,6 +30,7 @@ Directory or file | Purpose
 `config/root-register.ttl` | RDF file describing the root register, used during bootstrapping only. 
 `config/services.conf` | Configuration parameters for the software, defines the set of service components that make up the registry and provides configuration parameters for them.
 `config/user.ini` | Initialization for the security database, provides OpenIDs and grant information for initial users. Not consulted once the userstore database exists.
+`config/oauth.conf` | Configuration of OpenID Connect provider
 `proxy-conf.sh` | Script used to trigger the nginx proxy to reconsult configuration information, should be set to be sudo executable by the tomcat user.
 `templates/` | Set of templates defining the built in UI, written in Apache Velocity.
 `ui/` | Resources (CSS, image and javascript files) which should be served from the /ui path of the registry URL.
@@ -57,7 +58,7 @@ The `user.ini` file comprises a set of declarations, one per line (lines beginni
 User registration entries start with the `user` keyword and take the form:
 
 ```text
-user  openid  "name"
+user  id  "name" 
 ```
 
 For example:
@@ -66,15 +67,14 @@ For example:
 user https://me.yahoo.com/a/rb93y8N72dK9HoXHwgNqBKlikg-- "Alice"
 ```
 
-Each OpenID provider has a different means of obtaining a user-specific OpenID. For example Yahoo! allows creation of an OpenID through http://openid.yahoo.com/ from which a user can determine (or create) an OpenID identity. For a list of OpenID providers and advice on delegation see http://subfictional.com/2014/07/03/some-openid-providers/
-
+Each OpenID or OpenID Connect provider has a different means of obtaining a user-specific OpenID. For example Yahoo! allows creation of an OpenID through http://openid.yahoo.com/ from which a user can determine (or create) an OpenID identity. 
 A variant on this declaration is to specify a password for the user as a final entry on the user line:
 
 ```text
 user dave@epimorphics.cm "Dave" foobar
 ```
 
-In this case the user identity can be any sufficiently unique string, such as an email address, and need not be an OpenID URL (though it can be).
+In this case the user identity can be any sufficiently unique string, such as an email address, and need not be an OpenID URL (though it can be). N.B. This password in clear text and so should be used for bootstrap only and changed as part of system commissioning.
 
 There is a built in anonymous user with pseudo OpenID of `http://localhost/anon`. It is convenient to declare that user in the initialization file as well, so as to bind a visible name to that id. For example:
 
@@ -106,6 +106,25 @@ user https://profiles.google.com/1147194443288764760228 "Alice" changeme
 user http://localhost/anon "Any authenticated"
 https://profiles.google.com/1147194443288764760228 GrantAdmin
 ```
+
+### OAuth configuration
+
+To use OpenID Connect the registry instance must be configured with ID credentials for the chosen provider. This is done through the `/opt/ldregistry/config/oauth.conf` file which takes the form:
+
+    ldregistry.client-id = 
+    ldregistry.client-secret = 
+    ldregistry.usehttps = true
+
+Obtaining client credentials is provider specific.
+
+To use Google OAuth and identies provided by Google Plus then the steps are:
+
+1. Open "https://console.developers.google.com":https://console.developers.google.com
+2. Create a "project" 
+3. Select `APIs and Auth` and enable the "Google+" API.
+4. Configure the "consent screen", which determines what users will be told about the registry application when grant permision to use their identity
+5. Under `credentials` use `Create new Client ID`. Select `Web Application` and provide the URIs which your registry instance will be based at (include localhost in these can be useful for development purposes). For the redirect URIs then append `/registry/system/security/responseoa` to the base URI for your instance, for example `http://location.data.gov.uk/registry/system/security/responseoa`
+6. Copy the generated client id and client secret to the `oauth.conf` file
 
 ## Bootstrap registers
 

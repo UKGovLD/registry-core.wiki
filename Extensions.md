@@ -59,20 +59,6 @@ Items often have several different types, which may mean that multiple typed tem
 
 The template itself cannot be dynamically uploaded the registry remotely, for security and stability reasons. A registry instance can configure the file system area in which templates are stored and can provide separate facilities for dynamically adding template files to this area if such facility is desired.
 
-## Dataset registration
-
-The VoID description of an (external) dataset can be registered just like any other reference entity.
-
-The registry provides additional experimental support for browsing of datasets.
-
-1. A top level data set search page provides faceted browsing of all registered `void:Dataset` instances, breaking entries down by type (`reg:itemClass`) and category (`reg:category`). In principle additional filtering by spatial coverage or other metadata could be developed.
-1. When viewing a `void:Dataset` a special default _view_ is provided which highlights the key VoID metadata and shows links to sub sets and incoming/outgoing link sets.
-1. From the view of a `void:Dataset`, or a result on the dataset search page, a graphical browse option is provided. This allows a graph of data set interconnections to be incrementally created from a starting data set. Each data set displayed on the graph visualization provides buttons to show incoming or outgoing links, to remove the data set from the graph view or to jump back to the normal registry view of the dataset. 
-
-![Screen shot of explorer](https://github.com/der/ukl-registry-poc/wiki/images/ds-explore.png)
-
-The latter two facilities depend on description of link sets associated with the void description to also be registered. This can be done using the above annotation facility. The data set registration itself should be an entity corresponding to the `void:Dataset` resource itself. Then a fuller void description including associated resources such as `void:Linkset`s can recorded as an annotation graph of name `void`. In order to support directionality of link sets (which is not part of void itself) an addition property of `void:Linkset` is recognized - `reg:sourceDataset` - which indicates which of the `void:target` data sets acts as the subject of the linking predicate.
-
 ## Messaging and notification
 
 The conceptual design of the UKGovLD Registry includes the idea that a change of state to the contents of the registry may trigger some external agent to analyse the registry contents in the context of the change (e.g. identifying new linksets when a dataset is registered and adding the appropriate annotations, or maintaining SKOS broader or narrower relationships between Concepts etc.). Alternatively, changes may be captured and replayed in read-only mirror copies of the register within a distributed deployment.

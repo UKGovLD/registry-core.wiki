@@ -2,7 +2,7 @@ h2. Authentication and identity
 
 Authentication of users can be performed through a normal userid/password validation or through the use of "OpenID Connect":http://openid.net/connect/ (which layers on top of OAuth 2.0).
 
-Prior support for "OpenID Authentication 2.0":http://openid.net/developers/specs/ is still present in the database but use of it is deprecated due to the most OpenID providers removing support for it.
+Prior support for "OpenID Authentication 2.0":http://openid.net/developers/specs/ is still present in the database but use of it is deprecated (since most OpenID providers are removing support for it).
 
 The user information stored by the registry comprises:
 * user id which can be an OpenID or another identifier such as an email address
