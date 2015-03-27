@@ -1,6 +1,5 @@
-## Contents
-
-* [Design principles](Principles-and-concepts#design-principles)
+h2. Contents
+* "Design principles":#design
 * "Register, RegisterItem, Entity":#register
 * "Information model":#model
 * "Referenced and Managed entities":#entities
@@ -11,7 +10,7 @@
 * "Validation":#validation
 * "Delegation":#delegation
 
-## Design principles
+h2(#design). Design principles
 
 h3. Don't repeat yourself
 
