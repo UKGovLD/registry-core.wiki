@@ -8,7 +8,15 @@ This work is run under the auspices of the [UKGovLD](http://data.gov.uk/linked-d
 
 ## Principles and design
 
-For details on the design of the registry including the web API and the security model then see  [ukl-registry-poc-wiki](https://github.com/UKGovLD/ukl-registry-poc/wiki)
+These pages describe the principles, design and api for the registry service. They are not structured as formal specification documents. All embedded RDF examples are given using "Turtle":http://www.w3.org/TR/turtle/ syntax.
+
+* [[Principles and Concepts]]
+* Registry vocabulary [doc](http://www.epimorphics.com/public/vocabulary/Registry.html) [diagram](https://github.com/der/ukl-registry-poc/wiki/images/registry-diagram.png) [src](https://github.com/der/ukl-registry-poc/blob/master/src/main/vocabs/registryVocab.ttl)
+* [[API]]
+* [[Conceptual architecture]]
+* [[Security model]]
+* [[Extensions]]
+* [[FAQ]]
 
 ## Deployment and operation
 
