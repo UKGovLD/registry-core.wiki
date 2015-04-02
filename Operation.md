@@ -110,7 +110,7 @@ then, when the backup has completed, it will return
 
 In a typical deployment a CRON job can be used to schedule regular database backups.
 
-The location of the generated dump file is configured through the `app.conf` settings a defaults to `/var/opt/ldregistry/backup`.
+The location of the generated dump file is configured through the `app.conf` settings and defaults to `/var/opt/ldregistry/backup`.
 
 ### Restore file level backup
 
@@ -122,7 +122,7 @@ In some cases a file level restore may leave the lucene text index locked. This 
 
 ### Restore a database dump
 
-Rebuild the store from the dump file using the [Apache Jena](https://jena.apache.org/) command line [tools](https://jena.apache.org/documentation/tdb/commands.html).
+Rebuild the store from a dump file using the [Apache Jena](https://jena.apache.org/) command line [tools](https://jena.apache.org/documentation/tdb/commands.html).
 
     tdbloader --loc store backup-{timestamp}.nq.gz
     rm -r /var/opt/ldregistry/store
@@ -133,6 +133,8 @@ Rebuild the store from the dump file using the [Apache Jena](https://jena.apache
 The text search index may be rebuild from an existing, or newly restored, triple store by using the Apache Jena text indexing tools. 
 
     java -cp $FUSEKI_HOME/fuseki-server.jar jena.textindexer --desc=index.ttl
+    rm -r /var/opt/ldregistry/index
+    mv index /var/opt/ldregistry/index
 
 where `$FUSEKI_HOME` is points to an installation of Apache Jena fuseki (or similar).
 
