@@ -28,7 +28,7 @@ Directory or file | Purpose
 `boot/system` | The bootstrap definition of the system registers.
 `config/` | Configuration and initialization files.
 `config/root-register.ttl` | RDF file describing the root register, used during bootstrapping only. 
-`config/services.conf` | Configuration parameters for the software, defines the set of service components that make up the registry and provides configuration parameters for them.
+`config/app.conf` | Configuration parameters for the software, defines the set of components that make up the registry and provides configuration parameters for them.
 `config/user.ini` | Initialization for the security database, provides OpenIDs and grant information for initial users. Not consulted once the userstore database exists.
 `config/oauth.conf` | Configuration of OpenID Connect provider
 `proxy-conf.sh` | Script used to trigger the nginx proxy to reconsult configuration information, should be set to be sudo executable by the tomcat user.
@@ -171,7 +171,7 @@ The base URI can only be set at the time that a registry instance initially star
 
 There are two places where the base URI must be configured.
 
-Firstly, the registry software itself is configured from the file `config/services.conf`, see below.  In that file change the following line to give a suitable base URI:
+Firstly, the registry software itself is configured from the file `config/app.conf`, see below.  In that file change the following line to give a suitable base URI:
 
 ```text
 registry.baseURI     = http://ukgovld-registry.dnsalias.net/
@@ -181,7 +181,7 @@ Secondly, the initial bootstrap RDF for the root register must be consistent wit
 
 ## General configuration
 
-The registry software is configured through a single file `config/services.conf`. This file uses the Java <a href="http://docs.oracle.com/javase/7/docs/api/java/util/Properties.html#load(java.io.Reader)">Properties</a> format. The file is used to configure a series of software components which together make up the registry. It is possible to provide alternative implementations of some of these components and configure them through this file. The configuration is a series of blocks, one for each component, which take the form:
+The registry software is configured through a single file `config/app.conf`. The file is used to configure a series of software components which together make up the registry. It is possible to provide alternative implementations of some of these components and configure them through this file. The configuration is a series of blocks, one for each component, which take the form:
 
 ```text
 component       = qualified.name.of.class
@@ -190,11 +190,13 @@ component.prop1 = value1
 component.propN = valueN
 ```
 
-In most cases the name of the component is arbitrary, when one component depends on another an explicit parameter setting is used to give the name of the dependent component to use.
+In most cases the name of the component is arbitrary. The value may be a string, a long integer, a comma separated array of bases or a reference to an earlier component (using the syntax `$componentname`).
 
-The parameter string `${webapp}` and be used in configuration values and will be expanded with the location of the running registry application.
+The parameter string `{webapp}` and be used in configuration values and will be expanded with the location of the running registry application.
 
 In normal use very few of these parameters should need customization, so  we will only summarize the key ones.
+
+Note. Prior to release `0.1.1` configuration was through `config.services.conf` and there are some syntax changes between the two files. These include use of `$` for cross referencing components, use of `{webapp}` instead fo `${webwapp}` to reference to files within the war and some differences in the specific java components used.
 
 ### registry
 
@@ -234,15 +236,6 @@ The (Lucene) free text index.
 Key property | Meaning
 -------------|--------
 location | The directory where the text index is held.
-
-### userstore
-
-The user registration and authorization database.
-
-Key property | Meaning
--------------|--------
-initfile | The bootstrap file to use to initialize the user database if it does not exist.
-dbfile | The directory in which the user database is stored.
 
 ### forwarder
 
