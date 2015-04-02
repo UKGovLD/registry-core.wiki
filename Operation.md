@@ -92,7 +92,7 @@ Directory or file | Purpose
 
 ### Database backup
 
-The core information to backup is the content of the underlying triple store (`/var/opt/ldregistry/store`)
+The core information to backup is the content of the underlying triple store (`/var/opt/ldregistry/store`). This may be saved as a database dump (in compressed n-quad format) at any point, even if concurrent updates are occuring.
 
 This is supported through the user interface *Admin* > *Backups* > *Schedule backup*.
 
@@ -104,11 +104,13 @@ A GET request from that endpoint will return a plain text status message initial
 
     Backup in progress: {filename}
 
-then:
+then, when the backup has completed, it will return
 
     Last backup: {filename}    
 
-In a typically deployment a CRON job can be used to schedule regular database backups.
+In a typical deployment a CRON job can be used to schedule regular database backups.
+
+The location of the generated dump file is configured through the `app.conf` settings a defaults to `/var/opt/ldregistry/backup`.
 
 ### Restore file level backup
 
