@@ -196,7 +196,7 @@ The parameter string `{webapp}` and be used in configuration values and will be 
 
 In normal use very few of these parameters should need customization, so  we will only summarize the key ones.
 
-Note. Prior to release `0.1.1` configuration was through `config.services.conf` and there are some syntax changes between the two files. These include use of `$` for cross referencing components, use of `{webapp}` instead fo `${webwapp}` to reference to files within the war and some differences in the specific java components used.
+**Note.** Prior to release `0.1.1` configuration was through `config.services.conf` and there are some syntax changes between the two files. These include use of `$` for cross referencing components, use of `{webapp}` instead fo `${webwapp}` to reference to files within the war and some differences in the specific java components used. In most cases porting from a prior release to the current release will simply mean taking the sample from `src/main/webapp/WEB-INF/app.conf`, customising the `registry.baseURI` setting and deploying this to `/opt/ldregistry/config/app.conf`.
 
 ### registry
 
