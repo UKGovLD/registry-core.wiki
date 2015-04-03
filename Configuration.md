@@ -228,6 +228,7 @@ The RDF data store for the registry.
 Key property | Meaning
 -------------|--------
 location | The directory where the RDF database is held.
+textIndex | Comma-separated list of predicates to include in the text index, can use prefixes from the default prefix set (rdf, rdfs, owl, xsd, dct, foaf, skos, ldp, void, prov, time, reg).
 
 ### index
 
