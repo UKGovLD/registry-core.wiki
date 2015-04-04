@@ -305,6 +305,12 @@ Deleting an entity or register item does not remove it but sets its status to @r
 
 The registry should enforce lifecycle constraints on status update (e.g. status can no longer be amended once it has been set to @reg:statusInvalid@).
 
+In additional there is an administrator action to really delete an item or register tree. This is used to recover from erroneous actions and breaks the normal lifecycle. This is achieved by:
+
+| Operation | Target | Result |
+| POST |  @http://registry/{register}/{entity}?real_delete@ | 204 if successful
+404 if the register doesn't exist |
+
 h2(#management). Register management
 
 The creation, update and deletion of registers is similar to that for entities and follows the LDP pattern for containers.

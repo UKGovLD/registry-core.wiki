@@ -25,6 +25,7 @@ The set of actions for which permissions can be granted or denied are:
    * @Update@ an item or register metadata
    * @StatusUpdate@ of an item within life-cycle constraints
    * @Force@ a status change outside the life-cycle
+   & @RealDelete@ true delete of an entry, outside the normal life-cycle
    * @Grant@ manager rights on a register, maintainer rights on an item
    * @GrantAdmin@ grant full administrator role
 
@@ -58,7 +59,7 @@ Update
 StatusUpdate |
 | administrator | Whole registry | All permissions |
 
-The first two roles are intended to be the primary operating roles. The UI allows administration permissions (Manager or Maintainer) for a given location to be assigned to a known user. This is done via the "administer" tab on the item view. The tab is only visible to authenticated users who have @Grant@ permission at that location.
+The first two roles are intended to be the primary operating roles. The UI allows administration permissions (Manager or Maintainer) for a given location to be assigned to a known user. This is done via the "administer" tab on the item view. The tab is only visible to authenticated users who have @Grant@ permission at that location. Note that neither of the normal Manager/Maintainer roles have permissions to @RealDelete@, which is normally reserved for a system administrator.
 
 The @Authorized@ role is provided to allow open experimentation with designated areas of a registry. The registry provides an built in anonymous user (pseudo openid: @http://localhost/anon@). A manager can make a register or item open for such experimental using the "Add any" control on the "administer" tab. This will assign the group of permissions corresponding to @Authorized@ to all registered users. This means can any user can register with the registry and immediately update any item within such an open area.
 
