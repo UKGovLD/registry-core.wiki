@@ -5,7 +5,7 @@ h2. Table of contents
 * "Registration":#registration
 * "Item and entity retrieval":#item-and-entity-retrieval
 * "Content negotiation":#content-negotiation
-* "Export":#csv-export
+* "Export":#export-to-csv
 * "Item and entity update":#item-and-entity-update
 * "Register management":#register-management
 * "Search and discovery":#search-and-discovery
