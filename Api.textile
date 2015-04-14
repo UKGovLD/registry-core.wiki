@@ -224,6 +224,30 @@ As a convenience for examining data from a web browser it is possible request a 
    * @&_format=rdf@  for application/rdf+xml 
    * @&_format=ttl@   for text/turtle
    * @&_format=jsonld@  application/ld+json
+   * @&_format=csv@  for text/csv (see export)
+
+h2(#export). Export to CSV
+
+Both items and registers can be exported to a CSV format. This is treated as a special case because the CSV format does not support arbitrary RDF structure and the full range of with and without metadata options is not supported. 
+
+The CSV export will contain a header plus a row for each entry in the register or plus a single row when exporting an single item. In both cases the columns will be:
+
+   * @id for the URI of the entity
+   * @status for the status of the item within its register
+   * zero or more columns with the RDF properties of the entity
+
+The column names for the RDF properties and the call values all support a simple encoding of RDF values based on Turtle:
+
+| Value | Cell syntax |
+| string | @'string'@ |
+| lang-tagged string | @'string'@@en@ |
+| multiline string | @'''a long string'''@ |
+| number |  @1234.5@ |
+| typed value | @'lexical'^^<type>@ |
+| URI resource |  @<uri>@ or @prefix:local@ if a suitable prefix exists in the system prefix register |
+| blank node | @[prop value; ... prop value;]@ |
+
+Properties with multiple values are encoded in a single cell using @|@ to separate each value, @||@ repesents a @|@ character.
 
 h2(#update). Item and entity update
 
