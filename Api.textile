@@ -246,7 +246,7 @@ The column names for the RDF properties and the call values all support a simple
 | number |  @1234.5@ |
 | typed value | @'lexical'^^<type>@ |
 | URI resource |  @<uri>@ or @prefix:local@ if a suitable prefix exists in the system prefix register |
-| blank node | @[prop value; ... prop value;]@ |
+| blank node | @[prop value; ... prop value;]@ only supports bNode trees, no circular or cross references allowed |
 
 Properties with multiple values are encoded in a single cell using @|@ to separate each value, @||@ repesents a @|@ character.
 
