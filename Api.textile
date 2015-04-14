@@ -5,6 +5,7 @@ h2. Table of contents
 * "Registration":#registration
 * "Item and entity retrieval":#item-and-entity-retrieval
 * "Content negotiation":#content-negotiation
+* "Export":#export
 * "Item and entity update":#item-and-entity-update
 * "Register management":#register-management
 * "Search and discovery":#search-and-discovery
@@ -240,7 +241,7 @@ The column names for the RDF properties and the call values all support a simple
 
 | Value | Cell syntax |
 | string | @'string'@ |
-| lang-tagged string | @'string'@@en@ |
+| lang-tagged string | @'string'@ @@ @en@ |
 | multiline string | @'''a long string'''@ |
 | number |  @1234.5@ |
 | typed value | @'lexical'^^<type>@ |
