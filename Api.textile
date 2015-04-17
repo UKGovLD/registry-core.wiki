@@ -11,6 +11,7 @@ h2. Table of contents
 * "Search and discovery":#search-and-discovery
 * "Validation":#validation
 * "Advanced: tagging registers":#advanced-tagging-registers
+* "Advanced: graph registration":#advanced-graph-registration
 * "Summary":#summary
 
 h2(#approach). Design approach
@@ -444,6 +445,21 @@ bc. <http://registry/reg1> a reg:Register, version:VersionedThing ;
 Note that the tagged collection is added to the hub resource for the register though the provenance shows which version of the register was tagged. 
 
 Note also that the members of the collection point to the specific versions of the items that were in the register at the time it was tagged. If one of these items is modified (e.g. to change its status or correct a label) then the register itself will remain on version 5 but will now show the modified item. Whereas the collection will still show the state of the item at the time of tagging.
+
+h2(#graph-registration). Advanced: graph registration
+
+It is sometimes convenient to register along with an entity a graph of further descriptive statements.
+
+An example of this is registering an entire ontology where the classes and properties in the ontology have @#@ URIs relative to the ontology itself. It can be useful to register the ontology as an entity with the registry but also have the corresponding @#@ URIs resolve.
+
+This is supported through use of the @?graph@ keyword to indicate that the entity is described via an entire RDF graph and not simply a single resource description.
+
+| Operation | Target | Payload | Result |
+| PUT |  @http://registry/{register}/{ont}?graph@ | RDF graph including a conformant description of the root entity http://registry/{register}/{ont} | 201 Created |
+
+The uploaded graph will be stored in its entirety as the entity description. A GET query (with conneg to RDF) will return that graph. 
+
+Since the graph can contain arbitrary other statements identification of the intended default root is tricky. For this reason the option is limited to a PUT at the intended URI and the uploaded graph must contain a root entity corresponding to that URI. Use of relative URIs in the payload is not supported in this case.
 
 h2(#distributed). Advanced: distributed management
 
