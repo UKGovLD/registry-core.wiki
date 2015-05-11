@@ -218,6 +218,7 @@ Implementations must support at least mime types:
 Implementations may in addition support:
 
    * application/ld+json
+   * text/csv
 
 The same Content Types should be supported for PUT and POST entity bodies.
 
@@ -230,7 +231,7 @@ As a convenience for examining data from a web browser it is possible request a 
 
 h2(csv-fomat). CSV Format
 
-Both items and registers can be loadloaded in a CSV format. Note that the CSV format does not support arbitrary RDF structure. It allows for entities with tree structured blank nodes and can include minimal metadata (the status and notation of the corresponding RegsiterItem). It does not support circular blank node references, graphs or arbitrary item metadata.
+Both items and registers can be downloaded in a CSV format. Note that the CSV format does not support arbitrary RDF structure. It allows for entities with tree structured blank nodes and can include minimal metadata (the status and notation of the corresponding RegsiterItem). It does not support circular blank node references, graphs or arbitrary item metadata.
 
 The CSV export will contain a header plus a row for each entry in the register or plus a single row when exporting an single item. In both cases the columns, when exporting with metadata, will be:
 
@@ -255,6 +256,8 @@ The column names for the RDF properties and the cell values all support a simple
 Ambiguous strings are encoding using surrounding @'@ characters, unambigous strings omit these for ease of editing. A string is ambiguous if it meets the syntax for a number, a boolean or prefixed URI.
 
 Properties with multiple values are encoded in a single cell using @|@ to separate each value, @||@ repesents a @|@ character.
+
+The same format can be used to POST or PUT registrations or updates, in particular see the edit operation below.
 
 h2(#update). Item and entity update
 
@@ -344,7 +347,7 @@ In additional there is an administrator action to really delete an item or regis
 
 h3. Batch update - "edit"
 
-Recent addtion.
+Recent addition.
 
 It is sometimes necessary to perform bulk updates to the contents of a register. This is supported through the use of an @?edit@ operation which combines the functionality of PATCH and PUT applied to multiple entries within a single register. 
 
@@ -354,13 +357,13 @@ It is sometimes necessary to perform bulk updates to the contents of a register.
 
 Each entity in the payload is treated as either a new registration or a patch to an existing registration. 
 
-If the entity already exists within the register then the entry is patched. For each property of the entity given in the payload then all the existing values of that property are removed from the registration and replaced by the value or values in the payload. Any property of the entity which is not included in the payload but is present in the current registration is unchanged.
+If the entity already exists within the register then the entry is patched. For each property of the entity given in the payload then all the existing values of that property are removed from the registration and replaced by the value or values in the payload. Any property of the entity which is not included in the payload but is present in the current registration is left unchanged.
 
-If the payload includes the corresponding RegisterItem entries then the items are similarly registered or patched. In particular, if the RegisterItem includes a status value (e.g. an @status column in a CSV) then the status of the entry will be udated to match.
+If the payload includes the corresponding RegisterItem entries then the items are similarly registered or patched. In particular, if the RegisterItem includes a status value (e.g. an @status column in a CSV) then the status of the entry will be updated to match.
 
-The combination of CSV format and this bach edit operation makes it easy to perform batch manangement of a register contents. The existing contents can be dowloaded (typically with metadata), edited within any spreadsheet program which can handle the CSV format, and then uploaded through the edit operation.
+The combination of CSV format and this batch edit operation makes it easy to perform batch manangement of a register. The existing contents can be downloaded (with metadata), edited within any spreadsheet program that can handle the CSV format, and then uploaded through the edit operation.
 
-Within the user interface the term "patch" is used for this operation because distringuish it from interactive form-based editing.
+Within the user interface the term "patch" is used for this operation to distinguish it from interactive form-based editing.
 
 h2(#management). Register management
 
