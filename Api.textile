@@ -5,7 +5,7 @@ h2. Table of contents
 * "Registration":#registration
 * "Item and entity retrieval":#item-and-entity-retrieval
 * "Content negotiation":#content-negotiation
-* "Export":#export-to-csv
+* "CSV format":#csv-format
 * "Item and entity update":#item-and-entity-update
 * "Register management":#register-management
 * "Search and discovery":#search-and-discovery
@@ -226,28 +226,33 @@ As a convenience for examining data from a web browser it is possible request a 
    * @&_format=rdf@  for application/rdf+xml 
    * @&_format=ttl@   for text/turtle
    * @&_format=jsonld@  application/ld+json
-   * @&_format=csv@  for text/csv (see export)
+   * @&_format=csv@  for text/csv
 
-h2(#export). Export to CSV
+h2(csv-fomat). CSV Format
 
-Both items and registers can be exported to a CSV format. This is treated as a special case because the CSV format does not support arbitrary RDF structure and the full range of with and without metadata options is not supported. 
+Both items and registers can be loadloaded in a CSV format. Note that the CSV format does not support arbitrary RDF structure. It allows for entities with tree structured blank nodes and can include minimal metadata (the status and notation of the corresponding RegsiterItem). It does not support circular blank node references, graphs or arbitrary item metadata.
 
-The CSV export will contain a header plus a row for each entry in the register or plus a single row when exporting an single item. In both cases the columns will be:
+The CSV export will contain a header plus a row for each entry in the register or plus a single row when exporting an single item. In both cases the columns, when exporting with metadata, will be:
 
    * @id for the URI of the entity
    * @status for the status of the item within its register
+   * @notation for the reg:notation value of the item (i.e. it's relative uri within the parent register)
    * zero or more columns with the RDF properties of the entity
 
-The column names for the RDF properties and the call values all support a simple encoding of RDF values based on Turtle:
+When exporting without metadata the @status and @notation columns will be omitted.
+
+The column names for the RDF properties and the cell values all support a simple encoding of RDF values based on Turtle:
 
 | Value | Cell syntax |
-| string | @'string'@ |
+| string | @string@  or @'string'@ |
 | lang-tagged string | @'string'@ @@@ @en@ |
-| multiline string | @'''a long string'''@ |
 | number |  @1234.5@ |
+| boolean | @true@ or @false@ |
 | typed value | @'lexical'^^<type>@ |
 | URI resource |  @<uri>@ or @prefix:local@ if a suitable prefix exists in the system prefix register |
 | blank node | @[prop value; ... prop value;]@ only supports bNode trees, no circular or cross references allowed |
+
+Ambiguous strings are encoding using surrounding @'@ characters, unambigous strings omit these for ease of editing. A string is ambiguous if it meets the syntax for a number, a boolean or prefixed URI.
 
 Properties with multiple values are encoded in a single cell using @|@ to separate each value, @||@ repesents a @|@ character.
 
@@ -336,6 +341,26 @@ In additional there is an administrator action to really delete an item or regis
 | Operation | Target | Result |
 | POST |  @http://registry/{register}/{entity}?real_delete@ | 204 if successful
 404 if the register doesn't exist |
+
+h3. Batch update - "edit"
+
+Recent addtion.
+
+It is sometimes necessary to perform bulk updates to the contents of a register. This is supported through the use of an @?edit@ operation which combines the functionality of PATCH and PUT applied to multiple entries within a single register. 
+
+| Operation | Target | Payload | Result |
+| POST |  @http://registry/{register}/?edit@ | A set of entities or entities plus associated RegisterItems in any RDF encoding (including CSV) | 204 if successful, 400 if the payload is not valid,
+404 if the register doesn't exist |
+
+Each entity in the payload is treated as either a new registration or a patch to an existing registration. 
+
+If the entity already exists within the register then the entry is patched. For each property of the entity given in the payload then all the existing values of that property are removed from the registration and replaced by the value or values in the payload. Any property of the entity which is not included in the payload but is present in the current registration is unchanged.
+
+If the payload includes the corresponding RegisterItem entries then the items are similarly registered or patched. In particular, if the RegisterItem includes a status value (e.g. an @status column in a CSV) then the status of the entry will be udated to match.
+
+The combination of CSV format and this bach edit operation makes it easy to perform batch manangement of a register contents. The existing contents can be dowloaded (typically with metadata), edited within any spreadsheet program which can handle the CSV format, and then uploaded through the edit operation.
+
+Within the user interface the term "patch" is used for this operation because distringuish it from interactive form-based editing.
 
 h2(#management). Register management
 
