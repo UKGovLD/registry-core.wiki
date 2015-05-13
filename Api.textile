@@ -490,7 +490,7 @@ The uploaded graph will be stored in its entirety as the entity description. A G
 
 Since the graph can contain arbitrary other statements the identification of the intended root is tricky. For this reason the option is limited to a PUT at the intended root URI and the uploaded graph must contain a root entity corresponding to that URI. Use of relative URIs in the payload is not supported in this case.
 
-h2(#export). Advanced: import/export
+h2(#export). Advanced: import export
 
 | Operation | Target | Payload | Result |
 | GET |  @http://registry/_{register}?export@ | | A dump of the register and its tree of contents as application/n-quads |
