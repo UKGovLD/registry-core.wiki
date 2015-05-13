@@ -353,14 +353,16 @@ Recent addition.
 It is sometimes necessary to perform bulk updates to the contents of a register. This is supported through the use of an @?edit@ operation which combines the functionality of PATCH and PUT applied to multiple entries within a single register. 
 
 | Operation | Target | Payload | Result |
-| POST |  @http://registry/{register}/?edit@ | A set of entities or entities plus associated RegisterItems in any RDF encoding (including CSV) | 204 if successful, 400 if the payload is not valid,
+| POST |  @http://registry/{register}/?edit@ | A set of entities plus associated RegisterItems in any RDF encoding (including CSV) | 204 if successful, 400 if the payload is not valid,
 404 if the register doesn't exist |
 
-Each entity in the payload is treated as either a new registration or a patch to an existing registration. 
+Each item in the payload is treated as either a new registration or a patch to an existing registration. 
 
-If the entity already exists within the register then the entry is patched. For each property of the entity given in the payload then all the existing values of that property are removed from the registration and replaced by the value or values in the payload. Any property of the entity which is not included in the payload but is present in the current registration is left unchanged.
+If the item  already exists within the register then the entry is patched. For each property of the entity given in the payload then all the existing values of that property are removed from the registration and replaced by the value or values in the payload. Any property of the entity which is not included in the payload but is present in the current registration is left unchanged. 
 
-If the payload includes the corresponding RegisterItem entries then the items are similarly registered or patched. In particular, if the RegisterItem includes a status value (e.g. an @status column in a CSV) then the status of the entry will be updated to match.
+The items are similarly registered or patched. In particular, if the RegisterItem includes a status value (e.g. an @status column in a CSV) then the status of the entry will be updated to match.
+
+If the item exists within the register and neither the entity nor the item will be changed by this patch operation then no patching is performed and the version number of the item will be unchanged.
 
 The combination of CSV format and this batch edit operation makes it easy to perform batch manangement of a register. The existing contents can be downloaded (with metadata), edited within any spreadsheet program that can handle the CSV format, and then uploaded through the edit operation.
 
