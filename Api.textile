@@ -496,9 +496,9 @@ h2(#export). Advanced: import export
 | GET |  @http://registry/_{register}?export@ | | A dump of the register and its tree of contents as application/n-quads |
 | PUT |  @http://registry/_{register}?import@ | prior export | 204 if successful |
 
-This pair of operations allows the state of a register tree to be saved and later reinstanted. It can be used as a form of selective backup or to tranfer state from master registry to replicas. It could also be used for batch repairs to the register tree if the export is modified prior to reimport.
+This pair of operations allows the state of a register tree to be saved and later reinstated. It can be used as a form of selective backup or to transfer state from a master registry to replicas. It could also be used for batch repairs to the register tree if the export is modified prior to reimport.
 
-The export will contain the items and corresponding entity graphics for all versions of the register and its contents (recursively). The import process will delete all the current state of the register tree and replace it by the upload payload.
+The export will contain the items and corresponding entity graphs for all versions of the register and its contents (recursively). The import process will delete all the current state of the register tree and replace it by the upload payload.
 
 N.B. The import operation has a global effect, upload of a payload other than a direct export could result in irreparable damage to the registry contents. 
 
