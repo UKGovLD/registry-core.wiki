@@ -3,7 +3,7 @@ h2. Contents
 * "Register, RegisterItem, Entity":#register-registeritem-entity
 * "Information model":#information-model
 * "Referenced and Managed entities":#referenced-and-managed-entities
-* "Status and Lifecycle":#status-and-lifecycle
+* "Status and Life-cycle":#status-and-life-cycle
 * "History and versioning":#history-and-versioning
 * "URI patterns":#uri-patterns
 * "Containers and bulk publication":#containers-and-bulk-publication
