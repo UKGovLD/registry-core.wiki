@@ -1,12 +1,12 @@
 h2. Contents
-* "Design principles":#design
-* "Register, RegisterItem, Entity":#register
-* "Information model":#model
-* "Referenced and Managed entities":#entities
-* "Status and Lifecycle":#lifecycle
-* "History and versioning":#history
-* "URI patterns":#uri
-* "Containers and bulk publication":#containers
+* "Design principles":#design-principles
+* "Register, RegisterItem, Entity":#register-registeritem-entity
+* "Information model":#information-model
+* "Referenced and Managed entities":#referenced-and-managed-entities
+* "Status and Lifecycle":#status-and-lifecycle
+* "History and versioning":#history-and-versioning
+* "URI patterns":#uri-patterns
+* "Containers and bulk publication":#containers-and-bulk-publication
 * "Validation":#validation
 * "Delegation":#delegation
 
