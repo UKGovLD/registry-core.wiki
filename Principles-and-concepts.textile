@@ -125,8 +125,8 @@ bc.     reg:statusNotAccepted         - corresponds to ISO 19135:2005 'notValid'
         reg:statusInvalid         - corresponds to ISO 19135:(draft) 'invalid'
     reg:statusAccepted
         reg:statusValid	          - corresponds to ISO 19135:2005 'valid'
-            reg:statusExperimental   
-            reg:statusStable
+            reg:statusExperimental - optional (see below)   
+            reg:statusStable       - optional (see below)
         reg:statusDeprecated	
             reg:statusSuperseded  - corresponds to ISO 19135:2005 'superseded'
             reg:statusRetired     - corresponds to ISO 19135:2005 'retired'
@@ -143,17 +143,25 @@ Note that as @reg:predecessor@ is considered to be a _rigid property_, it can on
 
 A _valid_ item may also be marked as _experimental_ to communicate the intention that the item is being trialed and might be withdrawn or replaced. Conversely a _valid_ item may optionally be marked as _stable_ indicating that no change is currently anticipated.
 
-In the normal lifecycle a new entry in a register is given status _submitted_ and thus is not shown in the list of register members. Once the entry is approved it becomes _valid_ and normally remains in the list of register members permanently. If the entry is later deprecated (either by being withdrawn from use or being superseded) then it remains visible but is not used for validation.
+In the normal life-cycle a new entry in a register is given status _submitted_ and thus is not shown in the list of register members. Once the entry is approved it becomes _valid_ and normally remains in the list of register members permanently. If the entry is later deprecated (either by being withdrawn from use or being superseded) then it remains visible but is not used for validation.
 
 Sometimes an entry is deemed too flawed to approve, or is approved and then a serious problem is discovered, and the item should be removed from the list of members - not even appearing as retired. This process is termed _invalidation_ and is supported by the _invalid_ status code. The DELETE API call sets this status.
 
 The status code hierarchy means that an item with a narrow code can be inferred to also have the corresponding set of broader codes. For example a _retired_ item is also _deprecated_ and _accepted_. The registry service implementation may choose whether to materialize these inferred codes in the internal data store or perform the inference at query time.
 
-The life cycle of item status transitions is show in the state diagram below.
+The default life cycle of item status transitions is show in the state diagram below.
 
 !images/register_item_status_lifecycle.png!
 
 The _reserved_ status is treated as outside the lifecycle. A notation code may be reserved by registering a blank item with status _reserved_. When the code is to be used the reserved entry is updated with a real entity definition with status _submitted_ which initiates the above lifecycle.
+
+h3. Customized life-cycle
+
+It is possible to customize the status life-cycle by adding status values and declaring which status values can succeed or precede them.  
+
+All of the status values listed above, except for @experimental@ and @stable@, are built in to the model and remain present after any customization. The custom lifecycle states replace @experimental@ and @stable@ and define what transitions are possible starting from @submitted@. The custom status values must be declared with @skos:broader@ links to the appropriate position within the hierarchy so that the custom states can be correctly interpreted as indicating not-accepted, valid or deprecated states.
+
+
 
 h2(#history). History and versioning
 
