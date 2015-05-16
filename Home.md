@@ -24,6 +24,7 @@ These pages describe the principles, design and api for the registry service. Th
    * [[Installation]]
    * [[Configuration]]
    * [[Operation]]
+   * [[Life-cycle customization]]
 
 ## Support
 
