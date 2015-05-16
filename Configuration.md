@@ -229,6 +229,7 @@ Key property | Meaning
 -------------|--------
 location | The directory where the RDF database is held.
 textIndex | Comma-separated list of predicates to include in the text index, can use prefixes from the default prefix set (rdf, rdfs, owl, xsd, dct, foaf, skos, ldp, void, prov, time, reg).
+timeout | A global timeout for queries to the store. Set to "first,all" where *first* is the time until first result and *all* is the total query time allowed, both in ms. Should be set high enough to allow normal operation but can be useful to block roque ad hoc query requests. 
 
 ### index
 
