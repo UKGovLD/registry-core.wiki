@@ -306,9 +306,14 @@ The most common time that a register item needs to be modified is to update its 
 | POST |  @http://registry/{register}/_{item}?update&status={status}@ | Empty | 204 if successful
 404 if the item doesn't exist
 401 if the user is not authorized to add entries to this register |
+| POST |  @http://registry/{register}/_{item}?update&status=superseded&successor={successor-uri}@ | Empty | 204 if successful
+404 if the item doesn't exist
+401 if the user is not authorized to add entries to this register |
 | POST |  @http://registry/register}?update&status={status}@ | Empty | Updates the status of each Register item contained in the register. Return codes as above. |
 
 The @{status}@ should be the @skos:prefLabel@ of the corresponding @reg:Status@ resource.
+
+The special case for @superseded@ allows the caller to supply the manatorry @successor@ value as part of a single call.
 
 Note that setting the status may result in the change of state in the associated register:
 * specifying status as @reg:statusAccepted@ or sub-statuses thereof (e.g. if the entity is accepted by the register manager) will assert that the entity is an accepted member of the register; whilst
