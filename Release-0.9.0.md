@@ -4,7 +4,7 @@ This is a testing release prior to moving to 1.0.0. It is a breaking change from
 
    * **CSV**. Support for CSV format for both read and update, uses a custom [CSV format](https://github.com/UKGovLD/registry-core/wiki/Api#csv-format). 
    * **Batch registration.** Allows registration of multiple entities in a single payload, no longer necessary to have explicit RegisterItems in the case where there is more than one entity.
-   * **Edit**. A new `edit` operation that supports both registration of new entries and patching of existing entries in a single payload. In combination with CSV supports allow convenient round-trip editing of a register using spreadsheet tools (may need to use Libre/Open office rather than Excel, some Excel versions are fragile handling CSVs).
+   * **Edit**. A new `edit` operation that supports both registration of new entries and patching of existing entries in a single payload. In combination with CSV support this provides for convenient round-trip editing of a register using spreadsheet tools (may need to use Libre/Open office rather than Excel, some Excel versions are fragile handling CSVs).
    * **Delete**. Real delete operation which removes a register tree from the registry completely.
    * **Import/export**. New [import and export](https://github.com/UKGovLD/registry-core/wiki/Api#advanced-import-export) operations for a register tree (as a n-quad dump). Allows selective backup/restore of register tree and brute force replication.
    * **Custom life-cycle**. Support for partial customization of status [life-cycle](https://github.com/UKGovLD/registry-core/wiki/Life-cycle-customization).
