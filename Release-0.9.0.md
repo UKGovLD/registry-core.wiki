@@ -8,7 +8,7 @@ This is a testing release prior to moving to 1.0.0. It is a breaking change from
    * **Delete**. Real delete operation which removes a register tree from the registry completely.
    * **Import/export**. New [import and export](https://github.com/UKGovLD/registry-core/wiki/Api#advanced-import-export) operations for a register tree (as a n-quad dump). Allows selective backup/restore of register tree and brute force replication.
    * **Custom life-cycle**. Support for partial customization of status [life-cycle](https://github.com/UKGovLD/registry-core/wiki/Life-cycle-customization).
-   * **Successor**. Addition of reg:successor (inverse of reg:predecessor) and support and checking that successor is set when setting status to `superseded`.
+   * **Successor**. Addition of `reg:successor` (inverse of `reg:predecessor`) and support and checking that successor is set when setting status to `superseded`.
    * **Other**. Various other bug fixes and improvements, together with updated base libraries including Jena (2.13.0). 
 
 ## Configuration (breaking change)
