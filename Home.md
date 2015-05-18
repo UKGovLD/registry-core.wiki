@@ -26,6 +26,10 @@ These pages describe the principles, design and api for the registry service. Th
    * [[Operation]]
    * [[Life-cycle customization]]
 
+## Release notes
+
+   * [[Release 0.9.0]]
+
 ## Support
 
 The forum for discussion and support of this software is: https://groups.google.com/forum/#!forum/ukgovld-software
