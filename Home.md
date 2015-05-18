@@ -28,7 +28,7 @@ These pages describe the principles, design and api for the registry service. Th
 
 ## Release notes
 
-   * [[Release 0.9.0]]
+   * [[Release 1.0.0]]
 
 ## Support
 
