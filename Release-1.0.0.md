@@ -1,4 +1,6 @@
-This is a testing release prior to moving to 1.0.0. It is a breaking change from earlier 0.x releases.
+This release will be the next major release of the registry-core toolset. It is a breaking change from earlier 0.x releases.
+
+This is not yet release but a [SNAPSHOT build](https://s3-eu-west-1.amazonaws.com/ukgovld/snapshot/com/github/ukgovld/registry-core/1.0.0-SNAPSHOT/registry-core-1.0.0-20150518.102432-1.war) for testing is available from:
 
 ## Changes
 
