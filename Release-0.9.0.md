@@ -9,6 +9,7 @@ This is a testing release prior to moving to 1.0.0. It is a breaking change from
    * **Import/export**. New [import and export](https://github.com/UKGovLD/registry-core/wiki/Api#advanced-import-export) operations for a register tree (as a n-quad dump). Allows selective backup/restore of register tree and brute force replication.
    * **Custom life-cycle**. Support for partial customization of status [life-cycle](https://github.com/UKGovLD/registry-core/wiki/Life-cycle-customization).
    * **Successor**. Addition of `reg:successor` (inverse of `reg:predecessor`) and support and checking that successor is set when setting status to `superseded`.
+   * **Texting indexing**. The text indexing to support the search operation is now implemented using JenaText from Apache Jena - previously it had been a custom implementation. This gives better long term support and means that text index lookup and be included in SPARQL queries. There may be a modest performance impact from this since the prior custom implementation played games with "near real time" indexing and batching of updates. If that proves to be a problem then contributing to JenaText rather than maintaining and independent indexing solution would be the preferred route forwards.
    * **Other**. Various other bug fixes and improvements, together with updated base libraries including Jena (2.13.0). 
 
 ## Configuration (breaking change)
