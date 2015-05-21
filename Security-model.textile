@@ -48,16 +48,12 @@ h2. Roles
 We  group these permissions into four roles.
 
 |_.Role name |_.Applies to |_.Permissions |
-| Manager | A specific register and its contained subtree | Register
-Update
-StatusUpdate
-Grant |
-| Maintainer | A single non-register item | Update
-Grant |
-| Authorized | Specific register | Register
-Update
-StatusUpdate |
-| administrator | Whole registry | All permissions |
+| Manager | A specific register and its contained subtree | Register Update StatusUpdate Grant |
+| Maintainer | A single non-register item | Update Grant |
+| Authorized | Specific register | Register Update StatusUpdate |
+| Administrator | Whole registry | All permissions |
+| Submitter | specific register | Register Update |
+| Reviewer | specific register | StatusUpdate |
 
 The first two roles are intended to be the primary operating roles. The UI allows administration permissions (Manager or Maintainer) for a given location to be assigned to a known user. This is done via the "administer" tab on the item view. The tab is only visible to authenticated users who have @Grant@ permission at that location. Note that neither of the normal Manager/Maintainer roles have permissions to @RealDelete@, which is normally reserved for a system administrator.
 
