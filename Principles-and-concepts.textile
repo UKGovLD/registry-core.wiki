@@ -24,7 +24,7 @@ The registry supports complex machinery for representing the metadata about the 
 
 The simplified views involve a more radical transformation on the stored data than just omitting some properties. This means that there is a mismatch between the simplified information model presented by the default view and the full model exposed to users who directly access the internal store via SPARQL. We accept the extra burden on such advanced users in return for the simpler operation for the majority of users.
 
-h3. Predicable URIs
+h3. Predictable URIs
 
 The API should, where reasonable, follow REST principles. Specifically that any resource in the system should be identified by a URI and be manipulable by standard HTTP verbs (GET, PUT, DELETE, PATCH). 
 
