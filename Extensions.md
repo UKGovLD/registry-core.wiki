@@ -72,9 +72,9 @@ The messaging service is currently an internal layer so a message and listener a
 
 ## Hierarchical Views
 
-Registers often contain information that could be usefully viewed as a hierarchy. For example, it is common to have a SKOS Concept Scheme which uses broader/narrower links to relate the concepts hierarchically. Note that this is separate from the URL hierarchy of the registers themselves, the URIs for each concept in a hierarchical concept scheme will normally all be in a single register and so all rooted at the same base URI.
+Registers often contain information that could be usefully viewed as a hierarchy. For example, it is common to have a SKOS Concept Scheme that uses broader/narrower links to relate the concepts hierarchically. Note that this is separate from the URL hierarchy of the registers themselves, the URIs for each concept in a hierarchical concept scheme will normally all be in a single register and so all rooted at the same base URI.
 
-The default registry UI provides a simple tree view such hierarchical registers and can switch between list and tree views.
+The default registry UI provides a simple tree view for such hierarchical registers and can switch between list and tree views.
 
 To declare that a register can be viewed hierarchically you attach two properties to the register itself which between them define the hierarchical structure. The properties available for this are summarized below.
 
