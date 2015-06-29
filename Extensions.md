@@ -6,6 +6,7 @@ These notes cover additional features that are not yet part of the API specifica
    * [Graph annotation](Extensions#graph-annotation)
    * [Typed templates](Extensions#typed-templates)
    * [Dataset Registration](Extensions#dataset-registration)
+   * [Hierarchical Views](Extensions#hierarchical-views)
 
 ## Graph registration
 
@@ -68,3 +69,19 @@ To meet this requirement, an internal messaging service has been implemented.
 Any command which involves a change of state (Register, Update, StatusUpdate, Annotate) notifies the message service. It passes the details of the command (the target URI, operation done, including for the registration command the RDF payload). These are packaged up into a Message object, a copy of which is broadcast to all registered listeners.
 
 The messaging service is currently an internal layer so a message and listener are both java classes and only code in the same VM (indeed same classloader) that can be a listener. Future plans are to plug in a relay service which can then relay a serialized version of the command message to an external publish/subscribe messaging service. Message protocols such as [STOMP](http://en.wikipedia.org/wiki/Streaming_Text_Oriented_Messaging_Protocol) (which are defined "on the wire" and has a very broad range of clients) appear to be good options, although Atom type feeds are also under consideration.
+
+## Hierarchical Views
+
+Registers often contain information that could be usefully viewed as a hierarchy. For example, it is common to have a SKOS Concept Scheme which uses broader/narrower links to relate the concepts hierarchically. Note that this is separate from the URL hierarchy of the registers themselves, the URIs for each concept in a hierarchical concept scheme will normally all be in a single register and so all rooted at the same base URI.
+
+The default registry UI provides a simple tree view such hierarchical registers and can switch between list and tree views.
+
+To declare that a register can be viewed hierarchically you attach two properties to the register itself which between them define the hierarchical structure. The properties available for this are summarized below.
+
+Property | Meaning
+---|---
+`ui:hierarchyChildProperty` | Specifies a path from a parent node in a hierarchical register to a child node. If the value of this property is a resource then it assumed to be a simple direct property (e.g. `skos:narrower` or `org:hasSubOrganization`). If it is a literal then it is assumed to be a syntactically legal SPARQL path expression that can be used to navigate from the parent to the child.
+`ui:hierarchyRootProperty` | For a register that can be viewed as a hierarchy, the value of this property gives a property possessed by any root entries. The value that such a property has is not relevant, though a common pattern is to use `skos:topConceptOf` in which case the value will be the register itself.
+`ui:hierarchyRootType` | For a register that can be viewed as a hierarchy, the value of this property indicates the rdf:type of those entries which should be considered roots of the hierarchy.
+
+For a register to be viewed hierarchically it must provide a value for `ui:hierarchyChildProperty` and a value for one of `ui:hierarchyRootProperty` or `ui:hierarchyRootType`.
