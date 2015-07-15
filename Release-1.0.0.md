@@ -1,6 +1,6 @@
-This release will be the next major release of the registry-core toolset. It is a breaking change from earlier 0.x releases.
+This is a major milestone release for the registry-core package and includes breaking changes from earlier 0.x releases.
 
-This has not yet been released but a [SNAPSHOT build](https://s3-eu-west-1.amazonaws.com/ukgovld/snapshot/com/github/ukgovld/registry-core/1.0.0-SNAPSHOT/registry-core-1.0.0-20150623.065627-5.war) for testing is available.
+The released war is available from [registry-core-1.0.0.war](https://s3-eu-west-1.amazonaws.com/ukgovld/release/com/github/ukgovld/registry-core/1.0.0/registry-core-1.0.0.war)
 
 ## Changes
 
