@@ -125,7 +125,7 @@ To use Google OAuth and identities provided by Google Plus then the steps are:
 2. Create a "project" 
 3. Select `APIs and Auth` and enable the "Google+" API.
 4. Configure the "consent screen", which determines what users will be told about the registry application when granting permission to use their identity
-5. Under `credentials` use `Create new Client ID`. Select `Web Application` and provide the URIs which your registry instance will be based at (including localhost in these can be useful for development purposes). For the redirect URIs then append `/registry/system/security/responseoa` to the base URI for your instance, for example `http://location.data.gov.uk/registry/system/security/responseoa`
+5. Under `credentials` use `Create new Client ID`. Select `Web Application` and provide the URIs which your registry instance will be based at (including localhost in these can be useful for development purposes). For the redirect URIs then append `/system/security/responseoa` to the base URI for your instance, for example `http://location.data.gov.uk/registry/system/security/responseoa`
 6. Copy the generated client id and client secret to the `oauth.conf` file
 
 An example Credentials configuration is:
