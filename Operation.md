@@ -147,9 +147,9 @@ In normal operation then adding an entry, whether by UI upload or by external AP
 
 However, there are situations where the text index can get out of date. Firstly, true deletion will not reliably delete text index entries. Secondly, direct manipulation of the database files as part of system maintenance has been known to result in a disconnect between the triple store and text index.
 
-The text index can be rebuilt using the menu *Admin > Rebuild text index*. This is an highly invasive action is best performed when other users are not using text search. Restarting the tomcat war after a re-index is a useful check that the index has really succeeded.
+The text index can be rebuilt using the menu *Admin > Rebuild text index*. This is a highly invasive action and is best performed when other users are not using text search. Restarting the tomcat war after a re-index is a useful check that the index has really succeeded and that in-memory state is clean, though should not be necessary.
 
-The text index can also be rebuilt while the registry is not running using raw Jena commands. The easiest way to do this is to obtain a copy of the fuseki jar file (which contains a full set of Jena operations included jena-text). For example, a java7-compatible archived distribution is available from http://archive.apache.org/dist/jena/binaries/jena-fuseki1-1.1.2-distribution.tar.gz 
+The text index can also be rebuilt while the registry is not running using raw Jena commands. The easiest way to do this is to obtain a copy of the fuseki jar file (which contains a full set of Jena operations included jena-text). For example, a java7-compatible distribution is available from http://archive.apache.org/dist/jena/binaries/jena-fuseki1-1.1.2-distribution.tar.gz 
 
 Then (assuming a standard layout):
 
