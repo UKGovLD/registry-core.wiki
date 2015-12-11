@@ -181,7 +181,7 @@ Secondly, the initial bootstrap RDF for the root register must be consistent wit
 
 ## General configuration
 
-The registry software is configured through a single file `config/app.conf`. The file is used to configure a series of software components which together make up the registry. It is possible to provide alternative implementations of some of these components and configure them through this file. The configuration is a series of blocks, one for each component, which take the form:
+The registry software itself is configured through a single file `config/app.conf`. The file is used to configure a series of software components which together make up the registry. It is possible to provide alternative implementations of some of these components and configure them through this file. The configuration is a series of blocks, one for each component, which take the form:
 
 ```text
 component       = qualified.name.of.class
@@ -190,9 +190,9 @@ component.prop1 = value1
 component.propN = valueN
 ```
 
-In most cases the name of the component is arbitrary. The value may be a string, a long integer, a comma separated array of bases or a reference to an earlier component (using the syntax `$componentname`).
+In most cases the name of the component is arbitrary. The value may be a string, a long integer, a comma separated array of values or a reference to an earlier component (using the syntax `$componentname`).
 
-The parameter string `{webapp}` and be used in configuration values and will be expanded with the location of the running registry application.
+The parameter string `{webapp}` can be used in configuration values and will be expanded with the location of the running registry application.
 
 In normal use very few of these parameters should need customization, so  we will only summarize the key ones.
 
@@ -211,6 +211,7 @@ bootSpec | A sequence of possible locations for the bootstrap root register, tri
 systemBoot | The location of the boot areas for loading system and other registers.
 store, forwarder, userStore | References to the other required components
 backupDir | Directory where snapshot backups of the repository dataset will be saved
+configExtensions | Optional reference to a set of general configuration options used to customize UI behaviour
 
 ### velocity
 
@@ -247,6 +248,17 @@ Key property | Meaning
 -------------|--------
 proxyConfDir | Directory where nginx proxy scripts will be written.
 proxyRestartScript | Shell script which will be used to cause nginx to reconsult the configuration scripts.
+
+### General Config
+
+Essentially a hashtable containing abitrary key/value pairs used to control external UI behaviour. It is possible to extend UI behaviour (though modification of the UI Velocity templates) and control those extensions by additions to this block. Additional configuration options can be added here without any change in the registry-core.war, they are simply passed through to the Velocity engine. The options supported by the current templates in `registry-config-base` are:
+
+Property | Meaning
+---------|--------
+suppressPasswordLogin | If set to `true` this removes the option to login or register through a password, leaving only the option to register via OAuth/OpenID. If set true this also enables an admin menu item to generate temporary API passwords
+suppressLinkView | By default the item display shows two columns of information - item property/values and cross-item links. If this config property is set to `true` the links column is suppressed and the property/value table spans the whole display area.
+showRegisterAsDatatable | If set to true then the display of register contents is rendered using a client-side *datatable* component that supports paging, search and reordering. This is purely client side so to be effective the `pageSize` property of the registry should be set large enough that most registers will fit within one page
+registryName | Provides a name for the registry that will be used in page titles. This avoids having to adapt the `main.vm` and `header.vm` templates when implementing a new registry instance.
 
 ## Logging
 
