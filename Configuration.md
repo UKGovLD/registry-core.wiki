@@ -251,7 +251,7 @@ proxyRestartScript | Shell script which will be used to cause nginx to reconsult
 
 ### General Config
 
-Essentially a hashtable containing abitrary key/value pairs used to control external UI behaviour. It is possible to extend UI behaviour (though modification of the UI Velocity templates) and control those extensions by additions to this block. Additional configuration options can be added here without any change in the registry-core.war, they are simply passed through to the Velocity engine. The options supported by the current templates in `registry-config-base` are:
+A table containing arbitrary key/value pairs used to control external UI behaviour. It is possible to extend UI behaviour (though modification of the UI Velocity templates) and control those extensions by additions to this block. Additional configuration options can be added here without any change in the registry-core.war, they are simply passed through to the Velocity engine. The options supported by the current templates in `registry-config-base` are:
 
 Property | Meaning
 ---------|--------
