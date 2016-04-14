@@ -251,13 +251,13 @@ proxyRestartScript | Shell script which will be used to cause nginx to reconsult
 
 ### General Config
 
-Essentially a hashtable containing abitrary key/value pairs used to control external UI behaviour. It is possible to extend UI behaviour (though modification of the UI Velocity templates) and control those extensions by additions to this block. Additional configuration options can be added here without any change in the registry-core.war, they are simply passed through to the Velocity engine. The options supported by the current templates in `registry-config-base` are:
+This is a table containing abitrary key/value pairs, typically used to control external UI behaviour. It is possible to extend UI behaviour (though modification of the UI Velocity templates) and control those extensions by additions to this block. Additional configuration options can be added here without any change in the registry-core.war, they are simply passed through to the Velocity engine. The options supported by the current templates in `registry-config-base` are:
 
 Property | Meaning
 ---------|--------
-suppressPasswordLogin | If set to `true` this removes the option to login or register through a password, leaving only the option to register via OAuth/OpenID. If set true this also enables an admin menu item to generate temporary API passwords
+suppressPasswordLogin | If set to `true` this removes the option to login or register through a password, leaving only the option to register via OAuth/OpenID. If set to `true` this also enables an admin menu item to generate temporary API passwords
 suppressLinkView | By default the item display shows two columns of information - item property/values and cross-item links. If this config property is set to `true` the links column is suppressed and the property/value table spans the whole display area.
-showRegisterAsDatatable | If set to true then the display of register contents is rendered using a client-side *datatable* component that supports paging, search and reordering. This is purely client side so to be effective the `pageSize` property of the registry should be set large enough that most registers will fit within one page
+showRegisterAsDatatable | If set to true then the display of register contents is rendered using a client-side *datatable* component that supports paging, search and reordering. Since this is purely client-side so to be effective the `pageSize` property of the registry should be set large enough that most registers will fit within one page
 registryName | Provides a name for the registry that will be used in page titles. This avoids having to adapt the `main.vm` and `header.vm` templates when implementing a new registry instance.
 
 ## Logging
