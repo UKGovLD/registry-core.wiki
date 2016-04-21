@@ -7,7 +7,6 @@ The registry core project may be built from source in this repo by using Apache 
 Alternatively prepared released war files are available from the UKGovLD repository:
 
    * [Release 1.1.0](https://s3-eu-west-1.amazonaws.com/ukgovld/release/com/github/ukgovld/registry-core/1.1.0/registry-core-1.1.0.war)
-
    * [Release 0.0.6](https://s3-eu-west-1.amazonaws.com/ukgovld/release/com/github/ukgovld/registry-core/0.0.6/registry-core-0.0.6.war)
    * [Release 0.0.2](https://s3-eu-west-1.amazonaws.com/ukgovld/release/com/github/ukgovld/registry-core/0.0.2/registry-core-0.0.2.war)
 
