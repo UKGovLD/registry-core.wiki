@@ -328,6 +328,8 @@ A registry service implementation is only required to support 30X status codes. 
 
 Note that there is no restriction on the behaviour of the delegation target. So entries at and below @http://registry1/register/ext@ in our example will no longer necessarily support the registry API. Search requests to @http://registry1/register@ (or above) will not include any content served from the delegation target.
 
+Note that the item entry remains available so that @http://registry1/register/_ext@ will retrieve and display the description of @ext@ as registered in the @register@. However, use of the UI actions such as *download* will require to delegation target to respect the relevant conneg options and query parameters.
+
 h3. Registry federation
 
 This is enabled by registering an entity of type @reg:FederatedRegister@.
