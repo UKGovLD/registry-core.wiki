@@ -262,8 +262,8 @@ The same format can be used to POST or PUT registrations or updates, in particul
 
    * @notation can be omitted (inferred from @id)
    * @status can be omitted if the update is to entities only 
-   * @successor can be used to set the @reg:successor@ for the item ( @status should be @suceeded@)
-   * @succeeds can be used to the the @reg:predecessor@ for the item
+   * @successor can be used to set the reg:successor for the item ( @status should be 'suceeded')
+   * @succeeds can be used to the the reg:predecessor for the item
 
 h2(#update). Item and entity update
 
