@@ -30,6 +30,7 @@ Download: [registry-core-1.2.0.war](https://s3-eu-west-1.amazonaws.com/ukgovld/r
 
 ## Release notes
 
+   * [[Release 2.0.0]]
    * [[Release 1.2.0]]
    * [[Release 1.1.0]]
    * [[Release 1.0.0]]
