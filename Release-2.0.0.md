@@ -5,10 +5,15 @@ Support for replication and simpler API authentication
    * Ported to jena 3.1.1. As consequence java8 is now required.
    * Allows http(s) basic authentication on API calls using registered password.
    * Replayable logging of updates with support for replication
+   * Option in UI to redirect logins to a separate registry instance
 
 ## API Authentication
 
 Non-GET API calls can now be authenticated with a simple username/password pair over http Basic authentication.
+
+For example:
+
+    curl -i -H "Content-Type: text/turtle" --basic --user user:password --data-binary="@update.ttl" https://registry/register
 
 We strongly recommend only using this over https but that recommendation is not enforced since there are cases where updates are restricted to private networks.
 
@@ -23,7 +28,7 @@ This is configured in `app.conf` through:
 ```
 requestLogger        = com.epimorphics.registry.message.GenericRequestLogger
 requestLogger.logDir = /var/opt/ldregistry/logstore
-# requestLogger.notificationScript = 
+requestLogger.notificationScript = path/script.sh
 
 registry.requestLogger = $requestLogger
 ```
@@ -43,3 +48,16 @@ This requires suitable credentials, which might be provided using the above Basi
 
 The permission `Replication` is an alias for `Register,Update,StatusUpdate,Force,RealDelete`.
 
+## Login redirect
+
+The generic config block in `app.conf` can be used to set a target server to which all login requests should be redirected.
+
+```
+config               = com.epimorphics.appbase.core.GenericConfig
+config.loginMaster = https://environment.data.gov.uk/registry
+registry.configExtensions = $config
+```
+
+This will set the given `loginMaster` to be both the target of the login form actions and the prefix for the the return address to be used after a successful login.
+
+This allows the option to provide multiple registry instances behind a load balancer but designate one instance as a master for carrying out updates. An attempt to login to any of the replicas will be redirected to the master via the alias given in `loginMaster`. The master can in turn use the above replication support to replay the updates to all of the slave instances.
