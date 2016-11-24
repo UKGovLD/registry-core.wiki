@@ -18,6 +18,13 @@ For example:
 We strongly recommend only using this over https but that recommendation is not enforced since there are cases where updates are restricted to private networks.
 
 This is configured in the shiro.ini file by installing a new Shiro filter that accepts all GET requests and challenges all other requests for Basic authentication. If the session is already logged in by form-based authentication or OAuth2 then that is used and there is no additional Basic authentication challenge.
+#config.suppressPasswordLogin = true
+config.passwordLoginOnly = true
+config.suppressLinkView = true
+config.showRegisterAsDatatable = true
+#config.showClassDiagrams = true
+config.registryName  = Test Registry
+config.showStatus = valid
 
 ## Replication
 
@@ -54,7 +61,7 @@ The generic config block in `app.conf` can be used to set a target server to whi
 
 ```
 config               = com.epimorphics.appbase.core.GenericConfig
-config.loginMaster = https://environment.data.gov.uk/registry
+config.loginMaster   = https://environment.data.gov.uk/registry
 registry.configExtensions = $config
 ```
 
