@@ -1,3 +1,5 @@
+*Not yet released*
+
 Support for replication and simpler API authentication
 
 ## Changes
@@ -54,6 +56,8 @@ This requires suitable credentials, which might be provided using the above Basi
 ```
 
 The permission `Replication` is an alias for `Register,Update,StatusUpdate,Force,RealDelete`.
+
+For existing installations create a user with ID "replication" then the manage users screen will offer and action to *Grant Replication* permissions to that user.
 
 ## Login redirect
 
