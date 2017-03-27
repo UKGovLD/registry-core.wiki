@@ -201,15 +201,13 @@ Each resource whose history trail is to be explicitly maintained is an instance 
 
 Properties of a versioned thing that are essential to its nature (e.g. its type) are termed *rigid* and the version vocabulary provides a @version:rigidProperty@ annotation to declare the rigid properties of a class of versioned things. The rigid properties MAY be stored on the base @version:VersionedThing@ since they don't change. All the properties of a particular version, including the rigid properties are materialized on each @version:Version@ instance.
 
-We refer to types which are maintained using this versioning model as *Versioned types*. An instance of the registry service includes an explicit register (@/system/versionedTypes@) which enumerates the versioned types for the service instance. By default @reg:Register@ and @ref:RegisterItem@ are versioned types.
+We refer to types which are maintained using this versioning model as *Versioned types*. 
 
 It is not always necessary or possible to use this explicit version strategy. For example a referenced entity managed externally to the registry may be updated whilst its URI remains unchanged. Even for managed entities, the additional complexity of managing a set of identifiable versions of the entity may be unwarranted. In these cases, the registry maintains a historical copy of each version of what it knows about the registered entities (e.g. the information provided about that entity at the time of registration) as separate logical named graphs[2] referenced from the register item using an instance of @ref:EntityReference@ which defines the entity resource and the graph in which it occurs. Each time the information about the entity is amended, a new named graph is created that is referenced from a new version of the associated register item.
 
 In this way it is possible to trace the history of any entity, even an external one, by walking the trail of @dct:replaces@ links to find the desired version of the register item and following the @ref:definition@ link to the appropriate entity reference and thus the version of the entity.
 
 This facility enables the registry to maintain managed entities even without explicit identification versioning. Such entities are termed *stored entities*.
-
-In some registry implementations it may be permissible to add new types in the @versionedTypes@ register. This would cause the registry to handle any _managed entities_ which match those types using the hub/spoke model. This means that it is possible to externally reference a particular version of such an entity rather than just a version of the corresponding register item. This complexity is deemed unnecessary for the common use cases and is not a required feature of a registry implementation.
 
 fn2. Typically we would expect this to be implemented using a quad store with each named graph being part of the registry's SPARQL dataset. However, implementations are permitted to record history using a low cost external mechanism so as a key value store or a source control system.
 
@@ -221,7 +219,6 @@ Registers and managed entities are assigned URIs within the DNS domain of the re
 | Registered entity | @http://registry/{register}/../{subregister}/{entity}@ |
 | RegisterItem | @http://registry/{register}/../{subregister}/_{item}@ |
 | System reserved | @http://registry/system@ |
-| VersionedTypes register | @http://registry/system/versionedTypes@ |
 
 Where _registry_ represents whatever the base URI is for the registry e.g. @location.data.gov.uk@.
 
