@@ -27,7 +27,7 @@ h2(#regaccess). Register access
 
 For this and subsequent sections we will use the abbreviation @http://registry/{register}@ to indicate some specific register in the registry. Where _registry_ represents whatever the base URI is for the registry e.g. @location.data.gov.uk@.
 
-This is not meant to imply a restriction to only top level registers and the operations described applying equally to sub-registers (@http://registry/{principle-register}/../{sub-register}@) and to the root register (@http://registry@)
+This is not meant to imply a restriction to only top level registers and the operations described applying equally to sub-registers (@http://registry/{principal-register}/../{sub-register}@) and to the root register (@http://registry@)
 
 h3. Reading a register
 
