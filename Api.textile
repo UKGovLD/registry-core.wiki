@@ -246,7 +246,7 @@ When exporting without metadata the @status and @notation columns will be omitte
 The column names for the RDF properties and the cell values all support a simple encoding of RDF values based on Turtle:
 
 | Value | Cell syntax |
-| string | @string@  or @'string'@ |
+| string | @string@  or @'string'@ (use @\'@ to escape ' with quoted string) |
 | lang-tagged string | @'string'@ @@@ @en@ |
 | number |  @1234.5@ |
 | boolean | @true@ or @false@ |
