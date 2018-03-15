@@ -23,7 +23,7 @@ When a registry instance first starts up then each area of the configuration dir
 The default layout of `/opt/ldregistry` is summarized below:
 
 Directory or file | Purpose
-----|------|----
+----|-----
 `boot/` | Definitions of bootstrap registers used when starting a registry with no data.
 `boot/system` | The bootstrap definition of the system registers.
 `config/` | Configuration and initialization files.
