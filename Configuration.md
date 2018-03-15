@@ -38,7 +38,7 @@ Directory or file | Purpose
 The default layout of `/var/opt/ldregistry` is summarized below:
 
 Directory or file | Purpose
-----|------|----
+----|-----
 `index/` | Lucene free text index for the registry content.
 `logstore/` | File copies of all uploaded registration and update payloads.
 `store/` | The RDF data store (an Apache Jena TDB instance).
