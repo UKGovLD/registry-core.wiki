@@ -65,7 +65,7 @@ API operations, other than read, require an authenticated session. Previously, w
 
 Per-request authentication is possible through normal HTTP Basic Authentication. E.g.
 
-    curl -u username:password ...
+bc.  curl -u username:password ...
 
 In older versions of registry core, prior to 2016, a session login was the only option. This option is still available if necessary. Session level login is provided by two API endpoints @/system/security/apilogin@ and @/system/security/logout@. 
 
