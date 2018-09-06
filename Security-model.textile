@@ -63,7 +63,11 @@ h2. Non-browser access
 
 API operations, other than read, require an authenticated session. Previously, when OpenID authentication was the only supported mechanism, this achieved by creating a temporary password. In the current solution all users can have a permanent (though changeable) password and can use that for access.
 
-Session level login is provided by two API endpoints @/system/security/apilogin@ and @/system/security/logout@. 
+Per-request authentication is possible through normal HTTP Basic Authentication. E.g.
+
+    curl -u username:password ...
+
+In older versions of registry core, prior to 2016, a session login was the only option. This option is still available if necessary. Session level login is provided by two API endpoints @/system/security/apilogin@ and @/system/security/logout@. 
 
 A @POST@ to @/system/security/apilogin@ with form parameters @userid@ and @password@ will establish an authenticated session. The user can then use any API tool which records and transmits the session cookie. 
 
