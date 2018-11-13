@@ -107,28 +107,48 @@ user http://localhost/anon "Any authenticated"
 https://profiles.google.com/1147194443288764760228 GrantAdmin
 ```
 
-### OAuth configuration
+### OAuth Configuration
 
-To use OpenID Connect the registry instance must be configured with ID credentials for the chosen provider. This is done through the `/opt/ldregistry/config/oauth.conf` file which takes the form:
+To use the OpenID Connect protocol for user authentication, the registry instance must be configured with app-wide OAuth settings, and must specify at least one OAuth provider.
 
-    ldregistry.client-id = 
-    ldregistry.client-secret = 
-    ldregistry.usehttps = true
+App-wide settings should be configured in `/opt/ldregistry/config/oauth2/oauth.conf`. This includes the following properties:
 
-The `usehttps` field forces redirection to https for requests after successful authentication and back to https after logout when https is not being used by default for all requests.
+ Name | Meaning  | Type | Default |
+------|----------|------|---------|
+ldregistry.usehttps | Toggle to force redirection to https for requests after successful authentication and back to https after logout when https is not being used by default. | Boolean | false |
+ldregistry.providers | Comma separated list of names of OAuth providers with which users will be able to authenticate. Names should correspond to the `name` specified in the provider configuration. | String ||
 
-Obtaining client credentials is provider specific.
+Provider settings should be configured in `.properties` files contained in the `opt/ldregistry/config/oauth2/provider` directory.
+You can specify any number of providers, but only those listed by the app-wide `ldregistry.providers` property will be enabled.
+Each file corresponds to one provider, and includes the following properties:
 
+ Name | Meaning  | Type | Default |
+------|----------|------|---------|
+name  | The uniquely identifying name for the provider. This should correspond to the values of the `ldregistry.providers` specified by the app-wide configuration. | String ||
+label | The user friendly display name for the provider. | String | `name` |
+client.id | The unique key that identifies the registry instance with the provider. | String ||
+client.secret | The secret value which authenticates the registry instance with the provider. | String ||
+auth.endpoint | The full URI of the authorization endpoint exposed by the provider. | String ||
+auth.scope    | The OpenID scope which defines what user information will be accessed. The default should not be overridden as long as the provider supports standard OpenID scopes. | String | openid email |
+token.endpoint | The full URI of the access token endpoint exposed by the provider. | String ||
+userInfo.endpoint | The full URI of the user info endpoint exposed by the provider. | String ||
+userInfo.key | The name of the property, on the deserialized user info response, whose value is the unique ID of the authenticated user (this should usually be their OpenID identity).| String ||
+userInfo.name | The name of the property, on the deserialized user info response, whose value is the user friendly display name for the authenticated user. | String | `userInfo.key` |
+
+The documentation for your specific provider's OAuth2 and OpenID Connect APIs should help you to configure these properties.
+If you choose to use an OAuth provider which does not support OpenID, make sure that the `userInfo.key` value is sufficiently unique, and be aware of the privacy implications of storing personal information such as email addresses as unique IDs.
+
+#### Example
 To use Google OAuth and identities provided by Google Plus then the steps are:
 
-1. Open [https://console.developers.google.com]
+1. Open https://console.developers.google.com
 2. Create a "project" 
 3. Select `APIs and Auth` and enable the "Google+" API.
 4. Configure the "consent screen", which determines what users will be told about the registry application when granting permission to use their identity
 5. Under `credentials` use `Create new Client ID`. Select `Web Application` and provide the URIs which your registry instance will be based at (including localhost in these can be useful for development purposes). For the redirect URIs then append `/system/security/responseoa` to the base URI for your instance, for example `http://location.data.gov.uk/registry/system/security/responseoa`
-6. Copy the generated client id and client secret to the `oauth.conf` file
+6. Copy the generated client id and client secret to a `google.properties` file under the `oauth2/providers` directory (the file name doesn't matter as long as the extension is `properties`).
 
-An example Credentials configuration is:
+An example Google+ Credentials configuration:
 
     Client ID for web application
 
@@ -142,6 +162,25 @@ An example Credentials configuration is:
     Javascript Origins   http://localhost
                          http://localhost:8080
                          http://environment.data.gov.uk
+
+An example Google+ provider configuration file:
+
+    name           = googleplus
+    label          = Google+
+    client.id      = ## your Client ID
+    client.secret  = ## your Client Secret
+    auth.endpoint  = https://accounts.google.com/o/oauth2/auth
+    token.endpoint = https://accounts.google.com/o/oauth2/token
+    userInfo.endpoint   = https://www.googleapis.com/oauth2/v3/userinfo
+    userInfo.key   = profile
+    userInfo.name  = name
+
+An example app-wide configuration file:
+
+    ldregistry.usehttps = true
+    ldregistry.providers = googleplus
+
+Note that users may only use Google to authenticate if their account has enabled Google+.
 
 ## Bootstrap registers
 
@@ -255,7 +294,7 @@ This is a table containing abitrary key/value pairs, typically used to control e
 
 Property | Meaning
 ---------|--------
-suppressPasswordLogin | If set to `true` this removes the option to login or register through a password, leaving only the option to register via OAuth/OpenID. If set to `true` this also enables an admin menu item to generate temporary API passwords
+suppressPasswordLogin | If set to `true` this removes the option to login or register through a password, leaving only the option to register via OAuth/OpenID. See the [documentation](TODO) for how to configure OpenID support. If set to `true` this also enables an admin menu item to generate temporary API passwords.
 suppressLinkView | By default the item display shows two columns of information - item property/values and cross-item links. If this config property is set to `true` the links column is suppressed and the property/value table spans the whole display area.
 showRegisterAsDatatable | If set to true then the display of register contents is rendered using a client-side *datatable* component that supports paging, search and reordering. Since this is purely client-side so to be effective the `pageSize` property of the registry should be set large enough that most registers will fit within one page
 registryName | Provides a name for the registry that will be used in page titles. This avoids having to adapt the `main.vm` and `header.vm` templates when implementing a new registry instance.
