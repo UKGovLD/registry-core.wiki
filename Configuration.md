@@ -294,7 +294,7 @@ This is a table containing abitrary key/value pairs, typically used to control e
 
 Property | Meaning
 ---------|--------
-suppressPasswordLogin | If set to `true` this removes the option to login or register through a password, leaving only the option to register via OAuth/OpenID. See the [documentation](TODO) for how to configure OpenID support. If set to `true` this also enables an admin menu item to generate temporary API passwords.
+suppressPasswordLogin | If set to `true` this removes the option to login or register through a password, leaving only the option to register via OAuth/OpenID. See the [documentation](#oauth-configuration) for how to configure OAuth support. If set to `true` this also enables an admin menu item to generate temporary API passwords.
 suppressLinkView | By default the item display shows two columns of information - item property/values and cross-item links. If this config property is set to `true` the links column is suppressed and the property/value table spans the whole display area.
 showRegisterAsDatatable | If set to true then the display of register contents is rendered using a client-side *datatable* component that supports paging, search and reordering. Since this is purely client-side so to be effective the `pageSize` property of the registry should be set large enough that most registers will fit within one page
 registryName | Provides a name for the registry that will be used in page titles. This avoids having to adapt the `main.vm` and `header.vm` templates when implementing a new registry instance.
