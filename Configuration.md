@@ -107,7 +107,7 @@ user http://localhost/anon "Any authenticated"
 https://profiles.google.com/1147194443288764760228 GrantAdmin
 ```
 
-### OAuth Configuration
+### OAuth Configuration (WORK IN PROGRESS)
 
 To use the OpenID Connect protocol for user authentication, the registry instance must be configured with app-wide OAuth settings, and must specify at least one OAuth provider.
 
