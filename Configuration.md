@@ -107,9 +107,9 @@ user http://localhost/anon "Any authenticated"
 https://profiles.google.com/1147194443288764760228 GrantAdmin
 ```
 
-### OAuth Configuration (WORK IN PROGRESS)
+### OAuth Configuration
 
-To use the OpenID Connect protocol for user authentication, the registry instance must be configured with app-wide OAuth settings, and must specify at least one OAuth provider.
+To use the OpenID Connect protocol for user authentication, the registry instance must be configured with app-wide OAuth settings, and must specify at least one OAuth provider. Note that you must set the `config.passwordLoginOnly` property to `false` in your `app.conf` to enable this feature.
 
 App-wide settings should be configured in `/opt/ldregistry/config/oauth2/oauth.conf`. This includes the following properties:
 
