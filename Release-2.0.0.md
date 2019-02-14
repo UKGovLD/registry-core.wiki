@@ -1,13 +1,14 @@
-*Not yet released*
-
-Support for replication and simpler API authentication
+Support for replication and simpler API authentication.
 
 ## Changes
 
-   * Ported to jena 3.1.1. As consequence java8 is now required.
+   * Ported to jena 3.9.0. As consequence java8 is now required and text indexes must be migrated.
    * Allows http(s) basic authentication on API calls using registered password.
-   * Replayable logging of updates with support for replication
-   * Option in UI to redirect logins to a separate registry instance
+   * Replayable logging of updates with support for replication.
+   * Option in UI to redirect logins to a separate registry instance.
+   * Support for OAuth 2.0 authentication.
+
+**N.B.** The update to Jena brings with it an updated version of the Lucene text indexer which is not backward compatible with existing text indexes. To port an existing registry installation to this release you must delete the existing text index directory (default location is `/var/opt/ldregistry/index`). Then, once the registry is running under the new release, login as an administrator and rebuild the text index (`Admin` > `Rebuild text index`).
 
 ## API Authentication
 
@@ -88,7 +89,7 @@ Existing OAuth configurations must be replaced with the new structure and format
 On registry item pages, where a property has multiple, language-tagged values, those values will be displayed in a sub-table of the existing property-value table.
 The sub-table will show the language and corresponding text for each value, in a deterministic order.
 
-Make sure that you have the latest version of `registry-config-base` in order to receive changes to the UI.
+Make sure that you have the latest version of `registry-config-base` in order to see changes to the UI.
 
 ## Submitted Status
 
