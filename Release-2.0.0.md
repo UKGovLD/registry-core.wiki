@@ -20,6 +20,7 @@ For example:
 We strongly recommend only using this over https but that recommendation is not enforced since there are cases where updates are restricted to private networks.
 
 This is configured in the shiro.ini file by installing a new Shiro filter that accepts all GET requests and challenges all other requests for Basic authentication. If the session is already logged in by form-based authentication or OAuth2 then that is used and there is no additional Basic authentication challenge.
+```
 #config.suppressPasswordLogin = true
 config.passwordLoginOnly = true
 config.suppressLinkView = true
@@ -27,6 +28,7 @@ config.showRegisterAsDatatable = true
 #config.showClassDiagrams = true
 config.registryName  = Test Registry
 config.showStatus = valid
+```
 
 ## Replication
 
@@ -59,7 +61,7 @@ The permission `Replication` is an alias for `Register,Update,StatusUpdate,Force
 
 For existing installations create a user with ID "replication" then the manage users screen will offer and action to *Grant Replication* permissions to that user.
 
-## Login redirect
+## Login Redirect
 
 The generic config block in `app.conf` can be used to set a target server to which all login requests should be redirected.
 
@@ -72,3 +74,22 @@ registry.configExtensions = $config
 This will set the given `loginMaster` to be both the target of the login form actions and the prefix for the the return address to be used after a successful login.
 
 This allows the option to provide multiple registry instances behind a load balancer but designate one instance as a master for carrying out updates. An attempt to login to any of the replicas will be redirected to the master via the alias given in `loginMaster`. The master can in turn use the above replication support to replay the updates to all of the slave instances.
+
+## OAuth Customisation
+
+You can use the OpenID Connect protocol for user authentication with an OAuth provider of your choice, or with multiple providers, by creating
+configuration files in your `config/oauth2` directory.
+
+See the documentation on [OAuth Configuration](https://github.com/UKGovLD/registry-core/wiki/Configuration#oauth-configuration).
+Existing OAuth configurations must be replaced with the new structure and format.
+
+## Multilingual Properties
+
+On registry item pages, where a property has multiple, language-tagged values, those values will be displayed in a sub-table of the existing property-value table.
+The sub-table will show the language and corresponding text for each value, in a deterministic order.
+
+## Submitted Status
+
+The pages for registry items with "submitted" status will no longer be accessible to users who are not logged in, and will yield a 404 response instead.
+This is consistent with the way that those items are filtered out of the registry (list) views for those users.
+Users who are logged in will be able to view the items as usual.
