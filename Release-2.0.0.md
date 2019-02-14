@@ -1,4 +1,4 @@
-Support for replication and simpler API authentication.
+Support for replication,  simpler API authentication and OAuth2 user authentication.
 
 ## Changes
 
