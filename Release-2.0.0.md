@@ -88,6 +88,8 @@ Existing OAuth configurations must be replaced with the new structure and format
 On registry item pages, where a property has multiple, language-tagged values, those values will be displayed in a sub-table of the existing property-value table.
 The sub-table will show the language and corresponding text for each value, in a deterministic order.
 
+Make sure that you have the latest version of `registry-config-base` in order to receive changes to the UI.
+
 ## Submitted Status
 
 The pages for registry items with "submitted" status will no longer be accessible to users who are not logged in, and will yield a 404 response instead.
