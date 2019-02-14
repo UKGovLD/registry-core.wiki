@@ -182,6 +182,20 @@ An example app-wide configuration file:
 
 Note that users may only use Google to authenticate if their account has enabled Google+.
 
+#### Example
+
+An example GitHub provider configuration file:
+
+    name           = github
+    label          = GitHub
+    client.id      = ## your client id
+    client.secret  = ## your client secret
+    auth.endpoint  = https://github.com/login/oauth/authorize
+    token.endpoint = https://github.com/login/oauth/access_token
+    userInfo.endpoint   = https://api.github.com/user
+    userInfo.key   = url
+    userInfo.name  = login
+
 ## Bootstrap registers
 
 When a registry instance runs for the first time it needs to create an initial RDF description. There are two parts to this bootstrapping - the root register and all other registers (including the system registers and manager-supplied initial data).
