@@ -58,7 +58,7 @@ The full internal information model is described by the *reg* ontology "http://p
 
 *TODO:* _identify which properties of reg:Register and reg:RegisterItem are 'rigid' (proposal from Jeremy 21-Nov)_
 
-We regard a register as being a _container_ of the entities registered in it. This is represented in the information model by making @reg:Resister@ a sub-class of the "Linked Data Platform":http://www.w3.org/TR/2012/WD-ldp-20121025/ container class @ldp:Container@. In an LDP Container there is a direct membership property linking a container to its members. This property can be declared explicitly using @ldp:hasMemberRelation@ or defaults to @rdfs:member@. In keeping with our principles of minimising duplication we infer this membership predicate on demand as illustrated in the figure below. However, please note that these membership properties _are_ materialised in the responses from the registry.
+We regard a register as being a _container_ of the entities registered in it. This is represented in the information model by making @reg:Register@ a sub-class of the "Linked Data Platform":http://www.w3.org/TR/2012/WD-ldp-20121025/ container class @ldp:Container@. In an LDP Container there is a direct membership property linking a container to its members. This property can be declared explicitly using @ldp:hasMemberRelation@ or defaults to @rdfs:member@. In keeping with our principles of minimising duplication we infer this membership predicate on demand as illustrated in the figure below. However, please note that these membership properties _are_ materialised in the responses from the registry.
 
 !images/diagram-container.png!
 
