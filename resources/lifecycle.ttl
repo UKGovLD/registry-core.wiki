@@ -1,0 +1,88 @@
+@prefix reg: <http://purl.org/linked-data/registry#>
+@prefix skos: <http://www.w3.org/2004/02/skos/core#>
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+@prefix dct:  <http://purl.org/dc/terms/>
+
+<_reserved> a reg:RegisterItem
+          ; rdfs:label "reserved"
+          ; reg:itemClass reg:Status
+          ; reg:status reg:statusStable
+          ; reg:definition [ reg:entity reg:statusReserved ]
+          .
+
+reg:statusReserved a reg:Status
+              ; skos:prefLabel "reserved"@en
+              ; skos:broader reg:statusNotAccepted
+              ; reg:presentation "default"
+              ; reg:nextState reg:statusSubmitted, reg:statusInvalid
+              .
+
+<_submitted> a reg:RegisterItem
+           ; rdfs:label "submitted"
+           ; reg:itemClass reg:Status
+           ; reg:status reg:statusStable
+           ; reg:definition [ reg:entity reg:statusSubmitted ]
+           .
+
+reg:statusSubmitted a reg:Status
+               ; skos:prefLabel "submitted"@en
+               ; skos:broader reg:statusNotAccepted
+               ; reg:presentation "default"
+               ; reg:nextState reg:statusStable, reg:statusExperimental, reg:statusInvalid
+               .
+
+<_stable> a reg:RegisterItem
+        ; rdfs:label "stable"
+        ; reg:itemClass reg:Status
+        ; reg:status reg:statusStable
+        ; reg:definition [ reg:entity reg:statusStable ]
+        .
+
+reg:statusStable a reg:Status
+            ; skos:prefLabel "stable"@en
+            ; skos:broader reg:statusValid
+            ; reg:presentation "success"
+            ; reg:nextState reg:statusSuperseded, reg:statusRetired, reg:statusInvalid
+            .
+
+<_experimental> a reg:RegisterItem
+              ; rdfs:label "experimental"
+              ; reg:itemClass reg:Status
+              ; reg:status reg:statusStable
+              ; reg:definition [ reg:entity reg:statusExperimental ]
+              .
+
+reg:statusExperimental a reg:Status
+                  ; skos:prefLabel "experimental"@en
+                  ; skos:broader reg:statusValid
+                  ; reg:presentation "warning"
+                  ; reg:nextState reg:statusStable, reg:statusSuperseded, reg:statusRetired, reg:statusInvalid
+                  .
+
+<_superseded> a reg:RegisterItem
+            ; rdfs:label "superseded"
+            ; reg:itemClass reg:Status
+            ; reg:status reg:statusStable
+            ; reg:definition [ reg:entity reg:statusSuperseded ]
+            .
+
+reg:statusSuperseded a reg:Status
+                ; skos:prefLabel "superseded"@en
+                ; skos:broader reg:statusDeprecated
+                ; reg:presentation "danger"
+                ; reg:nextState reg:statusInvalid
+                .
+
+<_retired> a reg:RegisterItem
+         ; rdfs:label "retired"
+         ; reg:itemClass reg:Status
+         ; reg:status reg:statusStable
+         ; reg:definition [ reg:entity reg:statusRetired ]
+         .
+
+reg:statusRetired a reg:Status
+             ; skos:prefLabel "retired"@en
+             ; skos:broader reg:statusDeprecated
+             ; reg:presentation "danger"
+             ; reg:nextState reg:statusInvalid
+             .

@@ -1,49 +1,138 @@
-As described in the [Principles and concepts](https://github.com/UKGovLD/registry-core/wiki/Principles-and-concepts#status-and-life-cycle) section the visibility and behaviour of registered entries is governed by a status value. These status values are declared as SKOS concepts arranged in a hierarchy. The set of legal changes from one status value to another then form a life-cycle. 
+# Life Cycle
 
-A fixed backbone of status values is built into the system operation. However, additional status values can be defined along with life-cycle transitions between them.
+As described in the [Principles and concepts](https://github.com/UKGovLD/registry-core/wiki/Principles-and-concepts#status-and-life-cycle) section,
+the visibility and behaviour of registered entries is governed by a status value.
+These status values are declared as SKOS concepts arranged in a hierarchy.
+The set of legal transitions from one status value to another comprise a life cycle. 
+
+A fixed set of core status values is built into the system operation.
+However, additional status values can be defined along with life cycle transitions between them.
 
 The built in status values are:
 
-    reg:statusNotAccepted         - corresponds to ISO 19135:2005 'notValid'
-        reg:statusSubmitted       - corresponds to ISO 19135:(draft) 'submitted'
-        reg:statusReserved        - flags a reserved entry, same semantics as statusSubmitted
-        reg:statusInvalid         - corresponds to ISO 19135:(draft) 'invalid'
+| URI | Short Name | Description | ISO 19135:2005 Standard |
+|-----|------------|-------------|-------------------------|
+| `reg:statusSubmitted` | submitted | Awaiting acceptance. New entries have this status by default. | submitted |
+| `reg:statusReserved` | reserved | A reserved entry, same semantics as `reg:statusSubmitted` ||
+| `reg:statusInvalid` | invalid | Rejected and should no longer be considered part of the registry. | invalid |
+| `reg:statusExperimental` | experimental | Currently in use but not fully reliable. ||
+| `reg:statusStable` | stable | Currently in use and reliable. |
+| `reg:statusSuperseded` | superseded | An entry which has been replaced by another. | superseded |
+| `reg:statusRetired` | retired | A historical entry. | retired |
+
+## Status Hierarchy
+The status hierarchy determines the groupings to which each status in the life cycle belongs.
+Group membership is equivalent to the `skos:broader` relationship in the concept hierarchy.
+
+The built in groupings in the status concept hierarchy are:
+
+| URI | Short Name | Description | ISO 19135:2005 Standard |
+|-----|------------|-------------|-------------------------|
+| `reg:statusNotAccepted` | notaccepted | For internal or administrator use only. | notValid |
+| `reg:statusAccepted` | accepted | Currently or historically in use. ||
+| `reg:statusValid` | valid | Currently in use. | valid |
+| `reg:statusDeprecated` | deprecated | An entry which is no longer in use. |
+
+The built-in hierarchy is represented by this tree structure, where the leaves are status values:
+
+    reg:statusNotAccepted
+    ├── reg:statusSubmitted
+    ├── reg:statusReserved
+    └── reg:statusInvalid
     reg:statusAccepted
-        reg:statusValid           - corresponds to ISO 19135:2005 'valid'
-        reg:statusDeprecated    
-            reg:statusSuperseded  - corresponds to ISO 19135:2005 'superseded'
-            reg:statusRetired     - corresponds to ISO 19135:2005 'retired'
+    ├── reg:statusValid
+    |   ├── reg:statusExperimental
+    |   └── reg:statusStable
+    └── reg:statusDeprecated    
+        ├── reg:statusSuperseded
+        └── reg:statusRetired
 
-## Default life-cycle customization
+The registry API uses the hierarchy to support filtering register items by a range of statuses. For example, to find only
+register items with a superseded or retired status, you can apply a filter of `status=deprecated`.
 
-In the absence of any explicitly declared custom status values then the system will create two additional status entries - `experimental` and `stable`.
+All of the default life cycle statuses belong to this hierarchy.
+You can add your custom status values to these groupings, or define custom status groupings which extend the hierarchy.
+Usually, every status in the life cycle should be (transitive) members of the default hierarchy.
+
+#### Note
+Although it is possible to customise the hierarchy by adding new members and sub-groupings, altering the relationships between
+the default groupings is not recommended as some registry behaviour depends on them.
+
+## Default Life Cycle
+
+The registry implements a standard set of status transitions if no customisations have been configured.
+The transitions are represented by this diagram:
 
 ![default life-cycle](images/default-lifecycle.png)
 
-The interpretation of these states is determined by their place in the value hierarchy as indicated `skos:broader` links (vertical black lines in the diagram). Both of these extra states are specializations of `valid` and so entries with these states will be shown as valid entries within the register listings. 
+As such, it is possible accept a `submitted` item into either `experimental` or `stable` status,
+however it is not necessary to through an `experimental` phase before marking something as `stable`.
+It is possible to retire or supersede an entry with either `experimental` or `stable` status.
 
-The life-cycle is indicated by declaring which status value can succeed a given value. This is declared using `reg:nextState`. These links (blue horizontal links on the diagram) mean that it is possible to move from `experimental` to `stable`, and it is possible to retire or supersede either status. It is always possible to move to `invalid` from any status.
+The vertical black lines represent the `skos:broader` relationship.
+Both `experimental` and `stable` are specializations of `valid`,
+so entries with these states will be shown as valid entries within the register listings.
 
-The life-cycle also indicates that it is possible accept a `submitted` item into either status, it is not necessary to through an `experimental` phase before marking something as `stable`. Since the status `submitted` is builtin then these links are declared using `reg:priorState`.
+In addition to the transitions above, you can change the status of registry items from any status (including custom status values)
+to `reg:statusInvalid` at any point in the life cycle.
+This is equivalent to deleting or archiving the entry.
 
-## Customizing the life-cycle
+## Custom Life Cycles
 
-A custom life-cycle can be created by creating and populating a system register `/system/lifecycle`. The presence of this register with a non-zero number of entries suppresses the default `experimental` and `stable`  states.
+To define a custom life cycle, create and populate the system register `/system/lifecycle` with `reg:Status` instances
+which define the statuses in your life cycle.
+While this register exists, the default status transitions will be ignored and replaced by your custom ones.
 
-Each entry in the register should be an instance of `reg:Status` and should declare a `skos:broader` link to the appropriate member of the built-in hierarchy. For example:
+The statuses will be items in a register like any other, and their RDF properties will define their behaviour.
+Similarly to other registry items, they must have a `rdf:type` and a label.
+The RDF properties related to life cycle customisation are:
 
+| Property | Description | Cardinality |
+|----------|-------------|-------------|
+| `skos:broader` | The grouping that the status belongs to in the hierarchy. | 0..1 |
+| `reg:priorState` | A predecessor to the status in the life cycle. | 0.. |
+| `reg:nextState` | A successor to the status in the life cycle. | 0.. |
+| `rdfs:label` | The uniquely identifying label for the status. Displayed in UI status elements. | 1 |
+| `skos:prefLabel` | Alternative to `rdfs:label` | 1 |
+| `reg:presentation` | The presentation style to apply to the status in the UI. | 0..1 |
+
+When defining transitions between statuses, you can use `nextState`, `priorState` or both.
+The values of these properties can be the (resource) URI or (string) label of another status.
+
+Your custom status values can reference the default status values as their `reg:nextState` and `reg:priorState`.
+This may be useful when migrating from the default life cycle to a custom one, as existing entries in the registry
+will retain their old statuses.
+
+Since new registry entries will still be created with `submitted` status by default, you must always define transitions
+from `submitted` to other values in your life cycle. You should do this by adding a `reg:priorState` relationship with
+a value of `reg:statusSubmitted`.
+
+The `reg:presentation` value is optional and is a hint to the user interface on how to present such values.
+In the default user interface templates provided by registry-config-base then these correspond to [bootstrap](http://getbootstrap.com/)
+label classes. In that case the legal values of `reg:presentation` are `default`, `warning`, `success` and `danger`.
+
+#### Example
 ```
 <validation>
         a                 reg:Status ;
         rdfs:label        "validation" ;
         reg:nextState     "preoperational" ;
         reg:presentation  "warning" ;
-        reg:priorState    "submitted" ;
+        reg:priorState    reg:statusSubmitted ;
         skos:broader      reg:statusAccepted .
 ```
 
-The `rdfs:label` of the entry will be used for all display purposes.
+### Extending the default life cycle
 
-The life-cycle transitions are declared using `reg:nextState` and `reg:priorState`. The values of these properties should be strings corresponding to the labels of the intended successor predecessor state. This mechanism is used in order to avoid some bootstrapping issues in referring to resources which don't yet exist.
+You may want to incorporate some or all of the default status values into your life cycle.
+If you only want to be able to change the status of entries from or to a default status, you can simply reference
+them in the `reg:priorState` or `reg:nextState` relationships as described above. However, if you want to restore
+the transitions between default statuses, you must define those statuses as entries in your life cycle register.
 
-The `reg:presentation` value is optional and is a hint to the user interface on how to present such values. In the default user interface templates provided by registry-config-base then these correspond to [bootstrap](http://getbootstrap.com/) label classes. In that case the legal values of `reg:presentation` are `default`, `warning`, `success` and `danger`.
+You can define a default status an external resource in your life cycle register.
+The turtle definitions for those statuses are [here](resources/lifecycle.ttl).
+Modify or omit any of the statuses in the file, then import the new definitions into your life cycle register alongside your
+custom statuses.
+You should not change any properties other than `priorState`, `nextState` and `presentation`.
+
+
