@@ -130,7 +130,7 @@ them in the `reg:priorState` or `reg:nextState` relationships as described above
 the transitions between default statuses, you must define those statuses as entries in your life cycle register.
 
 You can define a default status an external resource in your life cycle register.
-The turtle definitions for those statuses are [here](../resources/lifecycle.ttl).
+The turtle definitions for those statuses are [here](resources/lifecycle.ttl).
 Modify or omit any of the statuses in the file, then import the new definitions into your life cycle register alongside your
 custom statuses.
 You should not change any properties other than `priorState`, `nextState` and `presentation`.
