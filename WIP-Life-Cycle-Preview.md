@@ -3,14 +3,14 @@
 As described in the [Principles and concepts](https://github.com/UKGovLD/registry-core/wiki/Principles-and-concepts#status-and-life-cycle) section,
 the visibility and behaviour of registered entries is governed by a status value.
 These status values are declared as SKOS concepts arranged in a hierarchy.
-The set of legal transitions from one status value to another comprise a life cycle. 
+The set of legal transitions from one status value to another comprises a life cycle. 
 
-A fixed set of core status values is built into the system operation.
+A set of core status values is built into the system operation.
 However, additional status values can be defined along with life cycle transitions between them.
 
 The built in status values are:
 
-| URI | Short Name | Description | ISO 19135:2005 Standard |
+| URI | Label | Description | ISO 19135:2005 Standard |
 |-----|------------|-------------|-------------------------|
 | `reg:statusSubmitted` | submitted | Awaiting acceptance. New entries have this status by default. | submitted |
 | `reg:statusReserved` | reserved | A reserved entry, same semantics as `reg:statusSubmitted` ||
@@ -26,7 +26,7 @@ Group membership is equivalent to the `skos:broader` relationship in the concept
 
 The built in groupings in the status concept hierarchy are:
 
-| URI | Short Name | Description | ISO 19135:2005 Standard |
+| URI | Label | Description | ISO 19135:2005 Standard |
 |-----|------------|-------------|-------------------------|
 | `reg:statusNotAccepted` | notaccepted | For internal or administrator use only. | notValid |
 | `reg:statusAccepted` | accepted | Currently or historically in use. ||
@@ -66,7 +66,7 @@ The transitions are represented by this diagram:
 ![default life-cycle](images/default-lifecycle.png)
 
 As such, it is possible accept a `submitted` item into either `experimental` or `stable` status,
-however it is not necessary to through an `experimental` phase before marking something as `stable`.
+however it is not necessary to go through an `experimental` phase before marking something as `stable`.
 It is possible to retire or supersede an entry with either `experimental` or `stable` status.
 
 The vertical black lines represent the `skos:broader` relationship.
@@ -108,7 +108,7 @@ from `submitted` to other values in your life cycle. You should do this by addin
 a value of `reg:statusSubmitted`.
 
 The `reg:presentation` value is optional and is a hint to the user interface on how to present such values.
-In the default user interface templates provided by registry-config-base then these correspond to [bootstrap](http://getbootstrap.com/)
+In the default user interface templates provided by registry-config-base they correspond to [bootstrap](http://getbootstrap.com/)
 label classes. In that case the legal values of `reg:presentation` are `default`, `warning`, `success` and `danger`.
 
 #### Example
@@ -127,9 +127,9 @@ label classes. In that case the legal values of `reg:presentation` are `default`
 You may want to incorporate some or all of the default status values into your life cycle.
 If you only want to be able to change the status of entries from or to a default status, you can simply reference
 them in the `reg:priorState` or `reg:nextState` relationships as described above. However, if you want to restore
-the transitions between default statuses, you must define those statuses as entries in your life cycle register.
+the transitions between default statuses (for example experimental to stable) you must define those statuses as entries in your life cycle register.
 
-You can define a default status an external resource in your life cycle register.
+You can define a default status as an external resource in your life cycle register.
 The turtle definitions for those statuses are [here](resources/lifecycle.ttl).
 Modify or omit any of the statuses in the file, then import the new definitions into your life cycle register alongside your
 custom statuses.
