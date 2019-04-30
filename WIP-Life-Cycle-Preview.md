@@ -1,3 +1,5 @@
+**This is a preview of an upcoming feature.**
+
 # Life Cycle
 
 As described in the [Principles and concepts](https://github.com/UKGovLD/registry-core/wiki/Principles-and-concepts#status-and-life-cycle) section,
