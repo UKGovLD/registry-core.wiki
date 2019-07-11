@@ -87,6 +87,18 @@ Although the request targets a specific register, the payload will be compared t
 The response will be in an RDF format determined by the `Accept` header of the request. You can also request `text/html`
 to get the results panel that would normally be rendered in the UI.
 
+The root of the response will be a node with the type `reg:CompareResult`.
+This is a marker type which has no particular meaning outside of this API.
+The root has `rdfs:member` relationships with the register items corresponding to the originally submitted items.
+Even if the items were given in entity form (without metadata), they will be presented with metadata in the response.
+
+The register items in the response may have `skos:exactMatch` or `skos:closeMatch` relationships with the existing register
+items that they resemble (if any).
+* `skos:exactMatch` denotes that the register items have the same identifier or URI, or that their entities have the same label.
+* `skos:closeMatch` denotes that their entities have similar labels.
+
+The details of the matching register items and entities will be included in the response in the usual form.
+
 ### Example
 For example, to compare a prospective new item for the "colour" register, you could send a POST request to: 
 ```
