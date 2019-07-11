@@ -1,0 +1,87 @@
+@prefix cc:    <http://creativecommons.org/ns#> .
+@prefix void:  <http://rdfs.org/ns/void#> .
+@prefix org:   <http://www.w3.org/ns/org#> .
+@prefix odrs:  <http://schema.theodi.org/odrs#> .
+@prefix ssd:   <http://www.w3.org/ns/sparql-service-description#> .
+@prefix owl:   <http://www.w3.org/2002/07/owl#> .
+@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .
+@prefix env-ui: <http://environment.data.gov.uk/registry/structure/ui/> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+@prefix rdfs:  <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix version: <http://purl.org/linked-data/version#> .
+@prefix qb:    <http://purl.org/linked-data/cube#> .
+@prefix dgu:   <http://reference.data.gov.uk/def/reference/> .
+@prefix ui:    <http://purl.org/linked-data/registry-ui#> .
+@prefix dct:   <http://purl.org/dc/terms/> .
+@prefix rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix reg:   <http://purl.org/linked-data/registry#> .
+@prefix ldp:   <http://www.w3.org/ns/ldp#> .
+@prefix time:  <http://www.w3.org/2006/time#> .
+@prefix api:   <http://purl.org/linked-data/api/vocab#> .
+@prefix vann:  <http://purl.org/vocab/vann/> .
+@prefix vs:    <http://www.w3.org/2003/06/sw-vocab-status/ns#> .
+@prefix prov:  <http://www.w3.org/ns/prov#> .
+@prefix foaf:  <http://xmlns.com/foaf/0.1/> .
+@prefix dc:    <http://purl.org/dc/elements/1.1/> .
+
+[ a            reg:CompareResult ;
+  rdfs:member  <http://environment.data.gov.uk/registry/colour/_grn>
+] .
+
+<http://environment.data.gov.uk/registry/colour/_grn>
+        skos:closeMatch  <http://environment.data.gov.uk/registry/colour/_fgreen>,
+                         <http://environment.data.gov.uk/registry/colour/_lgreen> ;
+        skos:exactMatch  <http://environment.data.gov.uk/registry/colour/_green> .
+
+<http://environment.data.gov.uk/registry/colour/_fgreen>
+        a                  reg:RegisterItem ;
+        rdfs:label         "forest green" ;
+        reg:definition     [ reg:entity       <http://environment.data.gov.uk/registry/colour/fgreen> ;
+                             reg:sourceGraph  <http://environment.data.gov.uk/registry/colour/_fgreen:1#graph>
+                           ] ;
+        reg:itemClass      skos:Concept ;
+        reg:notation       "fgreen" ;
+        reg:register       <http://environment.data.gov.uk/registry/colour> ;
+        reg:status         reg:statusStable ;
+
+<http://environment.data.gov.uk/registry/colour/fgreen>
+        a              skos:Concept ;
+        rdfs:label     "forest green" ;
+        reg:notation   "fgreen" ;
+        skos:notation  "fgreen" .
+
+<http://environment.data.gov.uk/registry/colour/_lgreen>
+        a                  reg:RegisterItem ;
+        rdfs:label         "lime green" ;
+        reg:definition     [ reg:entity       <http://environment.data.gov.uk/registry/colour/lgreen> ;
+                             reg:sourceGraph  <http://environment.data.gov.uk/registry/colour/_lgreen:1#graph>
+                           ] ;
+        reg:itemClass      skos:Concept ;
+        reg:notation       "lgreen" ;
+        reg:register       <http://environment.data.gov.uk/registry/colour> ;
+        reg:status         reg:statusStable ;
+
+<http://environment.data.gov.uk/registry/colour/lgreen>
+        a              skos:Concept ;
+        rdfs:label     "lime green" ;
+        reg:notation   "lgreen" ;
+        skos:notation  "lgreen" .
+
+<http://environment.data.gov.uk/registry/colour/_green>
+        a                  reg:RegisterItem ;
+        rdfs:label         "green" ;
+        dct:description    "green" ;
+        reg:definition     [ reg:entity       <http://environment.data.gov.uk/registry/colour/green> ;
+                             reg:sourceGraph  <http://environment.data.gov.uk/registry/colour/_green:1#graph>
+                           ] ;
+        reg:itemClass      skos:Concept ;
+        reg:notation       "green" ;
+        reg:register       <http://environment.data.gov.uk/registry/colour> ;
+        reg:status         reg:statusStable ;
+
+<http://environment.data.gov.uk/registry/colour/green>
+        a                skos:Concept ;
+        rdfs:label       "green" ;
+        dct:description  "green" ;
+        reg:notation     "green" ;
+        skos:notation    "green" .
