@@ -5,8 +5,9 @@
 ## Overview
 
 When creating or updating an item in the registry, it may be necessary to check whether an item with similar characteristics
-already exists in the same register, or elsewhere in the registry. For example, two items cannot share the same identifier
-or URI in the registry. Similarly, two items sharing a label might indicate that they are duplicates, but only
+already exists in the same register, or elsewhere in the registry. For example, two items cannot share the same
+item URI in the registry (that is, the URI which locates the item in the registry rather than the entity URI, if they are different).
+Similarly, two items sharing a label might indicate that they are duplicates, but only
 the user can know for sure.
 
 In order to make this type of check easy to perform, the registry provides a "compare" API, which accepts the same RDF
@@ -15,7 +16,7 @@ items and the current contents of the registry. This functionality is integrated
 where you would normally be able to create or update registry items.
 
 A similarity between new and existing items may be detected in the following ways.
-* If they have the __same identifier__, they are in conflict and the new registration would fail.
+* If they have the __same item URI__, they are in conflict and the new registration would fail.
 * If they have the __same value__ for one or more label properties (case insensitive) and they are __both registers__ or __both register items__, then the new item may be a duplicate.
 * If they have a __similar value__ for one or more label properties and they are __both registers__ or __both register items__, then the new item may be a duplicate.
 
@@ -76,7 +77,7 @@ Only the characteristics of the entities will be compared, not the metadata.
 The compare API should accept any request body that you could send to the registration API, and vice versa.
 
 Optionally, you can use the query parameter `compare-edit` in addition to `compare` to signal that the body contains
-updates to existing items. As a result, clashing identifiers and URIs will be ignored, since they denote updates to
+updates to existing items. As a result, clashing URIs will be ignored, since they denote updates to
 existing entries.
 
 #### Note
@@ -94,7 +95,7 @@ Even if the items were given in entity form (without metadata), they will be pre
 
 The register items in the response may have `skos:exactMatch` or `skos:closeMatch` relationships with the existing register
 items that they resemble (if any).
-* `skos:exactMatch` denotes that the register items have the same identifier or URI, or that their entities have the same label.
+* `skos:exactMatch` denotes that the register items have the same URI, or that their entities have the same label.
 * `skos:closeMatch` denotes that their entities have similar labels.
 
 The details of the matching register items and entities will be included in the response in the usual form.
@@ -144,6 +145,6 @@ matches in separate tables. The table has the following columns:
 On the "Register New or Changed Entries" page, you can choose which type of registration to perform. When submitting new
 entries (including those submitted in "batch" mode), clicking on the "Find Similar" button will have the same effect as
 on the single entry pages.
-If the option to add new and update existing entries is chosen, then clashing identifiers or URIs will be ignored, since
+If the option to add new and update existing entries is chosen, then clashing item URIs will be ignored, since
 they denote updates to existing entries. Similarly, the labels of entries will not be checked for similarity with their
 current state in the register.
