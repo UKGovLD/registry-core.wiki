@@ -1,5 +1,3 @@
-# Compare API
-
 ## Overview
 
 When creating or updating an item in the registry, it may be necessary to check whether an item with similar characteristics
