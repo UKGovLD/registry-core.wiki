@@ -5,11 +5,11 @@ Version 2.1.0 is a minor release of registry-core which adds new features and fi
 ### Life Cycle Customization
 
 Added support for integrating the default and custom life cycles.
-See the [documentation](https://github.com/UKGovLD/registry-core/wiki/Life-cycle-customization.md) for a full description.
+See the [documentation](https://github.com/UKGovLD/registry-core/wiki/Life-cycle-customization) for a full description.
 
 ### Coherence Matching / Compare API
 Added an API and user interface for comparing a registration payload to the existing data in the registry.
-See the [documentation](https://github.com/UKGovLD/registry-core/wiki/Compare-API.md) for a full description. 
+See the [documentation](https://github.com/UKGovLD/registry-core/wiki/Compare-API) for a full description. 
 
 ## Minor Changes
 
