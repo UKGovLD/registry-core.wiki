@@ -1,0 +1,212 @@
+**This is a preview of an upcoming feature**
+
+# Notification
+
+You can configure the registry to send notifications to an external messaging system such as [ActiveMQ](https://activemq.apache.org/)
+whenever changes occur in certain registers.
+
+The registry is packaged with a standard implementation of this feature which sends messages using the [STOMP](https://stomp.github.io/)
+protocol.
+This should be compatible with any message broker which supports STOMP.
+
+You can also customise the registry to use alternative messaging systems by supplying a [JMS](https://docs.oracle.com/javaee/7/api/javax/jms/package-summary.html)
+implementation or custom notification plugin.
+
+## Configuration
+
+You can enable the standard notification feature simply by setting properties in your `app.conf`.
+Once it is enabled, you can control its behaviour by modifying the contents of the `/system/monitor` system register.
+
+Firstly, you must enable the registry monitoring feature by defining the necessary components:
+
+```
+jmsConnectionFactory = org.fusesource.stomp.jms.StompJmsConnectionFactory
+
+notificationAgent = com.epimorphics.registry.notification.JmsNotificationAgent
+notificationAgent.connectionFactory = $jmsConnectionFactory
+
+monitorState = com.epimorphics.registry.notification.RegistryMonitorRegister
+
+monitor = com.epimorphics.registry.notification.RegistryMonitor
+monitor.agent = $notificationAgent
+monitor.state = $monitorState
+```
+
+Then, configure the components for your particular messaging environment. 
+
+### STOMP
+
+You can configure the connection to your STOMP message broker by setting properties on the `StompJmsConnectionFactory`
+component in your `app.conf`.
+
+These are the most common properties that you may need to set. Refer to the [Java code](https://github.com/fusesource/stompjms/blob/master/stompjms-client/src/main/java/org/fusesource/stomp/jms/StompJmsConnectionFactory.java)
+for a complete view. 
+
+| Property | Meaning |
+|----------|---------|
+| `brokerURI` | The URI of the STOMP message broker. |
+| `username` | The user name to authenticate with, if necessary. |
+| `password` | The password to authenticate with, if necessary. |
+
+#### Example
+```properties
+jmsConnectionFactory = org.fusesource.stomp.jms.StompJmsConnectionFactory
+jmsConnectionFactory.brokerURI = tcp://localhost:61613
+jmsConnectionFactory.username = your_username
+jmsConnectionFactory.password = your_password
+```
+
+Alternatively, you can store your credentials in a separate properties file.
+This file should be located at `/opt/ldregistry/config/stomp/auth.conf`, and should contain the following properties:
+
+| Property | Meaning |
+|----------|---------|
+| `username` | The user name to authenticate with, if necessary. |
+| `password` | The password to authenticate with, if necessary. |
+
+If you do so, you must ensure that the `StompAuthProperties` component is declared in `app.conf`.
+
+#### Example
+```properties
+# auth.conf
+username = your_username
+password = your_password
+
+# app.conf
+stompAuth = com.epimorphics.registry.notification.stomp.StompAuthProperties
+```
+
+### JMS
+
+You can configure the registry's JMS integration by setting properties on the `JmsNotificationAgent` component in
+your `app.conf`.
+This may be necessary to ensure that the messages sent by the registry are compatible with your message broker.
+
+| Property | Meaning | Default |
+|----------|---------|---------|
+| `destination` | The topic to which to send messages. | |
+| `disableMessageId` | If true, do not set the message ID property on the message. | `true` |
+| `connectionFactory` | A reference to a JMS `ConnectionFactory` component. | |
+
+You should not normally change the `connectionFactory` property unless you are [customising](#Customisation) the notification system.
+
+The resolution of the `destination` property will depend on your choice of message broker. 
+
+#### Example
+```properties
+notificationAgent = com.epimorphics.registry.notification.JmsNotificationAgent
+notificationAgent.connectionFactory = $jmsConnectionFactory
+notificationAgent.destination = ldregistry.test
+notificationAgent.disableMessageId = false
+```
+
+### Monitoring
+
+In order to start sending notifications, you must configure which registers to send notifications for.
+You can choose the registers by adding items to the `/system/monitor` system register,
+which has items of type `reg:MonitorSpec`.
+Each `reg:MonitorSpec` defines a single register to monitor, given by its `reg:monitors` property.
+
+While a register is being monitored, any changes that occur in the register or any of its sub-registers
+will trigger a notification to be sent.
+
+#### Example
+```
+<def>   a               reg:MonitorSpec;
+        reg:monitors    <http://example.org/registry/def> .
+```
+
+## Usage
+
+While the notification system is enabled and monitoring a register, a notification will be sent whenever the contents of
+the register change. 
+
+### Messages
+
+The format and contents of the notification messages will depend on the type and substance of the change that occurred.
+All messages will have the following properties (or headers):
+
+| Property | Meaning |
+|----------|---------|
+| `operation` | The name of the operation which was performed. See [Operations](#Operations). |
+| `target` | The URI of the entity on which the operation was performed. |
+
+In general, for constructive operations, the message body will be a representation of the new state of the target entity.
+For destructive operations like deleting an entity, the message body may be empty.
+
+### Operations
+
+| Operation | Meaning | Payload |
+|-----------|---------|---------|
+| `Register` | A new register or register item was created. | The created entity, in TTL format. |
+| `Update` | An existing register or register item was modified. | The new state of the entity, in TTL format. |
+| `StatusUpdate` | The status of an existing register or register item was modified. | The new status of the entity. |
+| `Delete` | A register or register item was permanently deleted from the registry. | None |
+| `Annotate` | A graph annotation was added to a register or register item. | The graph that was added. |
+
+Some operations may be performed in bulk through the registry UI or API.
+In that case, a separate notification will be sent for each entity that was created or modified.
+
+In particular, when performing a mixed upload of new and existing entries, the new entries will be sent with an operation
+value of `Register` and existing ones with a value of `Update`.
+
+When deleting a register, the delete operation will cascade to all of its items and sub-registers.
+As a result, each of those deleted entries will trigger a separate notification.
+If possible, the registry will send the notifications in "bottom-up" order.
+
+## Customisation
+
+If you require a messaging implementation that has not been provided by `registry-core`, you can do so by creating a
+fork of the `registry-core` project and customising the WAR.
+
+### JMS
+
+The simplest way to add a new messaging implementation is by integrating with the standard registry functionality, which uses
+the [JMS](https://docs.oracle.com/javaee/7/api/javax/jms/package-summary.html) API to send messages.
+
+Many message broker systems provide JMS implementations that can simply be plugged in by the following method:
+
+1. Add the JMS implementation to your custom WAR (usually by adding the Maven dependency in `pom.xml`).
+2. Configure the [ConnectionFactory](https://docs.oracle.com/javaee/7/api/javax/jms/ConnectionFactory.html)
+implementation in your `app.conf` and assign it as the `connectionFactory` property of the `JmsNotificationAgent`
+component (usually `notificationAgent.connectionFactory`).
+
+#### Example
+```properties
+# Notifications
+jmsConnectionFactory = org.apache.activemq.ActiveMQConnectionFactory
+jmsConnectionFactory.brokerURL = http://localhost:61613
+
+notificationAgent = com.epimorphics.registry.notification.JmsNotificationAgent
+notificationAgent.connectionFactory = $jmsConnectionFactory
+notificationAgent.destination = ldregistry.topic
+
+monitorState = com.epimorphics.registry.notification.RegistryMonitorRegister
+
+monitor = com.epimorphics.registry.notification.RegistryMonitor
+monitor.agent = $notificationAgent
+monitor.state = $monitorState
+```
+
+### Notification Plugin
+
+You can write an entirely unique notification plugin by implementing the [NotificationAgent]() interface.
+It will be invoked in the same way as the standard notification system when changes occur in the configured registers.
+
+See the Java class for a description of the interface.
+
+To inject the notification plugin into the registry, you must configure it in your `app.conf` file and assign it as the
+`agent` property of the `RegistryMonitor` component
+(usually `monitor.agent`).
+
+#### Example
+```properties
+# Notifications
+notificationAgent = com.epimorphics.registry.notification.CustomNotificationAgent
+
+monitorState = com.epimorphics.registry.notification.RegistryMonitorRegister
+
+monitor = com.epimorphics.registry.notification.RegistryMonitor
+monitor.agent = $notificationAgent
+monitor.state = $monitorState
+``` 
