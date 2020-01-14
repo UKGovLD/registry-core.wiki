@@ -104,7 +104,7 @@ notificationAgent.disableMessageId = false
 
 In order to start sending notifications, you must configure which registers to send notifications for.
 You can choose the registers by adding items to the `/system/monitor` system register,
-which has items of type `reg:MonitorSpec`.
+which contains items of type `reg:MonitorSpec`.
 Each `reg:MonitorSpec` defines a single register to monitor, given by its `reg:monitors` property.
 
 While a register is being monitored, any changes that occur in the register or any of its sub-registers
@@ -129,19 +129,19 @@ All messages will have the following properties (or headers):
 | Property | Meaning |
 |----------|---------|
 | `operation` | The name of the operation which was performed. See [Operations](#Operations). |
-| `target` | The URI of the entity on which the operation was performed. |
+| `target` | The URI of the register item on which the operation was performed. |
 
-In general, for constructive operations, the message body will be a representation of the new state of the target entity.
-For destructive operations like deleting an entity, the message body may be empty.
+In general, for constructive operations, the message body will be a representation of the new state of the target item.
+For destructive operations like deleting an item, the message body may be empty.
 
 ### Operations
 
 | Operation | Meaning | Payload |
 |-----------|---------|---------|
-| `Register` | A new register or register item was created. | The created entity, in TTL format. |
-| `Update` | An existing register or register item was modified. | The new state of the entity, in TTL format. |
+| `Register` | A new register or register item was created. | The created entity and metadata, in TTL format. |
+| `Update` | An existing register or register item was modified. | The new state of the entity and metadata, in TTL format. |
 | `StatusUpdate` | The status of an existing register or register item was modified. | The new status of the entity. |
-| `Delete` | A register or register item was permanently deleted from the registry. | None |
+| `RealDelete` | A register or register item was permanently deleted from the registry. | None |
 | `Annotate` | A graph annotation was added to a register or register item. | The graph that was added. |
 
 Some operations may be performed in bulk through the registry UI or API.
