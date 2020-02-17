@@ -26,13 +26,18 @@ notificationAgent = com.epimorphics.registry.notification.JmsNotificationAgent
 notificationAgent.connectionFactory = $jmsConnectionFactory
 
 monitorState = com.epimorphics.registry.notification.RegistryMonitorRegister
+monitorState.defaultTopic = ldregistry.topic
 
 monitor = com.epimorphics.registry.notification.RegistryMonitor
 monitor.agent = $notificationAgent
 monitor.state = $monitorState
 ```
 
-Then, configure the components for your particular messaging environment. 
+Then, configure the components for your particular messaging environment.
+
+### Default Topic
+You can set the default topic (or topics) to notify by setting the `defaultTopic` property on your `RegistryMonitorRegister` component.
+You can specify multiple default topics as a comma-separated list. 
 
 ### STOMP
 
@@ -42,8 +47,8 @@ component in your `app.conf`.
 These are the most common properties that you may need to set. Refer to the [Java code](https://github.com/fusesource/stompjms/blob/master/stompjms-client/src/main/java/org/fusesource/stomp/jms/StompJmsConnectionFactory.java)
 for a complete view. 
 
-| Property | Meaning |
-|----------|---------|
+| Property | Definition |
+|----------|------------|
 | `brokerURI` | The URI of the STOMP message broker. |
 | `username` | The user name to authenticate with, if necessary. |
 | `password` | The password to authenticate with, if necessary. |
@@ -59,8 +64,8 @@ jmsConnectionFactory.password = your_password
 Alternatively, you can store your credentials in a separate properties file.
 This file should be located at `/opt/ldregistry/config/stomp/auth.conf`, and should contain the following properties:
 
-| Property | Meaning |
-|----------|---------|
+| Property | Definition |
+|----------|------------|
 | `username` | The user name to authenticate with, if necessary. |
 | `password` | The password to authenticate with, if necessary. |
 
@@ -82,9 +87,8 @@ You can configure the registry's JMS integration by setting properties on the `J
 your `app.conf`.
 This may be necessary to ensure that the messages sent by the registry are compatible with your message broker.
 
-| Property | Meaning | Default |
-|----------|---------|---------|
-| `destination` | The topic to which to send messages. | |
+| Property | Definition | Default |
+|----------|------------|---------|
 | `disableMessageId` | If true, do not set the message ID property on the message. | `true` |
 | `connectionFactory` | A reference to a JMS `ConnectionFactory` component. | |
 
@@ -96,7 +100,6 @@ The resolution of the `destination` property will depend on your choice of messa
 ```properties
 notificationAgent = com.epimorphics.registry.notification.JmsNotificationAgent
 notificationAgent.connectionFactory = $jmsConnectionFactory
-notificationAgent.destination = ldregistry.test
 notificationAgent.disableMessageId = false
 ```
 
@@ -107,8 +110,14 @@ You can choose the registers by adding items to the `/system/monitor` system reg
 which contains items of type `reg:MonitorSpec`.
 Each `reg:MonitorSpec` defines a single register to monitor, given by its `reg:monitors` property.
 
-While a register is being monitored, any changes that occur in the register or any of its sub-registers
-will trigger a notification to be sent.
+| Property | Definition |
+|----------|------------|
+| `reg:monitors` | The register to monitor (required). |
+| `reg:ignores` | Sub-registers of the monitored register to exclude from monitoring. |
+| `reg:notifies` | The names of topics to notify when the monitored register changes. If not set, the [default topic](#Default-Topic) will be notified. |
+
+While a register is being monitored, any changes that occur in the register or any of its sub-registers (except ignored sub-registers)
+will trigger a notification.
 
 #### Example
 ```
@@ -126,8 +135,8 @@ the register change.
 The format and contents of the notification messages will depend on the type and substance of the change that occurred.
 All messages will have the following properties (or headers):
 
-| Property | Meaning |
-|----------|---------|
+| Property | Definition |
+|----------|------------|
 | `operation` | The name of the operation which was performed. See [Operations](#Operations). |
 | `target` | The URI of the register item on which the operation was performed. |
 
@@ -136,8 +145,8 @@ For destructive operations like deleting an item, the message body may be empty.
 
 ### Operations
 
-| Operation | Meaning | Payload |
-|-----------|---------|---------|
+| Operation | Definition | Payload |
+|-----------|------------|---------|
 | `Register` | A new register or register item was created. | The created entity and metadata, in TTL format. |
 | `Update` | An existing register or register item was modified. | The new state of the entity and metadata, in TTL format. |
 | `StatusUpdate` | The status of an existing register or register item was modified. | The new status of the entity. |
@@ -179,9 +188,9 @@ jmsConnectionFactory.brokerURL = http://localhost:61613
 
 notificationAgent = com.epimorphics.registry.notification.JmsNotificationAgent
 notificationAgent.connectionFactory = $jmsConnectionFactory
-notificationAgent.destination = ldregistry.topic
 
 monitorState = com.epimorphics.registry.notification.RegistryMonitorRegister
+monitorState.defaultTopic = ldregistry.topic
 
 monitor = com.epimorphics.registry.notification.RegistryMonitor
 monitor.agent = $notificationAgent
@@ -190,7 +199,7 @@ monitor.state = $monitorState
 
 ### Notification Plugin
 
-You can write an entirely unique notification plugin by implementing the [NotificationAgent]() interface.
+You can write an entirely unique notification plugin by implementing the NotificationAgent Java interface.
 It will be invoked in the same way as the standard notification system when changes occur in the configured registers.
 
 See the Java class for a description of the interface.
@@ -205,6 +214,7 @@ To inject the notification plugin into the registry, you must configure it in yo
 notificationAgent = com.epimorphics.registry.notification.CustomNotificationAgent
 
 monitorState = com.epimorphics.registry.notification.RegistryMonitorRegister
+monitorState.defaultTopic = ldregistry.topic
 
 monitor = com.epimorphics.registry.notification.RegistryMonitor
 monitor.agent = $notificationAgent
