@@ -94,8 +94,6 @@ This may be necessary to ensure that the messages sent by the registry are compa
 
 You should not normally change the `connectionFactory` property unless you are [customising](#Customisation) the notification system.
 
-The resolution of the `destination` property will depend on your choice of message broker. 
-
 #### Example
 ```properties
 notificationAgent = com.epimorphics.registry.notification.JmsNotificationAgent
@@ -119,10 +117,56 @@ Each `reg:MonitorSpec` defines a single register to monitor, given by its `reg:m
 While a register is being monitored, any changes that occur in the register or any of its sub-registers (except ignored sub-registers)
 will trigger a notification.
 
+The resolution of the topic names will depend on your message broker.
+
 #### Example
 ```
 <def>   a               reg:MonitorSpec;
         reg:monitors    <http://example.org/registry/def> .
+```
+
+### Cache & Restore
+
+You can configure your notification agent to cache any notifications that fail to send, and attempt to re-send them once
+the connection to the message broker is restored, by defining a `BacklogNotificationAgent` component in your `app.conf`,
+and assigning it to the `agent` property of your `RegistryMonitor` (usually `monitor.agent`).
+
+This component handles the caching and retrieval of failed notifications.
+It will attempt to clear the backlog of notifications whenever a new notification comes in.
+
+You must set the `agent` property of the component to be a reference to your original `NotificationAgent` (eg. `JmsNotificationAgent`).
+This should be compatible with custom [notification plugins](#Notification-Plugin).
+
+Since this component uses system resources to maintain a cache of unsent notifications, you may need to specify a limit
+to how many notifications it can cache at one time. You can do this by setting the `limit` property on the component in
+your `app.conf`. 
+
+| Property | Definition | Default |
+|----------|------------|---------|
+| `agent` | The underlying notification agent implementation. Required. ||
+| `limit` | The maximum number of notifications that can be cached at one time. ||
+| `location` | The absolute path to the directory in which to store cached notifications. | `/var/opt/ldregistry/notification/backlog` | 
+
+#### Note
+
+If the backlog cannot be cleared for any reason, new notifications will also not be sent.
+
+#### Example 
+
+```properties
+notificationAgent = com.epimorphics.registry.notification.JmsNotificationAgent
+notificationAgent.connectionFactory = $jmsConnectionFactory
+
+notificationBacklog = com.epimorphics.registry.notification.BacklogNotificationAgent
+notificationBacklog.agent = $notificationAgent
+notificationBacklog.limit = 1000
+
+monitorState = com.epimorphics.registry.notification.RegistryMonitorRegister
+monitorState.defaultTopic = ldregistry.test
+
+monitor = com.epimorphics.registry.notification.RegistryMonitor
+monitor.agent = $notificationBacklog
+monitor.state = $monitorState
 ```
 
 ## Usage
