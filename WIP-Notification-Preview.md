@@ -25,12 +25,12 @@ jmsConnectionFactory = org.fusesource.stomp.jms.StompJmsConnectionFactory
 notificationAgent = com.epimorphics.registry.notification.JmsNotificationAgent
 notificationAgent.connectionFactory = $jmsConnectionFactory
 
-monitorState = com.epimorphics.registry.notification.RegistryMonitorRegister
-monitorState.defaultTopic = ldregistry.topic
+monitorConfig = com.epimorphics.registry.notification.RegistryMonitorRegister
+monitorConfig.defaultTopic = ldregistry.topic
 
 monitor = com.epimorphics.registry.notification.RegistryMonitor
 monitor.agent = $notificationAgent
-monitor.state = $monitorState
+monitor.config = $monitorConfig
 ```
 
 Then, configure the components for your particular messaging environment.
@@ -161,12 +161,12 @@ notificationBacklog = com.epimorphics.registry.notification.BacklogNotificationA
 notificationBacklog.agent = $notificationAgent
 notificationBacklog.limit = 1000
 
-monitorState = com.epimorphics.registry.notification.RegistryMonitorRegister
-monitorState.defaultTopic = ldregistry.test
+monitorConfig = com.epimorphics.registry.notification.RegistryMonitorRegister
+monitorConfig.defaultTopic = ldregistry.test
 
 monitor = com.epimorphics.registry.notification.RegistryMonitor
 monitor.agent = $notificationBacklog
-monitor.state = $monitorState
+monitor.config = $monitorConfig
 ```
 
 ## Usage
@@ -233,13 +233,13 @@ jmsConnectionFactory.brokerURL = http://localhost:61613
 notificationAgent = com.epimorphics.registry.notification.JmsNotificationAgent
 notificationAgent.connectionFactory = $jmsConnectionFactory
 
-monitorState = com.epimorphics.registry.notification.RegistryMonitorRegister
-monitorState.defaultTopic = ldregistry.topic
+monitorConfig = com.epimorphics.registry.notification.RegistryMonitorRegister
+monitorConfig.defaultTopic = ldregistry.topic
 
 monitor = com.epimorphics.registry.notification.RegistryMonitor
 monitor.agent = $notificationAgent
-monitor.state = $monitorState
-```
+monitor.config = $monitorConfig
+``` 
 
 ### Notification Plugin
 
@@ -257,10 +257,10 @@ To inject the notification plugin into the registry, you must configure it in yo
 # Notifications
 notificationAgent = com.epimorphics.registry.notification.CustomNotificationAgent
 
-monitorState = com.epimorphics.registry.notification.RegistryMonitorRegister
-monitorState.defaultTopic = ldregistry.topic
+monitorConfig = com.epimorphics.registry.notification.RegistryMonitorRegister
+monitorConfig.defaultTopic = ldregistry.topic
 
 monitor = com.epimorphics.registry.notification.RegistryMonitor
 monitor.agent = $notificationAgent
-monitor.state = $monitorState
+monitor.config = $monitorConfig
 ``` 
