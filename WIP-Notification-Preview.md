@@ -25,7 +25,7 @@ jmsConnectionFactory = org.fusesource.stomp.jms.StompJmsConnectionFactory
 notificationAgent = com.epimorphics.registry.notification.JmsNotificationAgent
 notificationAgent.connectionFactory = $jmsConnectionFactory
 
-monitorConfig = com.epimorphics.registry.notification.RegistryMonitorRegister
+monitorConfig = com.epimorphics.registry.notification.MonitorRegister
 monitorConfig.defaultTopic = ldregistry.topic
 
 monitor = com.epimorphics.registry.notification.RegistryMonitor
@@ -36,7 +36,7 @@ monitor.config = $monitorConfig
 Then, configure the components for your particular messaging environment.
 
 ### Default Topic
-You can set the default topic (or topics) to notify by setting the `defaultTopic` property on your `RegistryMonitorRegister` component.
+You can set the default topic (or topics) to notify by setting the `defaultTopic` property on your `MonitorRegister` component.
 You can specify multiple default topics as a comma-separated list. 
 
 ### STOMP
@@ -123,6 +123,7 @@ The resolution of the topic names will depend on your message broker.
 #### Example
 ```
 <def>   a               reg:MonitorSpec;
+        rdfs:label      "def";
         reg:monitors    <http://example.org/registry/def> .
 ```
 
@@ -139,11 +140,24 @@ This should be the unique name that identifies the topic on your chosen message 
 |----------|------------|
 | `dct:identifier` | The unique name that identifies the topic on your chosen message broker. |
 
+If you do so, you must also configure a `TopicRegister` component in your `app.conf`,
+and assign it to the `topicRegister` config of your `MonitorRegister`.
+The component will track the state of the topic system register so that any changes to your topic definitions will be 
+propagated to the notification system.
+
 #### Example
 ```
 <ldregistry_test>    a               reg:Topic;
+                     rdfs:label      "Test topic"@en;
                      dct:identifier  "ldregistry.test" .
-``` 
+```
+
+```properties
+topicReg = com.epimorphics.registry.notification.TopicRegister
+
+monitorConfig = com.epimorphics.registry.notification.MonitorRegister
+monitorConfig.topicRegister = $topicReg
+```
 
 ### Cache & Restore
 
@@ -181,7 +195,7 @@ notificationBacklog = com.epimorphics.registry.notification.BacklogNotificationA
 notificationBacklog.agent = $notificationAgent
 notificationBacklog.limit = 1000
 
-monitorConfig = com.epimorphics.registry.notification.RegistryMonitorRegister
+monitorConfig = com.epimorphics.registry.notification.MonitorRegister
 monitorConfig.defaultTopic = ldregistry.test
 
 monitor = com.epimorphics.registry.notification.RegistryMonitor
@@ -253,7 +267,7 @@ jmsConnectionFactory.brokerURL = http://localhost:61613
 notificationAgent = com.epimorphics.registry.notification.JmsNotificationAgent
 notificationAgent.connectionFactory = $jmsConnectionFactory
 
-monitorConfig = com.epimorphics.registry.notification.RegistryMonitorRegister
+monitorConfig = com.epimorphics.registry.notification.MonitorRegister
 monitorConfig.defaultTopic = ldregistry.topic
 
 monitor = com.epimorphics.registry.notification.RegistryMonitor
@@ -277,7 +291,7 @@ To inject the notification plugin into the registry, you must configure it in yo
 # Notifications
 notificationAgent = com.epimorphics.registry.notification.CustomNotificationAgent
 
-monitorConfig = com.epimorphics.registry.notification.RegistryMonitorRegister
+monitorConfig = com.epimorphics.registry.notification.MonitorRegister
 monitorConfig.defaultTopic = ldregistry.topic
 
 monitor = com.epimorphics.registry.notification.RegistryMonitor
