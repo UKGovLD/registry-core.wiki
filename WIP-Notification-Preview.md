@@ -106,13 +106,14 @@ notificationAgent.disableMessageId = false
 In order to start sending notifications, you must configure which registers to send notifications for.
 You can choose the registers by adding items to the `/system/monitor` system register,
 which contains items of type `reg:MonitorSpec`.
-Each `reg:MonitorSpec` defines a single register to monitor, given by its `reg:monitors` property.
+
+Each `reg:MonitorSpec` corresponds to a single register to monitor, given by its `reg:monitors` property.
 
 | Property | Definition |
 |----------|------------|
 | `reg:monitors` | The register to monitor (required). |
 | `reg:ignores` | Sub-registers of the monitored register to exclude from monitoring. |
-| `reg:notifies` | The names of topics to notify when the monitored register changes. If not set, the [default topic](#Default-Topic) will be notified. |
+| `reg:notifies` | The names or URIs of topics to notify when the monitored register changes. If not set, the [default topic](#Default-Topic) will be notified. |
 
 While a register is being monitored, any changes that occur in the register or any of its sub-registers (except ignored sub-registers)
 will trigger a notification.
@@ -124,6 +125,25 @@ The resolution of the topic names will depend on your message broker.
 <def>   a               reg:MonitorSpec;
         reg:monitors    <http://example.org/registry/def> .
 ```
+
+### Topics
+
+For each monitoring configuration, you can provide the set of topics to notify as string literals or as resources.
+If you want to represent topics as resources, you should define them as items in the `/system/topic` system register,
+which contains items of type `reg:Topic`.
+
+Each `reg:Topic` describes a single topic, whose name is given by its `dct:identifier` property.
+This should be the unique name that identifies the topic on your chosen message broker.
+
+| Property | Definition |
+|----------|------------|
+| `dct:identifier` | The unique name that identifies the topic on your chosen message broker. |
+
+#### Example
+```
+<ldregistry_test>    a               reg:Topic;
+                     dct:identifier  "ldregistry.test" .
+``` 
 
 ### Cache & Restore
 
