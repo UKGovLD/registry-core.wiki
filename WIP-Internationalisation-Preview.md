@@ -34,13 +34,16 @@ The labels will be displayed in their corresponding language, if available, so y
 | `dbo:languageCode` | The two-letter ISO 639-1 language code. |
 | `rdfs:label` | The user-friendly label which the language is known by. |
 
-You must also configure the language management feature by defining the necessary components in your `app.conf`:
+You must also configure the language management feature by defining the necessary components in your `app.conf`,
+and setting the `languageManager` property on your `Registry` component (usually `registry.languageManager`).
 
 ```properties
 langConfig = com.epimorphics.registry.language.LanguageRegister
 
 langManager = com.epimorphics.registry.language.MultiLanguageManager
 langManager.config = $langConfig
+
+registry.languageManager=$langManager
 ```
 
 ### Cookies
@@ -67,6 +70,8 @@ langConfig = com.epimorphics.registry.language.LanguageRegister
 langManager = com.epimorphics.registry.language.MultiLanguageManager
 langManager.config = $langConfig
 langManager.useCookies = true
+
+registry.languageManager=$langManager
 ```
 
 ## Notes
