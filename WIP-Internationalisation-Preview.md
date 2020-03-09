@@ -13,12 +13,27 @@ language code as its value.
 The labels and descriptions of items in the registry are rendered in the user's chosen language, if an appropriately language-tagged value is available.
 Otherwise, they are rendered in an arbitrary default language (usually English).
 
+Similarly, if you are using the latest version of [registry-config-base](https://github.com/UKGovLD/registry-config-base),
+the UI templates will be rendered in the user's chosen language, if a corresponding messages file exists for that language.
+Otherwise, they are rendered in English.
+Note that messages emitted by the registry API will still be in English, even if the UI language is not. 
+
+You can enable multilingual rendering of registry content without configuring a messages file.
+In this case, the registry content will be rendered in the user's chosen language, but the UI templates will be rendered
+in English.
+
+#### Note
+
+If you have upgraded to the latest version of registry-core, but you have not upgraded your registry config,
+your registry may produce warning logs stating that the default language is not configured.
+You can safely ignore these logs as long as your UI templates and configuration files do not use the multilingual UI features.
+
 ## Configuration
 
 ### Supported languages
 
 You can configure a set of languages that are supported by your registry by adding them to the `/system/language` system register,
-which contains items of type `dbo:Language` (you may need to add the [prefix](#Prefix-Definition) to your `system/prefixes` system register).
+which contains items of type `dbo:Language` (you may need to add the [prefix](resources/dbo-prefix.ttl) to your `system/prefixes` system register).
 This is necessary to enable language selection through the user interface.
 
 | Prefix | Value |
@@ -49,15 +64,13 @@ registry.languageManager=$langManager
 ### Cookies
 
 You can store the user's preferred language as a cookie in their browser by setting the `useCookies` property on your
-`MultiLanguageManager` component (usually `langManager.useCookies`).
+`MultiLanguageManager` component to `true` (usually `langManager.useCookies`).
 The cookie is stored as `registry-pref-lang` and is updated whenever the user selects a language on the UI or supplies
 a language query parameter.
 
 This feature is disabled by default.
 
-#### Note
-
-If you enable language cookies, then you must take whatever measures are necessary to inform users that your registry site uses cookies
+**NOTE:** If you enable language cookies, then you must take whatever measures are necessary to inform users that your registry site uses cookies
 for this purpose, and that by using the registry they agree to those cookies.
 
 You may do this by modifying the default UI templates provided in [registry-config-base](https://github.com/UKGovLD/registry-config-base).
@@ -74,30 +87,55 @@ langManager.useCookies = true
 registry.languageManager=$langManager
 ```
 
-## Notes
+### Messages
 
-### Prefix Definition
+You can configure your registry to render UI templates in the user's language of choice by providing a messages file for that language.
+
+A messages file is a `.properties` file containing a mapping of message identifiers to values,
+whose file name indicates the language it belongs to, eg. `en.properties`, `fr.properties`.
+Messages files are automatically detected by the registry when they are located in the `/opt/ldregistry/config/language/messages` directory.
+
+A default messages file for English language rendering is provided in [registry-config-base](https://github.com/UKGovLD/registry-config-base).
+This contains the identifiers and values for all of the messages on the default UI templates.
+
+#### Example
+
+```properties
+registerItem.setStatus.button=Set status
+registerItem.setStatus.heading=Set status of {0} to ...
+registerItem.createManual.heading=Create a new entry in {0}
+registerItem.createManual.button=Manual entry
+# ...
 ```
-@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
-@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
-@prefix owl:  <http://www.w3.org/2002/07/owl#> .
-@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
-@prefix dbo:  <http://dbpedia.org/ontology/> .
-@prefix dct:  <http://purl.org/dc/terms/> .
-@prefix vann: <http://purl.org/vocab/vann/> .
-@prefix reg:  <http://purl.org/linked-data/registry#> .
 
-<_dbo> a reg:RegisterItem;
-    rdfs:label "dbo"@en;
-    reg:itemClass owl:Ontology;
-    reg:status reg:statusStable;
-    reg:definition [ reg:entity dbo: ];
-    .
+#### Parameterisation
 
-dbo: a owl:Ontology;
-    rdfs:label "dbo"@en;
-    dct:description "dbo (DBpedia Ontology) prefix registration."@en;
-    vann:preferredNamespacePrefix "dbo";
-    vann:preferredNamespaceUri "http://dbpedia.org/ontology/";
-    .
+Some messages are parameterised using the standard Java [MessageFormat](https://docs.oracle.com/javase/7/docs/api/java/text/MessageFormat.html) format.
+For example, when the message:
+
+>Welcome, {0} {1}!
+
+is invoked with the parameters `("John", "Smith")`, it will be rendered as:
+
+>Welcome, John Smith!
+
+Translated messages should retain the indices and intended meaning of the original message's parameters. 
+
+#### Template Customisation
+
+To invoke an internationalised message on a UI template, simply use the `$msg` global Velocity variable, which corresponds to an
+instance of `com.epimorphics.registry.language.Messages`.
+
+To evaluate a message in the user's requested language, call the `get` method with the corresponding message identifier.
+To evaluate a parameterised message, call the `get` method with the message identifier, followed by the parameters.
+You can use Velocity's [index notation](https://velocity.apache.org/engine/2.0/user-guide.html#index-notation) to make these
+calls more concise.
+
+#### Example
+```html
+<h1>$msg['example.page.heading']</h1>
+<p>$msg.get('example.page.welcome', $user.firstName, $user.surname)</p>
 ```
+
+If you have customised the UI templates with additional messages, you can create unique identifiers for them and
+add them to your messages files to make them invocable in the same way.
