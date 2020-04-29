@@ -139,3 +139,15 @@ calls more concise.
 
 If you have customised the UI templates with additional messages, you can create unique identifiers for them and
 add them to your messages files to make them invocable in the same way.
+
+#### Data Tables
+
+The registry UI uses the [data tables](https://datatables.net/) plugin to render some table elements.
+The text elements rendered by the plugin can be translated by providing a translation file in the
+`ui/assets/js/locales/dataTables` directory of your registry configuration.
+
+The translation file should contain a JSON object and be named by the language code that it corresponds to,
+for example `en.json`.
+The translation will be applied to the tables on the registry UI automatically.
+
+See the [here](http://cdn.datatables.net/plug-ins/1.10.20/i18n/) for a list of translation files that are ready to use. 
