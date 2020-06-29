@@ -98,6 +98,9 @@ Messages files are automatically detected by the registry when they are located 
 A default messages file for English language rendering is provided in [registry-config-base](https://github.com/UKGovLD/registry-config-base).
 This contains the identifiers and values for all of the messages on the default UI templates.
 
+#### Note
+Messages files must be written with UTF-8 character encoding.
+
 #### Example
 
 ```properties
