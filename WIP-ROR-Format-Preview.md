@@ -73,7 +73,7 @@ The `dcat:distribution` property is set automatically on each item when renderin
   reg:definition [ reg:entity <http://environment.data.gov.uk/registry/def> ];
   .
 
-<http://environment.data.gov.uk/registry/def> a dcat:Dataset ;
+<http://environment.data.gov.uk/registry/def> a skos:ConceptScheme ;
   rdfs:label "Definitions"@en ;
   dct:isPartOf <../catalog> ;
   dct:publisher <http://example.org/org/default>
