@@ -32,15 +32,18 @@ you can add the following namespace prefixes to your `system/prefixes` register:
 
 ## Registry Descriptor
 
-The registry descriptor describes the registry itself and a catalogue of registers that are maintained and available for federation.
+The registry descriptor describes the registry itself, and a catalogue of registers that are maintained and available for federation.
 You can find the specification [here](https://ies-svn.jrc.ec.europa.eu/projects/inspire-registry/wiki/Registry_federation_requirements#Registry-descriptor).
 
-Any register whose type is `dcat:Catalog` is treated as a registry descriptor when it is rendered in ROR format.
-It is recommended to define this register under the automatically generated `structure` register with the identifier `catalog`.
+The registry description is represented by the automatically generated `/structure/catalog` register,
+which must be defined as a register of type `dcat:Catalog`.
 
 When creating the register, you should make sure that you set the `ldp:membershipPredicate` property to `dcat:dataset`
 and the `reg:containedItemClass` property to `dcat:Dataset`,
-as well as providing the properties required by the specification.
+as well as providing the descriptive properties required by the specification.
+
+You can access the federated registry description by requesting the root register in ROR format.
+The resulting RDF graph will transpose the description given in the `/structure/catalog` register onto the root register resource.
 
 You should also set the `dct:publisher` value to be a resource (internal or external) that is described in the registry.
 The relevant publisher information will be queried from the data store and incorporated into the ROR serialisation.
