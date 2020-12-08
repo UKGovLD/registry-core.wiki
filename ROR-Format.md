@@ -1,5 +1,3 @@
-**This is a preview of an upcoming feature**
-
 # ROR Format & INSPIRE
 
 You can configure and access descriptors for your registry and its registers in ROR (Register of Registers) format.

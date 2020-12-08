@@ -1,5 +1,3 @@
-**This is a preview of an upcoming feature**
-
 # Registry Internationalisation
 
 ## Language Negotiation

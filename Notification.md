@@ -1,5 +1,3 @@
-**This is a preview of an upcoming feature**
-
 # Notification
 
 You can configure the registry to send notifications to an external messaging system such as [ActiveMQ](https://activemq.apache.org/)
