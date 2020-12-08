@@ -32,6 +32,7 @@ Prior release: [registry-core-2.0.0.war](https://s3-eu-west-1.amazonaws.com/ukgo
 
 ## Release notes
 
+   * [[Release 2.2.0]]
    * [[Release 2.1.0]]
    * [[Release 2.0.0]]
    * [[Release 1.2.0]]
