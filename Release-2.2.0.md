@@ -5,7 +5,7 @@ of registry-config-base, and some new features require this version.
 
 ## Acknowledgments
 
-This release was supported and funded by [BRGM](https://www.brgm.eu/).
+This release was supported and funded by French geological survey –  [BRGM](https://www.brgm.eu/) and the French environmental information systems research center – INSIDE.
 
 ## Features
 
