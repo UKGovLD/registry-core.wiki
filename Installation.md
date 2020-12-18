@@ -6,7 +6,8 @@ The registry core project may be built from source in this repo by using Apache 
 
 Alternatively prepared released war files are available from the UKGovLD repository:
 
-   * [Release 2.1.0](https://s3-eu-west-1.amazonaws.com/ukgovld/release/com/github/ukgovld/registry-core/2.1.0/registry-core-2.1.0.war) - [Release Notes 2.0.0](https://github.com/UKGovLD/registry-core/wiki/Release-2.1.0)
+   * [Release 2.2.0](https://s3-eu-west-1.amazonaws.com/ukgovld/release/com/github/ukgovld/registry-core/2.2.0/registry-core-2.2.0.war) - [Release Notes 2.2.0](https://github.com/UKGovLD/registry-core/wiki/Release-2.2.0)
+   * [Release 2.1.0](https://s3-eu-west-1.amazonaws.com/ukgovld/release/com/github/ukgovld/registry-core/2.1.0/registry-core-2.1.0.war) - [Release Notes 2.1.0](https://github.com/UKGovLD/registry-core/wiki/Release-2.1.0)
    * [Release 2.0.0](https://s3-eu-west-1.amazonaws.com/ukgovld/release/com/github/ukgovld/registry-core/2.0.0/registry-core-2.0.0.war) - [Release Notes 2.0.0](https://github.com/UKGovLD/registry-core/wiki/Release-2.0.0)
    * [Release 1.2.0](https://s3-eu-west-1.amazonaws.com/ukgovld/release/com/github/ukgovld/registry-core/1.2.0/registry-core-1.2.0.war)
    * [Release 1.1.0](https://s3-eu-west-1.amazonaws.com/ukgovld/release/com/github/ukgovld/registry-core/1.1.0/registry-core-1.1.0.war)
