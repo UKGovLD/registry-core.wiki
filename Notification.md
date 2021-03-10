@@ -295,4 +295,7 @@ monitorConfig.defaultTopic = ldregistry.topic
 monitor = com.epimorphics.registry.notification.RegistryMonitor
 monitor.agent = $notificationAgent
 monitor.config = $monitorConfig
-``` 
+```
+
+#### Currently available plugins
+* [Apache Pulsar](https://github.com/UKGovLD/registry-pulsar-plugin)
