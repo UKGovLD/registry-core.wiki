@@ -96,6 +96,23 @@ Messages files are automatically detected by the registry when they are located 
 A default messages file for English language rendering is provided in [registry-config-base](https://github.com/UKGovLD/registry-config-base).
 This contains the identifiers and values for all of the messages on the default UI templates.
 
+You can change the location of the messages directory by configuring a `FileMessageManager` component in your `app.conf`.
+You can do this with either the multilingual implementation (`MultiLanguageManager`)
+or the default implementation (`LanguageManager.Default`).
+
+#### Example
+
+```properties
+msgManager = com.epimorphics.registry.language.message.FileMessageManager
+msgManager.messageDir = /path/to/messages
+
+multiLangManager = com.epimorphics.registry.language.MultiLanguageManager
+multiLangManager.messageManager=$msgManager
+
+defaultLangManager = com.epimorphics.registry.language.DefaultLanguageManager
+defaultLangManager.messageManager=$msgManager
+```
+
 #### Note
 Messages files must be written with UTF-8 character encoding.
 
