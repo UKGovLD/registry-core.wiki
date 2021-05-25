@@ -5,7 +5,7 @@ The registry-core application runs as a web application archive (war) under stan
 The registry core project may be built from source in this repo by using Apache Maven.
 
 Alternatively prepared released war files are available from the UKGovLD repository:
-   * [Release 2.3.0](https://s3-eu-west-1.amazonaws.com/ukgovld/release/com/github/ukgovld/registry-core/2.3.0/registry-core-2.3.0.war) - [Release Notes 2.3.0](https://github.com/UKGovLD/registry-core/wiki/Release-2.3.0)
+   * [Release 2.3.1](https://s3-eu-west-1.amazonaws.com/ukgovld/release/com/github/ukgovld/registry-core/2.3.1/registry-core-2.3.1.war) - [Release Notes 2.3.1](https://github.com/UKGovLD/registry-core/wiki/Release-2.3.1)
    * [Release 2.2.0](https://s3-eu-west-1.amazonaws.com/ukgovld/release/com/github/ukgovld/registry-core/2.2.0/registry-core-2.2.0.war) - [Release Notes 2.2.0](https://github.com/UKGovLD/registry-core/wiki/Release-2.2.0)
    * [Release 2.1.0](https://s3-eu-west-1.amazonaws.com/ukgovld/release/com/github/ukgovld/registry-core/2.1.0/registry-core-2.1.0.war) - [Release Notes 2.1.0](https://github.com/UKGovLD/registry-core/wiki/Release-2.1.0)
    * [Release 2.0.0](https://s3-eu-west-1.amazonaws.com/ukgovld/release/com/github/ukgovld/registry-core/2.0.0/registry-core-2.0.0.war) - [Release Notes 2.0.0](https://github.com/UKGovLD/registry-core/wiki/Release-2.0.0)

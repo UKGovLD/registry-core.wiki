@@ -1,4 +1,4 @@
-Version 2.3.0 is a minor release of registry-core containing technical changes for plugin developers.
+Version 2.3.1 is a minor release of registry-core containing technical changes for plugin developers.
 
 The packaging of the registry Maven project has been changed to support extensions to the registry-core WAR package,
 as well as plugins depending on the registry-core library.
