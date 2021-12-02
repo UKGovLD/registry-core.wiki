@@ -1,5 +1,3 @@
-# Acknowledgements
-
 This software was originally developed under theauspices of the [UKGovLD](http://data.gov.uk/linked-data/UKGovLD) working group.
 
 We gratefully acknowledge support for some of the subsequent features and releases from:
