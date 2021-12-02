@@ -6,6 +6,8 @@ This work is based upon an earlier proof of concept which can be found in ukl-re
 
 This work is run under the auspices of the [UKGovLD](http://data.gov.uk/linked-data/UKGovLD) delivery team. See also [[Project Governance]].
 
+[[Acknowledgements]]
+
 ## Principles and design
 
 These pages describe the principles, design and api for the registry service. They are not structured as formal specification documents. All embedded RDF examples are given using [Turtle](http://www.w3.org/TR/turtle/) syntax.
