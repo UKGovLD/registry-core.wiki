@@ -33,7 +33,8 @@ Prior release: [registry-core-2.2.0.war](https://s3-eu-west-1.amazonaws.com/ukgo
    * [[Life-cycle customization]]
 
 ## Release notes
-   * [[Release 2.3.3]]
+   * [[Release 2.3.5]]
+   * [[Release 2.3.4]]
    * [[Release 2.3.3]]
    * [[Release 2.3.2]]
    * [[Release 2.3.1]]

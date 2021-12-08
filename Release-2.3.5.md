@@ -1,0 +1,1 @@
+Version 2.3.5 is a minor update to registry-core which upgrades its dependencies.
