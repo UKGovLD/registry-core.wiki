@@ -1,0 +1,1 @@
+This is a security update to address a critical vulnerability in log4j2.
