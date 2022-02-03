@@ -1,0 +1,1 @@
+Version 2.3.8 is a patch to registry-core which fixes an error when handling language cookies.
