@@ -1,0 +1,1 @@
+Release 2.3.10 is a patch release to update the shiro dependencies to address a reported vulnerability.,
