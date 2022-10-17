@@ -1,0 +1,1 @@
+Version 2.3.11 is a minor patch to registry-core which enhances cross-register reference support.
