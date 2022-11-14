@@ -1,0 +1,1 @@
+Version 2.3.12 is a minor patch to registry-core containing a security update to the shiro-core dependency.
