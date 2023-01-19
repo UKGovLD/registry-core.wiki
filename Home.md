@@ -2,7 +2,7 @@
 
 Welcome. This repository is the primary base for UKGovLD registry implementations.
 
-This work is based upon an earlier proof of concept which can be found in ukl-registry-poc. 
+This work is based upon an earlier proof of concept which can be found in ukl-registry-poc.
 
 This work is run under the auspices of the [UKGovLD](http://data.gov.uk/linked-data/UKGovLD) delivery team. See also [[Project Governance]].
 
@@ -22,7 +22,7 @@ These pages describe the principles, design and api for the registry service. Th
 
 ## Deployment and operation
 
-Download: [registry-core-2.3.12.war](https://s3-eu-west-1.amazonaws.com/ukgovld/release/com/github/ukgovld/registry-core/2.3.12/registry-core-2.3.12.war)
+Download: [registry-core-2.3.13.war](https://s3-eu-west-1.amazonaws.com/ukgovld/release/com/github/ukgovld/registry-core/2.3.13/registry-core-2.3.13.war)
 
 Prior release: [registry-core-2.2.0.war](https://s3-eu-west-1.amazonaws.com/ukgovld/release/com/github/ukgovld/registry-core/2.2.0/registry-core-2.2.0.war)
 
@@ -33,6 +33,7 @@ Prior release: [registry-core-2.2.0.war](https://s3-eu-west-1.amazonaws.com/ukgo
    * [[Life-cycle customization]]
 
 ## Release notes
+   * [[Release 2.3.13]]
    * [[Release 2.3.12]]
    * [[Release 2.3.11]]
    * [[Release 2.3.10]]
