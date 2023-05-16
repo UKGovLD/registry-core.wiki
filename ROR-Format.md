@@ -87,7 +87,7 @@ The `dcat:distribution` property is set automatically on each item when renderin
 ## Register Descriptor
 
 The register descriptor describes a register as a concept scheme.
-You can find the specification [here](https://ies-svn.jrc.ec.europa.eu/projects/inspire-registry/wiki/Registry_federation_requirements#Register-descriptor).
+You can find the specification [here](https://wikis.ec.europa.eu/display/InspireMIG/Registry+federation+requirements).
 
 Any register whose type is `skos:ConceptScheme`, and is not a registry descriptor,
 will be treated as a register descriptor when is rendered in ROR format.
