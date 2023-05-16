@@ -68,7 +68,9 @@ To meet this requirement, an internal messaging service has been implemented.
 
 Any command which involves a change of state (Register, Update, StatusUpdate, Annotate) notifies the message service. It passes the details of the command (the target URI, operation done, including for the registration command the RDF payload). These are packaged up into a Message object, a copy of which is broadcast to all registered listeners.
 
-The messaging service is currently an internal layer so a message and listener are both java classes and only code in the same VM (indeed same classloader) that can be a listener. Future plans are to plug in a relay service which can then relay a serialized version of the command message to an external publish/subscribe messaging service. Message protocols such as [STOMP](http://en.wikipedia.org/wiki/Streaming_Text_Oriented_Messaging_Protocol) (which are defined "on the wire" and has a very broad range of clients) appear to be good options, although Atom type feeds are also under consideration.
+The registry also supports sending messages to external message brokers using the [STOMP](http://en.wikipedia.org/wiki/Streaming_Text_Oriented_Messaging_Protocol)
+message protocol and custom plugins.
+See the [[Notification]] page for full documentation of this feature.
 
 ## Hierarchical Views
 
