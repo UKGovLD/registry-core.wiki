@@ -85,7 +85,7 @@ If any of the templates or style information has been changed then these will ne
 The critical state information for the registry is all kept in the operational area (normally `/var/opt/ldregistry/`). All of this directory tree should be preserved. The critical areas are:
 
 Directory or file | Purpose
-----|------|----
+----|---
 `store/` | The RDF data store (an Apache Jena TDB instance).
 `index/` | Lucene free text index for the registry content.
 `userstore/` | Database holding security information (registrations and grants), an embedded instance of Apache Derby.
