@@ -22,7 +22,7 @@ These pages describe the principles, design and api for the registry service. Th
 
 ## Deployment and operation
 
-Download: [registry-core-2.3.20.war](https://s3-eu-west-1.amazonaws.com/ukgovld/release/com/github/ukgovld/registry-core/2.3.20/registry-core-2.3.20.war)
+Download: [registry-core-2.3.21.war](https://s3-eu-west-1.amazonaws.com/ukgovld/release/com/github/ukgovld/registry-core/2.3.21/registry-core-2.3.21.war)
 
 Prior release: [registry-core-2.3.16.war](https://s3-eu-west-1.amazonaws.com/ukgovld/release/com/github/ukgovld/registry-core/2.3.16/registry-core-2.3.16.war)
 
