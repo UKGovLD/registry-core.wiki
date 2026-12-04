@@ -9,8 +9,8 @@ Then read the [Further Compatibility Changes](#further-compatibility-changes) se
 
 ### Internal Library Updates
 
-* Appbase 3.1.13 -> 4.0.5
-* Lib 3.1.8 -> 4.0.1
+* Appbase 3.1.13 -> 4.0.12
+* Lib 3.1.8 -> 4.0.7
 
 ### Dependency Updates
 
